@@ -1,0 +1,305 @@
+/**
+ * GRAVORA — MASTER APPLICATION CONTROLLER
+ * Handles navigation, search, filters, WhatsApp dispatchers, modals, and toasts.
+ */
+
+window.GravoraApp = {
+  init: function() {
+    this.setupSearch();
+    this.setupMobileMenu();
+    this.setupBackdrop();
+    this.setupToasts();
+    this.setupYear();
+    this.setupKeyboardNav();
+  },
+
+  // WhatsApp Single Product Order Dispatcher
+  orderProductOnWhatsApp: function(product, variant, customization, quantity, pincode) {
+    if (!product) return;
+
+    const qty = parseInt(quantity, 10) || 1;
+    const variantName = variant ? variant.name : 'Standard';
+    const variantOffset = variant ? (variant.priceOffset || 0) : 0;
+    const unitPrice = (product.price || 0) + variantOffset;
+    const estimatedTotal = unitPrice * qty;
+
+    const lines = [
+      'Hello Gravora!',
+      '',
+      'I would like to request an order.',
+      '',
+      `Product: ${product.name}`,
+      `Product ID: ${product.id}`,
+      `Design / Variant: ${variantName}`,
+      `Material: ${product.material}`
+    ];
+
+    if (customization && Object.keys(customization).length > 0) {
+      for (const [key, val] of Object.entries(customization)) {
+        if (val && typeof val === 'string' && val.trim().length > 0) {
+          lines.push(`Personalization (${key}): ${val.trim()}`);
+        }
+      }
+    }
+
+    lines.push(`Quantity: ${qty}`);
+    lines.push(`Listed unit price: ₹${unitPrice}`);
+    lines.push(`Estimated merchandise total: ₹${estimatedTotal}`);
+
+    if (pincode && pincode.trim().length > 0) {
+      lines.push(`Delivery PIN: ${pincode.trim()}`);
+    } else {
+      const savedPin = sessionStorage.getItem('gravora_last_pin');
+      if (savedPin) lines.push(`Delivery PIN: ${savedPin}`);
+    }
+
+    if (product.isConcept) {
+      lines.push('');
+      lines.push('[Note: Concept preview item — please confirm feasibility & preparation duration]');
+    }
+
+    lines.push('');
+    lines.push('Please confirm availability, customization details, final price, delivery charges, and estimated delivery date.');
+
+    const message = lines.join('\n');
+    this.sendWhatsApp(message);
+    this.showToast('Order request prepared — please send the message in WhatsApp to continue.');
+  },
+
+  // General WhatsApp helper
+  sendWhatsApp: function(message) {
+    const num = window.GRAVORA_CONFIG?.whatsappNumber || '918767655387';
+    const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+    const win = window.open(url, '_blank');
+    if (!win) {
+      window.location.href = url;
+    }
+  },
+
+  openGeneralEnquiry: function(defaultMsg) {
+    const msg = defaultMsg || 'Hello GRAVORA! I would like to make an enquiry regarding your products and custom engraving.';
+    this.sendWhatsApp(msg);
+  },
+
+  // Live Header Search Autocomplete
+  setupSearch: function() {
+    const inputs = document.querySelectorAll('.search-input');
+    const dropdowns = document.querySelectorAll('.search-results-dropdown');
+
+    inputs.forEach((input, i) => {
+      const dropdown = dropdowns[i] || document.querySelector('.search-results-dropdown');
+      if (!dropdown) return;
+
+      const handleSearch = (e) => {
+        const query = (e.target.value || '').toLowerCase().trim();
+        if (query.length < 2) {
+          dropdown.classList.remove('active');
+          dropdown.innerHTML = '';
+          return;
+        }
+
+        const products = window.GRAVORA_PRODUCTS || [];
+        const matches = products.filter(p => {
+          return p.name.toLowerCase().includes(query) ||
+                 p.category.toLowerCase().includes(query) ||
+                 p.material.toLowerCase().includes(query) ||
+                 (p.tags && p.tags.some(t => t.toLowerCase().includes(query))) ||
+                 p.description.toLowerCase().includes(query);
+        }).slice(0, 5);
+
+        if (matches.length === 0) {
+          dropdown.innerHTML = `
+            <div style="padding: 16px; text-align: center; font-size: 0.8125rem; color: var(--gray-brown-muted);">
+              No products found matching "<b>${query}</b>".<br>
+              <a href="#" onclick="GravoraApp.openGeneralEnquiry('I am looking for a custom product: ${query}'); return false;" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
+            </div>
+          `;
+          dropdown.classList.add('active');
+          return;
+        }
+
+        dropdown.innerHTML = matches.map(p => `
+          <a class="search-result-item" href="${window.GRAVORA_BASE_PATH || ''}products/${p.slug}/">
+            <img class="search-result-thumb" src="${p.images[0]?.url || 'assets/hero-multi-material.jpg'}" alt="${p.name}">
+            <div class="search-result-info">
+              <div class="search-result-title">${p.name}</div>
+              <div class="search-result-meta">${p.category} • ${p.material}</div>
+            </div>
+            <div class="search-result-price">₹${p.price}</div>
+          </a>
+        `).join('') + `
+          <div style="padding: 10px 16px; background: var(--sand-soft); text-align: center;">
+            <a href="${window.GRAVORA_BASE_PATH || ''}products/?q=${encodeURIComponent(query)}" style="font-size: 0.75rem; font-weight: 700; color: var(--walnut-deep);">
+              View all results for "${query}" →
+            </a>
+          </div>
+        `;
+        dropdown.classList.add('active');
+      };
+
+      input.addEventListener('input', handleSearch);
+      input.addEventListener('focus', handleSearch);
+
+      // Submit search form
+      const form = input.closest('form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = input.value.trim();
+          if (q) {
+            window.location.href = `${window.GRAVORA_BASE_PATH || ''}products/?q=${encodeURIComponent(q)}`;
+          }
+        });
+      }
+    });
+
+    // Close search dropdown on click outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.header-search') && !e.target.closest('.mobile-search-bar')) {
+        dropdowns.forEach(d => d.classList.remove('active'));
+      }
+    });
+  },
+
+  // Share Product Link
+  shareProduct: function(title, url) {
+    const fullUrl = url || window.location.href;
+    if (navigator.share) {
+      navigator.share({
+        title: title || 'GRAVORA — Crafted to Leave a Mark',
+        text: `Check out ${title} on GRAVORA`,
+        url: fullUrl
+      }).catch(err => {
+        if (err.name !== 'AbortError') this.copyToClipboard(fullUrl);
+      });
+    } else {
+      this.copyToClipboard(fullUrl);
+    }
+  },
+
+  copyToClipboard: function(text) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        this.showToast('Product link copied to clipboard!');
+      }).catch(() => {
+        this.legacyCopy(text);
+      });
+    } else {
+      this.legacyCopy(text);
+    }
+  },
+
+  legacyCopy: function(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    this.showToast('Product link copied to clipboard!');
+  },
+
+  // Mobile Menu
+  setupMobileMenu: function() {
+    const toggle = document.querySelector('.mobile-menu-toggle');
+    const menu = document.getElementById('mobileNavDrawer');
+    if (toggle && menu) {
+      toggle.addEventListener('click', () => {
+        menu.classList.toggle('active');
+        document.getElementById('drawerBackdrop')?.classList.toggle('active');
+      });
+    }
+  },
+
+  // Backdrop click to close drawers
+  setupBackdrop: function() {
+    const backdrop = document.getElementById('drawerBackdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', () => {
+        window.GravoraCart?.closeDrawer();
+        window.GravoraWishlist?.closeDrawer();
+        document.getElementById('mobileNavDrawer')?.classList.remove('active');
+        document.getElementById('filtersSidebar')?.classList.remove('active');
+        this.closeAllModals();
+        backdrop.classList.remove('active');
+        document.body.style.overflow = '';
+      });
+    }
+  },
+
+  // Toast Notification System
+  setupToasts: function() {
+    if (!document.querySelector('.toast-container')) {
+      const container = document.createElement('div');
+      container.className = 'toast-container';
+      document.body.appendChild(container);
+    }
+  },
+
+  showToast: function(message, duration = 3500) {
+    const container = document.querySelector('.toast-container') || document.body;
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: #66bb6a; flex-shrink: 0;">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>${message}</span>
+    `;
+    container.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(10px)';
+      toast.style.transition = 'all 0.3s ease';
+      setTimeout(() => toast.remove(), 300);
+    }, duration);
+  },
+
+  // Modal helpers
+  openModal: function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  },
+
+  closeModal: function(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+      modal.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  },
+
+  closeAllModals: function() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    document.body.style.overflow = '';
+  },
+
+  // Footer Year
+  setupYear: function() {
+    document.querySelectorAll('.copyright-year').forEach(el => {
+      el.textContent = new Date().getFullYear();
+    });
+  },
+
+  // Keyboard accessibility
+  setupKeyboardNav: function() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.GravoraCart?.closeDrawer();
+        window.GravoraWishlist?.closeDrawer();
+        this.closeAllModals();
+        document.querySelectorAll('.image-modal-viewer').forEach(el => el.classList.remove('active'));
+        document.getElementById('drawerBackdrop')?.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  GravoraApp.init();
+});

@@ -1,0 +1,1293 @@
+import json
+import os
+import html
+from build_page_templates import get_shared_header, get_shared_footer, get_shared_drawers_and_modals
+
+with open('data/products.json', 'r', encoding='utf-8') as f:
+    db = json.load(f)
+
+products = db['products']
+categories = db['categories']
+materials = db['materials']
+
+def render_product_card(p, base_path=''):
+    primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
+    
+    badge_html = ''
+    if p.get('isConcept'):
+        badge_html += '<span class="badge badge-concept">Concept</span>'
+    elif p.get('isPersonalizable'):
+        badge_html += '<span class="badge badge-custom">Custom</span>'
+    else:
+        badge_html += '<span class="badge badge-available">Ready</span>'
+
+    # Clean short price note
+    raw_note = p.get('priceNote', 'Starting at')
+    if 'Starting' in raw_note or 'Kit' in raw_note:
+        price_note = 'From'
+    else:
+        price_note = raw_note
+
+    return f"""
+    <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-material="{p['materialCategory']}" data-price="{p['price']}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="{str(p.get('isConcept', False)).lower()}">
+      <div class="card-media">
+        <a href="{base_path}products/{p['slug']}/" aria-label="{html.escape(p['name'])}">
+          <img src="{base_path}{primary_img}" alt="{html.escape(p['name'])}" loading="lazy">
+        </a>
+        <div class="card-badges">
+          {badge_html}
+        </div>
+        <button class="wishlist-toggle" data-slug="{p['slug']}" onclick="GravoraWishlist.toggle('{p['slug']}')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">{html.escape(p['materialCategory'].upper())}</div>
+        <h3 class="card-title">
+          <a href="{base_path}products/{p['slug']}/">{html.escape(p['name'])}</a>
+        </h3>
+        <p class="card-desc">{html.escape(p['shortDescription'])}</p>
+        <div class="card-price-row">
+          <span class="card-price-label">{html.escape(price_note)}:</span>
+          <span class="card-price">₹{p['price']}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}'))">
+            Add to Cart
+          </button>
+          <a href="{base_path}products/{p['slug']}/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    """
+
+# ==============================================================================
+# 1. GENERATE HOMEPAGE (index.html)
+# ==============================================================================
+def generate_homepage():
+    featured_cards = "".join([render_product_card(p, '') for p in products[:8]])
+    all_products_cards = "".join([render_product_card(p, '') for p in products])
+    
+    # Category cards
+    cat_icons = {
+        'personalized-gifts': '🎁',
+        'keychains-tags': '🔑',
+        'photo-frames': '🖼️',
+        'little-worlds-3d-art': '🏛️',
+        '3d-models-diy-kits': '🧩',
+        'home-decor': '🏡',
+        'desk-essentials': '✒️',
+        'coasters': '☕',
+        'leather-accessories': '🧳',
+        'business-corporate-gifts': '💼'
+    }
+    
+    cat_cards_html = ""
+    for c in categories[1:]:
+        icon = cat_icons.get(c['id'], '✨')
+        cat_cards_html += f"""
+        <a class="category-card" href="products/?cat={c['id']}">
+          <div class="category-icon">{icon}</div>
+          <div class="category-name">{html.escape(c['name'])}</div>
+          <div class="category-count">{html.escape(c['description'])}</div>
+        </a>
+        """
+
+    # Material cards
+    mat_cards_html = ""
+    for m in materials[1:]:
+        mat_cards_html += f"""
+        <a class="material-card" href="products/?mat={m['id']}">
+          <div class="material-info">
+            <div class="material-title">{html.escape(m['name'])}</div>
+            <div class="material-subtitle">{html.escape(m['badge'])}</div>
+          </div>
+        </a>
+        """
+
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRAVORA — Crafted to Leave a Mark | Handcrafted Personalized Gifts & Laser Crafts</title>
+  <meta name="description" content="Discover handcrafted personalized gifts, custom engravings, 3D laser-cut models, desk accessories, and decor in wood, leather, slate, acrylic and cork. Pan-India WhatsApp ordering.">
+  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/">
+  <meta property="og:title" content="GRAVORA — Crafted to Leave a Mark">
+  <meta property="og:description" content="Discover handcrafted personalized gifts, custom engravings, 3D wooden models, and desk accessories. Order directly on WhatsApp.">
+  <meta property="og:image" content="assets/hero-multi-material.jpg">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts: DM Sans & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
+  <script>window.GRAVORA_BASE_PATH = '';</script>
+  <script src="data/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/delivery.js"></script>
+  <script src="js/app.js"></script>
+</head>
+<body>
+  {get_shared_header('')}
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero-section wrap">
+      <div class="hero-grid">
+        <div class="hero-text">
+          <div class="hero-eyebrow">
+            <span>✦ Handcrafted Personalization & Laser Arts</span>
+          </div>
+          <h1 class="hero-title">
+            Little Details.<br>
+            <em>Lasting Impressions.</em>
+          </h1>
+          <p class="hero-desc">
+            Discover thoughtful gifts, personalized keepsakes, and beautifully crafted creations from Gravora — tailored in fine wood, leather, stone, acrylic, and cork.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#shop">Shop Collection →</a>
+            <a class="btn btn-secondary btn-lg" href="#signature">Explore Little Worlds ✨</a>
+          </div>
+          <div class="hero-badges-row">
+            <div class="hero-badge-item">
+              <div class="hero-badge-icon">✦</div>
+              <span>Custom Names & Dates</span>
+            </div>
+            <div class="hero-badge-item">
+              <div class="hero-badge-icon">◇</div>
+              <span>Creality Falcon A1C Precision</span>
+            </div>
+            <div class="hero-badge-item">
+              <div class="hero-badge-icon">💬</div>
+              <span>Direct WhatsApp Ordering</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-image-wrap">
+          <img class="hero-main-img" src="assets/hero-multi-material.jpg" alt="Handcrafted multi-material creations by Gravora">
+          <div class="hero-floating-card">
+            <strong>Boutique Luxury Identity</strong>
+            <span>Hand-finished assembly, laser precision & transparent pricing.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP BY CATEGORY -->
+    <section class="section-padding section-white">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="eyebrow">Explore Collections</span>
+          <h2>Shop by Category</h2>
+          <p>Find the perfect handcrafted piece tailored for your home, desk, or cherished memories.</p>
+        </div>
+        <div class="categories-grid">
+          {cat_cards_html}
+        </div>
+      </div>
+    </section>
+
+    <!-- SIGNATURE COLLECTION: "LITTLE WORLDS. BIG STORIES." -->
+    <section class="wrap" id="signature">
+      <div class="signature-banner">
+        <div class="signature-content">
+          <span style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.16em; color: #e8c49e; font-weight: 700;">Signature Line</span>
+          <h2>Little Worlds. Big Stories.</h2>
+          <p>
+            Experience our flagship multi-layered 3D laser-cut artworks, interlocking architectural models, and miniature mandir temples. Engineered for interlocking precision without messy adhesives.
+          </p>
+          <div class="signature-features">
+            <div class="signature-feat-item">✔ 3D Interlocking Puzzle Kits</div>
+            <div class="signature-feat-item">✔ Sacred Architecture Mandirs</div>
+            <div class="signature-feat-item">✔ Multi-Layered Mountain Art</div>
+            <div class="signature-feat-item">✔ Sustainable Birch Timber</div>
+          </div>
+          <a class="btn btn-whatsapp" href="products/?cat=little-worlds-3d-art">
+            Explore 3D Art Collection →
+          </a>
+        </div>
+        <div class="signature-preview-grid">
+          <img src="assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png" alt="3D Wooden Roadster">
+          <img src="assets/Intricate Wooden Mandir with Om Detail-2.png" alt="Intricate Wooden Mandir">
+          <img src="assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png" alt="3D Wooden Motorcycle">
+          <img src="assets/Laser-Cut Wooden Mountain Clock.png" alt="Wooden Mountain Clock">
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS & GIFT COLLECTIONS -->
+    <section class="section-padding" id="shop">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="eyebrow">Curated Creations</span>
+          <h2>Featured Products</h2>
+          <p>Honest pricing, authentic materials, and direct WhatsApp order requests.</p>
+        </div>
+
+        <!-- Gift Filter Tabs -->
+        <div class="gift-tabs">
+          <button class="gift-tab active" onclick="filterHomeProducts('all', this)">All Featured</button>
+          <button class="gift-tab" onclick="filterHomeProducts('under-299', this)">Gifts Under ₹299</button>
+          <button class="gift-tab" onclick="filterHomeProducts('under-499', this)">Gifts Under ₹499</button>
+          <button class="gift-tab" onclick="filterHomeProducts('personalized', this)">Personalized Gifts</button>
+          <button class="gift-tab" onclick="filterHomeProducts('home-desk', this)">Home & Desk Decor</button>
+          <button class="gift-tab" onclick="filterHomeProducts('premium', this)">Premium Handcrafted</button>
+        </div>
+
+        <div class="product-grid" id="homeProductGrid">
+          {all_products_cards}
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+          <a href="products/" class="btn btn-primary btn-lg">View Entire Catalog ({len(products)} Products) →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTI-MATERIAL SHOWCASE -->
+    <section class="section-padding section-white" id="materials">
+      <div class="wrap">
+        <div class="section-header">
+          <span class="eyebrow">Material Mastery</span>
+          <h2>Crafted Across Materials</h2>
+          <p>Gravora is not limited to wood. We explore high-contrast laser marking across multiple authentic materials.</p>
+        </div>
+        <div class="materials-strip">
+          <div class="material-card">
+            <img class="material-img" src="assets/wood.jpg" alt="Wood material">
+            <div class="material-info">
+              <div class="material-title">Natural Timber</div>
+              <div class="material-subtitle">Walnut, Birch & Pine</div>
+            </div>
+          </div>
+          <div class="material-card">
+            <img class="material-img" src="assets/Engraved Mountain Landscape Keychain.png" alt="Leather material">
+            <div class="material-info">
+              <div class="material-title">Genuine Leather</div>
+              <div class="material-subtitle">Key Loops & Tags</div>
+            </div>
+          </div>
+          <div class="material-card">
+            <img class="material-img" src="assets/stone.jpg" alt="Slate material">
+            <div class="material-info">
+              <div class="material-title">Slate & Stone</div>
+              <div class="material-subtitle">Laser-Etched Coasters</div>
+            </div>
+          </div>
+          <div class="material-card">
+            <img class="material-img" src="assets/Gravora Cork Coaster and Bookmark Set-5.png" alt="Cork material">
+            <div class="material-info">
+              <div class="material-title">Renewable Cork</div>
+              <div class="material-subtitle">Coasters & Bookmarks</div>
+            </div>
+          </div>
+          <div class="material-card">
+            <img class="material-img" src="assets/Gravora Thank You Display Stand-4.png" alt="Acrylic material">
+            <div class="material-info">
+              <div class="material-title">Cast Acrylic</div>
+              <div class="material-subtitle">QR Signs & Plaques</div>
+            </div>
+          </div>
+          <div class="material-card">
+            <img class="material-img" src="assets/Engraved Gravora Black Metal Card.png" alt="Metal material">
+            <div class="material-info">
+              <div class="material-title">Coated Metal</div>
+              <div class="material-subtitle">Anodized Aluminium</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORPORATE & BUSINESS GIFTING -->
+    <section class="section-padding" id="business">
+      <div class="wrap">
+        <div class="story-grid">
+          <div>
+            <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;">For Brands, Cafes & Teams</span>
+            <h2 style="font-size: clamp(2rem, 3vw, 2.75rem); margin: 12px 0 16px;">Elevate Your Brand With Laser Craftsmanship</h2>
+            <p style="color: var(--gray-brown-muted); font-size: 1.0625rem; line-height: 1.65; margin-bottom: 20px;">
+              From sleek contactless QR code menu stands for modern cafes to laser-etched black metal cards and custom-branded corporate gift boxes. We fulfill boutique small-batch orders with custom logo vector engraving.
+            </p>
+            <ul style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; font-weight: 600; font-size: 0.9375rem;">
+              <li>✔ Tabletop Café QR Stands</li>
+              <li>✔ Custom Branded Coasters</li>
+              <li>✔ Executive Desk Nameplates</li>
+              <li>✔ Black Metal Membership Cards</li>
+              <li>✔ Employee Appreciation Plaques</li>
+              <li>✔ Event Keepsake Keychains</li>
+            </ul>
+            <button class="btn btn-whatsapp" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I am enquiring about a business / corporate bulk order. Please share options and quotation.');">
+              Request a Bulk Quote on WhatsApp ↗
+            </button>
+          </div>
+          <div class="story-img-wrap">
+            <img src="assets/Gravora Thank You Display Stand-4.png" alt="Gravora Corporate Display Stand">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOUNDERS STORY: RAHUL & MOHIT -->
+    <section class="section-padding section-white" id="about">
+      <div class="wrap">
+        <div class="story-grid" style="grid-template-columns: 1fr 1.1fr;">
+          <div class="story-img-wrap">
+            <img src="assets/Warm Wooden Craft Collection-4.png" alt="Gravora Handcrafted Studio Collection">
+          </div>
+          <div class="story-content">
+            <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;">Our Story & Workshop</span>
+            <h2>Objects Become Meaningful When They're Personal.</h2>
+            <p>
+              Gravora was founded in India by <strong>Rahul</strong> and <strong>Mohit</strong> with a singular creative obsession: transforming raw natural materials into timeless, personal keepsakes that leave a genuine mark.
+            </p>
+            <p>
+              Operating with an in-house <strong>Creality Falcon A1C (10W blue diode laser)</strong> with a precise ~150 × 150 mm laser bed, every product is cut, raster-etched, hand-sanded, and inspected in our workshop.
+            </p>
+            <p>
+              We believe in honest craft: no misleading MRPs, no fake review counts, and no automated payment friction. You explore our storefront, select your options, and finalize everything personally with us on WhatsApp.
+            </p>
+            <p style="font-family: 'Playfair Display', serif; font-style: italic; color: var(--walnut-deep); font-size: 1.25rem;">
+              "Crafted to Leave a Mark."
+            </p>
+          </div>
+        </div>
+
+        <!-- Trust Badges Grid -->
+        <div class="trust-features-grid">
+          <div class="trust-item">
+            <div class="trust-icon">🎯</div>
+            <div class="trust-title">0.08mm Laser Precision</div>
+            <div class="trust-desc">Clean, razor-sharp vector cutting and photo dithering on select timber blanks.</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">🌱</div>
+            <div class="trust-title">Sustainable Blanks</div>
+            <div class="trust-desc">Grade-A birch plywood, American walnut, natural cork, and non-toxic finishes.</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">📦</div>
+            <div class="trust-title">Pan-India Courier</div>
+            <div class="trust-desc">Carefully padded, shock-proof packaging with courier tracking to your PIN.</div>
+          </div>
+          <div class="trust-item">
+            <div class="trust-icon">💬</div>
+            <div class="trust-title">Personal Attention</div>
+            <div class="trust-desc">Direct conversation with founders Rahul & Mohit to verify every customization.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {get_shared_footer('')}
+  {get_shared_drawers_and_modals('')}
+
+  <script>
+    function filterHomeProducts(filter, btn) {{
+      document.querySelectorAll('.gift-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      const cards = document.querySelectorAll('#homeProductGrid .product-card');
+      const allP = window.GRAVORA_PRODUCTS || [];
+
+      cards.forEach(card => {{
+        const id = card.dataset.id;
+        const p = allP.find(x => x.id === id);
+        if (!p) return;
+
+        let match = false;
+        if (filter === 'all') match = true;
+        else if (filter === 'under-299') match = p.price <= 299;
+        else if (filter === 'under-499') match = p.price <= 499;
+        else if (filter === 'personalized') match = p.isPersonalizable === true;
+        else if (filter === 'home-desk') match = p.categories.includes('Home Decor') || p.categories.includes('Desk Essentials');
+        else if (filter === 'premium') match = p.price >= 699;
+
+        card.style.display = match ? 'flex' : 'none';
+      }});
+
+      // Auto-scroll up to the top of the products grid so matching items are immediately visible
+      const grid = document.getElementById('homeProductGrid');
+      if (grid) {{
+        const header = document.querySelector('.main-header');
+        const offset = (header ? header.offsetHeight : 58) + 60;
+        const pos = grid.getBoundingClientRect().top + window.pageYOffset - offset;
+        if (window.pageYOffset > pos + 80) {{
+          window.scrollTo({{ top: Math.max(0, pos), behavior: 'smooth' }});
+        }}
+      }}
+    }}
+  </script>
+</body>
+</html>
+"""
+    with open('index.html', 'w', encoding='utf-8') as f:
+        f.write(html_content)
+    print('Generated index.html successfully!')
+
+generate_homepage()
+
+# ==============================================================================
+# 2. GENERATE CATALOG LISTING PAGE (products/index.html)
+# ==============================================================================
+def generate_catalog_page():
+    os.makedirs('products', exist_ok=True)
+    
+    product_cards_html = "".join([render_product_card(p, '../') for p in products])
+
+    cat_options = "".join([f'<label class="filter-option-label"><input type="checkbox" name="category" value="{c["id"]}"> {html.escape(c["name"])}</label>' for c in categories[1:]])
+    mat_options = "".join([f'<label class="filter-option-label"><input type="checkbox" name="material" value="{m["id"]}"> {html.escape(m["name"])}</label>' for m in materials[1:]])
+
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Handcrafted Products & Personalized Gifts — GRAVORA</title>
+  <meta name="description" content="Explore Gravora's full catalog of personalized gifts, 3D laser-cut wooden models, executive desk nameplates, drink coasters and decor.">
+  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../css/styles.css">
+  <script>window.GRAVORA_BASE_PATH = '../';</script>
+  <script src="../data/products.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/wishlist.js"></script>
+  <script src="../js/delivery.js"></script>
+  <script src="../js/app.js"></script>
+</head>
+<body>
+  {get_shared_header('../')}
+
+  <main class="wrap">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>Shop Catalog</span>
+    </nav>
+
+    <div class="catalog-layout">
+      <!-- Desktop & Mobile Filters Sidebar -->
+      <aside class="filters-sidebar" id="filtersSidebar" aria-label="Catalog filters">
+        <div class="filters-drawer-header">
+          <div class="filters-drawer-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span>Filters &amp; Sort</span>
+          </div>
+          <div class="filters-drawer-header-actions">
+            <button class="clear-filters-btn" onclick="clearAllFilters()">Clear All</button>
+            <button class="filters-close-btn" onclick="closeFilterDrawer()" aria-label="Close filters">✕</button>
+          </div>
+        </div>
+
+        <div class="filters-drawer-body">
+          <!-- Category Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Categories</div>
+            <div class="filter-options" id="categoryFilterOptions">
+              {cat_options}
+            </div>
+          </div>
+
+          <!-- Material Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Material</div>
+            <div class="filter-options" id="materialFilterOptions">
+              {mat_options}
+            </div>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Price Range</div>
+            <div class="filter-options">
+              <label class="filter-option-label"><input type="radio" name="price" value="all" checked> Any Price</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="under-299"> Under ₹299</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="300-500"> ₹300 – ₹500</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="above-500"> Above ₹500</label>
+            </div>
+          </div>
+
+          <!-- Customization Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Special Options</div>
+            <div class="filter-options">
+              <label class="filter-option-label"><input type="checkbox" name="customizable" value="true"> Customizable Only</label>
+              <label class="filter-option-label"><input type="checkbox" name="ready" value="true"> Ready-to-Order Stock</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="filters-drawer-footer">
+          <button class="btn btn-ghost btn-sm" onclick="clearAllFilters()">Reset</button>
+          <button class="btn btn-primary btn-sm" id="applyFilterDrawerBtn" onclick="applyFiltersAndScrollTop()" style="flex: 1;">
+            Apply Filters (<span id="filterApplyCount">{len(products)}</span>)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Products Grid & Controls -->
+      <section class="catalog-main">
+        <div class="catalog-toolbar">
+          <div class="results-count">
+            Showing <b id="displayedCount">{len(products)}</b> creations
+            <span id="activeFilterDesc" style="color: var(--bronze-gold); margin-left: 8px; font-weight: 600;"></span>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="mobile-filter-btn" onclick="openFilterDrawer()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span>Filter</span>
+            </button>
+
+            <div class="catalog-sort">
+              <label for="sortSelect">Sort:</label>
+              <select class="sort-select" id="sortSelect" onchange="sortCatalogProducts(this.value)">
+                <option value="featured">Featured First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name-az">Name: A to Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="catalogProductGrid">
+          {product_cards_html}
+        </div>
+
+        <div class="empty-catalog" id="emptyCatalogState" style="display: none;">
+          <h3>No matching products found</h3>
+          <p>Try clearing some filters or searching with different keywords.</p>
+          <button class="btn btn-primary" onclick="clearAllFilters()">Clear All Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  {get_shared_footer('../')}
+  {get_shared_drawers_and_modals('../')}
+
+  <script>
+    function openFilterDrawer() {{
+      const sidebar = document.getElementById('filtersSidebar');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (sidebar) sidebar.classList.add('active');
+      if (backdrop) backdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      updateFilterApplyCount();
+    }}
+
+    function closeFilterDrawer() {{
+      const sidebar = document.getElementById('filtersSidebar');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (sidebar) sidebar.classList.remove('active');
+      if (backdrop) backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+    }}
+
+    function scrollToProductsTop() {{
+      const target = document.querySelector('.catalog-toolbar') || document.getElementById('catalogProductGrid');
+      if (target) {{
+        const header = document.querySelector('.main-header');
+        const catBar = document.querySelector('.category-nav-bar');
+        const hOffset = (header ? header.offsetHeight : 58) + ((catBar && getComputedStyle(catBar).display !== 'none') ? catBar.offsetHeight : 0) + 10;
+        const targetPos = target.getBoundingClientRect().top + window.pageYOffset - hOffset;
+        window.scrollTo({{ top: Math.max(0, targetPos), behavior: 'smooth' }});
+      }}
+    }}
+
+    function applyFiltersAndScrollTop() {{
+      applyCatalogFilters(false);
+      closeFilterDrawer();
+      setTimeout(scrollToProductsTop, 120);
+    }}
+
+    function updateFilterApplyCount() {{
+      const selectedCats = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+      const selectedMats = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(cb => cb.value);
+      const priceFilter = document.querySelector('input[name="price"]:checked')?.value || 'all';
+      const customOnly = document.querySelector('input[name="customizable"]')?.checked || false;
+      const readyOnly = document.querySelector('input[name="ready"]')?.checked || false;
+
+      const allP = window.GRAVORA_PRODUCTS || [];
+      let count = 0;
+      allP.forEach(p => {{
+        let match = true;
+        if (selectedCats.length > 0) {{
+          const pCatSlugs = p.categories.map(c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+          const pPrimarySlug = p.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (!selectedCats.some(c => pCatSlugs.includes(c) || pPrimarySlug === c)) match = false;
+        }}
+        if (match && selectedMats.length > 0) {{
+          if (!selectedMats.includes(p.materialCategory)) match = false;
+        }}
+        if (match && priceFilter !== 'all') {{
+          if (priceFilter === 'under-299' && p.price > 299) match = false;
+          else if (priceFilter === '300-500' && (p.price < 300 || p.price > 500)) match = false;
+          else if (priceFilter === 'above-500' && p.price <= 500) match = false;
+        }}
+        if (match && customOnly && !p.isPersonalizable) match = false;
+        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match) count++;
+      }});
+
+      const btnCount = document.getElementById('filterApplyCount');
+      if (btnCount) btnCount.textContent = count;
+    }}
+
+    // URL Query Parameter Parsing for Category / Search / Material
+    document.addEventListener('DOMContentLoaded', () => {{
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      const matParam = params.get('mat');
+      const qParam = params.get('q');
+
+      if (catParam) {{
+        const cb = document.querySelector(`input[name="category"][value="${{catParam}}"]`);
+        if (cb) cb.checked = true;
+      }}
+      if (matParam) {{
+        const cb = document.querySelector(`input[name="material"][value="${{matParam}}"]`);
+        if (cb) cb.checked = true;
+      }}
+      if (qParam) {{
+        const searchInputs = document.querySelectorAll('.search-input');
+        searchInputs.forEach(i => i.value = qParam);
+      }}
+
+      updateFilterApplyCount();
+      applyCatalogFilters(false);
+
+      // Listen for filter changes to update live count and auto-filter on desktop
+      document.querySelectorAll('#filtersSidebar input').forEach(input => {{
+        input.addEventListener('change', () => {{
+          updateFilterApplyCount();
+          if (window.innerWidth > 992) {{
+            applyCatalogFilters(true);
+          }}
+        }});
+      }});
+    }});
+
+    function applyCatalogFilters(autoScroll) {{
+      const params = new URLSearchParams(window.location.search);
+      const query = (params.get('q') || '').toLowerCase().trim();
+
+      const selectedCats = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+      const selectedMats = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(cb => cb.value);
+      const priceFilter = document.querySelector('input[name="price"]:checked')?.value || 'all';
+      const customOnly = document.querySelector('input[name="customizable"]')?.checked || false;
+      const readyOnly = document.querySelector('input[name="ready"]')?.checked || false;
+
+      const allP = window.GRAVORA_PRODUCTS || [];
+      const cards = document.querySelectorAll('#catalogProductGrid .product-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {{
+        const id = card.dataset.id;
+        const p = allP.find(x => x.id === id);
+        if (!p) return;
+
+        let match = true;
+
+        // Search Query
+        if (query.length > 0) {{
+          const inName = p.name.toLowerCase().includes(query);
+          const inCat = p.category.toLowerCase().includes(query);
+          const inMat = p.material.toLowerCase().includes(query);
+          const inDesc = p.description.toLowerCase().includes(query);
+          const inTags = p.tags && p.tags.some(t => t.toLowerCase().includes(query));
+          if (!inName && !inCat && !inMat && !inDesc && !inTags) {{
+            match = false;
+          }}
+        }}
+
+        // Categories
+        if (match && selectedCats.length > 0) {{
+          const pCatSlugs = p.categories.map(c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+          const pPrimarySlug = p.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const hasCat = selectedCats.some(c => pCatSlugs.includes(c) || pPrimarySlug === c);
+          if (!hasCat) match = false;
+        }}
+
+        // Materials
+        if (match && selectedMats.length > 0) {{
+          if (!selectedMats.includes(p.materialCategory)) {{
+            match = false;
+          }}
+        }}
+
+        // Price
+        if (match && priceFilter !== 'all') {{
+          if (priceFilter === 'under-299' && p.price > 299) match = false;
+          else if (priceFilter === '300-500' && (p.price < 300 || p.price > 500)) match = false;
+          else if (priceFilter === 'above-500' && p.price <= 500) match = false;
+        }}
+
+        // Customization
+        if (match && customOnly && !p.isPersonalizable) match = false;
+
+        // Ready only
+        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCount++;
+      }});
+
+      document.getElementById('displayedCount').textContent = visibleCount;
+      const emptyState = document.getElementById('emptyCatalogState');
+      if (emptyState) emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+
+      // Update Active filter label
+      const descEl = document.getElementById('activeFilterDesc');
+      if (descEl) {{
+        let desc = [];
+        if (query) desc.push(`"${{query}}"`);
+        if (selectedCats.length > 0) desc.push(`${{selectedCats.length}} Categories`);
+        if (selectedMats.length > 0) desc.push(`${{selectedMats.length}} Materials`);
+        descEl.textContent = desc.length > 0 ? `(${{desc.join(' • ')}})` : '';
+      }}
+
+      // Auto-scroll up if user was scrolled down
+      if (autoScroll) {{
+        const target = document.querySelector('.catalog-toolbar');
+        if (target) {{
+          const header = document.querySelector('.main-header');
+          const hOffset = (header ? header.offsetHeight : 58) + 60;
+          const pos = target.getBoundingClientRect().top + window.pageYOffset - hOffset;
+          if (window.pageYOffset > pos + 80) {{
+            window.scrollTo({{ top: Math.max(0, pos), behavior: 'smooth' }});
+          }}
+        }}
+      }}
+    }}
+
+    function clearAllFilters() {{
+      document.querySelectorAll('#filtersSidebar input[type="checkbox"]').forEach(cb => cb.checked = false);
+      const radioAll = document.querySelector('input[name="price"][value="all"]');
+      if (radioAll) radioAll.checked = true;
+
+      // Clear search query
+      const url = new URL(window.location);
+      url.search = '';
+      window.history.pushState({{}}, '', url);
+      document.querySelectorAll('.search-input').forEach(i => i.value = '');
+
+      updateFilterApplyCount();
+      applyCatalogFilters(false);
+      scrollToProductsTop();
+    }}
+
+    function sortCatalogProducts(method) {{
+      const grid = document.getElementById('catalogProductGrid');
+      const cards = Array.from(grid.querySelectorAll('.product-card'));
+
+      cards.sort((a, b) => {{
+        const priceA = parseInt(a.dataset.price, 10);
+        const priceB = parseInt(b.dataset.price, 10);
+        const nameA = a.querySelector('.card-title').textContent.trim();
+        const nameB = b.querySelector('.card-title').textContent.trim();
+
+        if (method === 'price-low') return priceA - priceB;
+        if (method === 'price-high') return priceB - priceA;
+        if (method === 'name-az') return nameA.localeCompare(nameB);
+        return 0; // featured default
+      }});
+
+      cards.forEach(card => grid.appendChild(card));
+      scrollToProductsTop();
+    }}
+  </script>
+</body>
+</html>
+"""
+    with open('products/index.html', 'w', encoding='utf-8') as f:
+        f.write(html_content)
+    print('Generated products/index.html successfully!')
+
+generate_catalog_page()
+
+# ==============================================================================
+# 3. GENERATE INDIVIDUAL PRODUCT DETAIL PAGES (products/<slug>/index.html)
+# ==============================================================================
+def generate_product_pages():
+    for p in products:
+        p_dir = os.path.join('products', p['slug'])
+        os.makedirs(p_dir, exist_ok=True)
+
+        primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
+        
+        # Gallery thumbnails HTML
+        thumbs_html = ""
+        for i, img_obj in enumerate(p['images']):
+            active_cls = "active" if i == 0 else ""
+            thumbs_html += f"""
+            <div class="gallery-thumb {active_cls}" data-index="{i}" onclick="switchPdpImage('../../{img_obj['url']}', this)">
+              <img src="../../{img_obj['url']}" alt="{html.escape(img_obj.get('caption', p['name']))}">
+            </div>
+            """
+
+        # Variant chips HTML
+        variants_html = ""
+        if p.get('variants') and len(p['variants']) > 1:
+            for j, v in enumerate(p['variants']):
+                v_active = "active" if j == 0 else ""
+                v_img = f"../../{v['image']}" if v.get('image') else ""
+                variants_html += f"""
+                <button type="button" class="variant-chip {v_active}" data-variant-id="{v['id']}" data-variant-name="{html.escape(v['name'])}" data-offset="{v.get('priceOffset', 0)}" data-img="{v_img}" onclick="selectProductVariant(this)">
+                  {html.escape(v['name'])}
+                </button>
+                """
+
+        # Personalization Form HTML
+        personalization_html = ""
+        if p.get('isPersonalizable'):
+            fields_html = ""
+            for field in p.get('personalizationFields', []):
+                if field.get('type') == 'info':
+                    fields_html += f"""
+                    <div class="personalization-photo-note">
+                      📷 <strong>Photo Instruction:</strong> {html.escape(field.get('placeholder', ''))}
+                    </div>
+                    """
+                else:
+                    fields_html += f"""
+                    <div class="personalization-input-group">
+                      <label for="custom_{field['id']}">{html.escape(field['label'])}</label>
+                      <input type="text" class="personalization-input custom-input" id="custom_{field['id']}" name="{field['id']}" maxlength="{field.get('maxLength', 40)}" placeholder="{html.escape(field.get('placeholder', ''))}">
+                      {f'<span style="font-size: 0.6875rem; color: var(--gray-brown-muted);">{html.escape(field["helpText"])}</span>' if field.get('helpText') else ''}
+                    </div>
+                    """
+            personalization_html = f"""
+            <div class="pdp-personalization-card">
+              <h4>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 20h9"></path>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                Personalization Options
+              </h4>
+              <p style="font-size: 0.75rem; color: var(--gray-brown-muted);">Laser-engraved with your custom names, initials or inscriptions.</p>
+              {fields_html}
+            </div>
+            """
+
+        # Specifications rows HTML
+        specs_rows = ""
+        for spec_k, spec_v in p.get('specifications', {}).items():
+            specs_rows += f"""
+            <tr>
+              <th>{html.escape(spec_k)}</th>
+              <td>{html.escape(spec_v)}</td>
+            </tr>
+            """
+        specs_rows += f"""
+        <tr>
+          <th>Laser Technology</th>
+          <td>{html.escape(p.get('laserDetails', 'Creality Falcon A1C 10W Diode Laser'))}</td>
+        </tr>
+        <tr>
+          <th>Dimensions</th>
+          <td>{html.escape(p.get('dimensions', 'Confirm on WhatsApp'))}</td>
+        </tr>
+        """
+
+        # Related Products HTML
+        related_cards = ""
+        rel_slugs = p.get('relatedProductSlugs', [])
+        rel_products = [x for x in products if x['slug'] in rel_slugs]
+        if not rel_products:
+            rel_products = [x for x in products if x['category'] == p['category'] and x['slug'] != p['slug']][:3]
+        for rel_p in rel_products[:3]:
+            related_cards += render_product_card(rel_p, '../../')
+
+        # Status badge HTML
+        status_badge = '<span class="badge badge-concept">Concept Preview</span>' if p.get('isConcept') else ('<span class="badge badge-custom">Made to Order</span>' if p.get('status') == 'Made to Order' else '<span class="badge badge-available">Available</span>')
+
+        page_html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html.escape(p['name'])} — GRAVORA Handcrafted</title>
+  <meta name="description" content="{html.escape(p['shortDescription'])}">
+  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+  
+  <!-- OpenGraph Social Sharing Metadata -->
+  <meta property="og:title" content="{html.escape(p['name'])} — GRAVORA">
+  <meta property="og:description" content="{html.escape(p['shortDescription'])}">
+  <meta property="og:image" content="../../{primary_img}">
+  <meta property="og:type" content="product">
+  <meta property="og:url" content="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+
+  <!-- JSON-LD Product Schema -->
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org/",
+    "@type": "Product",
+    "name": {json.dumps(p['name'])},
+    "image": [
+      {json.dumps(f"https://rahull8767.github.io/Gravora_/{primary_img}")}
+    ],
+    "description": {json.dumps(p['shortDescription'])},
+    "sku": {json.dumps(p['id'])},
+    "brand": {{
+      "@type": "Brand",
+      "name": "GRAVORA"
+    }},
+    "offers": {{
+      "@type": "Offer",
+      "url": {json.dumps(f"https://rahull8767.github.io/Gravora_/products/{p['slug']}/")},
+      "priceCurrency": "INR",
+      "price": "{p['price']}",
+      "availability": "https://schema.org/InStock",
+      "itemCondition": "https://schema.org/NewCondition"
+    }}
+  }}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../../css/styles.css?v=20261125_mobile_v2">
+  <script>window.GRAVORA_BASE_PATH = '../../';</script>
+  <script src="../../data/products.js"></script>
+  <script src="../../js/cart.js"></script>
+  <script src="../../js/wishlist.js"></script>
+  <script src="../../js/delivery.js"></script>
+  <script src="../../js/app.js"></script>
+</head>
+<body>
+  {get_shared_header('../../')}
+
+  <main class="wrap">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span>/</span>
+      <a href="../../products/">Catalog</a>
+      <span>/</span>
+      <a href="../../products/?cat={p['category'].lower().replace(' ', '-')}">{html.escape(p['category'])}</a>
+      <span>/</span>
+      <span>{html.escape(p['name'])}</span>
+    </nav>
+
+    <!-- Product Detail Layout (Left Gallery | Middle Info | Right Buy Box) -->
+    <div class="pdp-grid">
+      <!-- 1. Left Image Gallery -->
+      <div class="pdp-gallery">
+        <div class="gallery-thumbs">
+          {thumbs_html}
+        </div>
+        <div class="gallery-main-view" onclick="openPdpImageViewer()">
+          <img id="pdpMainImage" class="gallery-main-img" src="../../{primary_img}" alt="{html.escape(p['name'])}">
+          <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
+        </div>
+      </div>
+
+      <!-- 2. Middle Product Information -->
+      <div class="pdp-info">
+        <div class="pdp-brand-tagline">GRAVORA CRAFTED CREATION</div>
+        <h1 class="pdp-title">{html.escape(p['name'])}</h1>
+        
+        <div class="pdp-badges-row">
+          {status_badge}
+          <span class="badge badge-material">{html.escape(p['materialCategory'].upper())}</span>
+          <span class="badge" style="background: var(--sand-soft); color: var(--chocolate-dark);">ID: {p['id']}</span>
+        </div>
+
+        <div class="pdp-price-box">
+          <div class="pdp-price-main">
+            <span id="pdpCurrentPrice">₹{p['price']}</span>
+            <span class="pdp-price-note">{html.escape(p.get('priceNote', 'Listed Price'))}</span>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 4px;">
+            Inclusive of laser crafting. Delivery charges calculated separately upon WhatsApp order request.
+          </div>
+        </div>
+
+        <div class="pdp-material-banner">
+          <div>🪵</div>
+          <div>
+            <strong>Material:</strong> {html.escape(p['material'])}
+          </div>
+        </div>
+
+        <p style="font-size: 0.9375rem; line-height: 1.65; color: var(--charcoal-ink);">
+          {html.escape(p['description'])}
+        </p>
+
+        <!-- Design Variants Selection -->
+        {f'''
+        <div class="pdp-section-block">
+          <div class="pdp-block-title">
+            <span>Select Design / Style:</span>
+            <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">{p['variants'][0]['name']}</span>
+          </div>
+          <div class="pdp-variant-chips">
+            {variants_html}
+          </div>
+        </div>
+        ''' if variants_html else ''}
+
+        <!-- Personalization Fields -->
+        {personalization_html}
+
+        <!-- Specifications Table -->
+        <div class="pdp-section-block">
+          <div class="pdp-block-title">Product Specifications</div>
+          <table class="pdp-specs-table">
+            <tbody>
+              {specs_rows}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Craft Transparency Note -->
+        <div class="pdp-section-block" style="background: var(--sand-soft); border-radius: var(--radius-md); padding: 14px; border: 1px solid var(--border-light);">
+          <strong style="font-size: 0.8125rem; color: var(--chocolate-dark); display: block; margin-bottom: 4px;">
+            ⚙️ Workshop & Laser Feasibility Note
+          </strong>
+          <span style="font-size: 0.75rem; color: var(--gray-brown-muted); line-height: 1.5; display: block;">
+            Personalized and assembled on our in-house Creality Falcon A1C (10W blue diode laser) with a working envelope of ~150 × 150 mm. Ready-to-order stock items dispatch in 1–2 days; personalized pieces usually take 2–4 working days.
+          </span>
+        </div>
+      </div>
+
+      <!-- 3. Right Sticky Order Box (Amazon-Inspired Buy Box) -->
+      <aside class="pdp-order-box">
+        <div class="order-box-price" id="buyBoxPrice">₹{p['price']}</div>
+        
+        <div class="order-box-status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>{html.escape(p.get('statusNote', 'Available upon order request'))}</span>
+        </div>
+
+        <!-- Quantity Stepper -->
+        <div>
+          <label style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--charcoal-ink); margin-bottom: 6px;">Quantity:</label>
+          <div class="quantity-control">
+            <button type="button" class="qty-btn" onclick="stepPdpQuantity(-1)" aria-label="Decrease quantity">-</button>
+            <input type="text" class="qty-input" id="pdpQtyInput" value="1" readonly>
+            <button type="button" class="qty-btn" onclick="stepPdpQuantity(1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <!-- PIN Code Delivery Checker -->
+        <div class="pin-checker-box">
+          <label for="pdpPinInput">Check Delivery & Timelines:</label>
+          <div class="pin-input-group">
+            <input class="pin-input" id="pdpPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN">
+            <button class="btn btn-secondary btn-sm" id="pdpPinBtn" type="button">Check</button>
+          </div>
+          <div id="pdpPinResult" class="pin-result-msg"></div>
+        </div>
+
+        <!-- Order Action Buttons -->
+        <button class="btn btn-whatsapp btn-block btn-lg" type="button" onclick="submitPdpWhatsAppOrder()">
+          Order Now on WhatsApp ↗
+        </button>
+
+        <button class="btn btn-primary btn-block" type="button" onclick="addPdpToCart()">
+          Add to Cart
+        </button>
+
+        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about {html.escape(p['name'])} (ID: {p['id']}).');">
+          Ask a Question on WhatsApp 💬
+        </button>
+
+        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
+          Share Product 🔗
+        </button>
+
+        <!-- Order Box Trust Badges -->
+        <div class="order-box-trust">
+          <span>✔ Direct WhatsApp confirmation with founders</span>
+          <span>✔ Safe pan-India padded courier dispatch</span>
+          <span>✔ No upfront website credit card payment</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Related Products -->
+    <section class="section-padding" style="border-top: 1px solid var(--border-light); margin-top: 32px;">
+      <div class="section-header">
+        <span class="eyebrow">Complementary Creations</span>
+        <h2>You May Also Like</h2>
+      </div>
+      <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
+        {related_cards}
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Sticky Bottom Bar -->
+  <div class="mobile-sticky-bar">
+    <div class="mobile-sticky-price">
+      <span>Total:</span>
+      <strong id="mobileStickyPrice">₹{p['price']}</strong>
+    </div>
+    <div class="mobile-sticky-actions">
+      <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="submitPdpWhatsAppOrder()">Order Now ↗</button>
+    </div>
+  </div>
+
+  {get_shared_footer('../../')}
+  {get_shared_drawers_and_modals('../../')}
+
+  <script>
+    const currentProduct = window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}');
+    let selectedVariant = currentProduct.variants ? currentProduct.variants[0] : null;
+    let currentQty = 1;
+
+    document.addEventListener('DOMContentLoaded', () => {{
+      // Initialize PIN code checker
+      GravoraDelivery.attachPinChecker('pdpPinInput', 'pdpPinBtn', 'pdpPinResult', {str(p.get('status') == 'Made to Order' or p.get('isConcept', False)).lower()});
+      updatePdpPrice();
+    }});
+
+    function switchPdpImage(url, thumbEl) {{
+      document.getElementById('pdpMainImage').src = url;
+      document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+      if (thumbEl) thumbEl.classList.add('active');
+    }}
+
+    function openPdpImageViewer() {{
+      const mainSrc = document.getElementById('pdpMainImage').src;
+      document.getElementById('imageViewerImg').src = mainSrc;
+      document.getElementById('imageViewerModal').classList.add('active');
+    }}
+
+    function selectProductVariant(chipEl) {{
+      document.querySelectorAll('.variant-chip').forEach(c => c.classList.remove('active'));
+      chipEl.classList.add('active');
+
+      const vId = chipEl.dataset.variantId;
+      selectedVariant = currentProduct.variants.find(v => v.id === vId);
+
+      const labelEl = document.getElementById('selectedVariantLabel');
+      if (labelEl && selectedVariant) labelEl.textContent = selectedVariant.name;
+
+      if (chipEl.dataset.img && chipEl.dataset.img.trim()) {{
+        document.getElementById('pdpMainImage').src = chipEl.dataset.img;
+      }}
+
+      updatePdpPrice();
+    }}
+
+    function stepPdpQuantity(delta) {{
+      currentQty = Math.max(1, currentQty + delta);
+      document.getElementById('pdpQtyInput').value = currentQty;
+      updatePdpPrice();
+    }}
+
+    function updatePdpPrice() {{
+      const offset = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
+      const unit = currentProduct.price + offset;
+      const total = unit * currentQty;
+
+      document.getElementById('pdpCurrentPrice').textContent = `₹${{unit}}`;
+      document.getElementById('buyBoxPrice').textContent = `₹${{total}}`;
+      const mobilePrice = document.getElementById('mobileStickyPrice');
+      if (mobilePrice) mobilePrice.textContent = `₹${{total}}`;
+    }}
+
+    function getPdpCustomization() {{
+      const custom = {{}};
+      document.querySelectorAll('.custom-input').forEach(inp => {{
+        if (inp.value && inp.value.trim().length > 0) {{
+          custom[inp.name] = inp.value.trim();
+        }}
+      }});
+      return custom;
+    }}
+
+    function submitPdpWhatsAppOrder() {{
+      const custom = getPdpCustomization();
+      const pin = document.getElementById('pdpPinInput')?.value || '';
+      GravoraApp.orderProductOnWhatsApp(currentProduct, selectedVariant, custom, currentQty, pin);
+    }}
+
+    function addPdpToCart() {{
+      const custom = getPdpCustomization();
+      GravoraCart.addItem(currentProduct, selectedVariant, custom, currentQty);
+    }}
+  </script>
+</body>
+</html>
+"""
+        with open(os.path.join(p_dir, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(page_html)
+
+    print(f'Successfully generated {len(products)} individual product detail pages in products/<slug>/index.html!')
+
+generate_product_pages()
+
+# ==============================================================================
+# 4. GENERATE 404.html (Graceful Fallback & SPA Client Router for GitHub Pages)
+# ==============================================================================
+def generate_404_page():
+    html_404 = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — GRAVORA</title>
+  <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
+  <script src="data/products.js"></script>
+  <script>
+    // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
+    // redirect to the canonical path
+    const path = window.location.pathname;
+    const match = path.match(/\\/products\\/([^\\/]+)/);
+    if (match && match[1] && window.GRAVORA_PRODUCTS) {{
+      const slug = match[1];
+      const p = window.GRAVORA_PRODUCTS.find(x => x.slug === slug || x.id.toLowerCase() === slug.toLowerCase());
+      if (p) {{
+        window.location.replace('/Gravora_/products/' + p.slug + '/');
+      }}
+    }}
+  </script>
+</head>
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+  <div style="margin: auto; text-align: center; padding: 60px 20px;">
+    <img src="assets/gravora-logo.png" alt="GRAVORA" style="height: 54px; margin: 0 auto 24px;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 12px;">Creation Not Found</h1>
+    <p style="color: var(--gray-brown-muted); margin-bottom: 24px;">The page or product link you followed may have moved or been renamed.</p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <a href="index.html" class="btn btn-primary">Return to Homepage</a>
+      <a href="products/" class="btn btn-secondary">Explore Catalog</a>
+    </div>
+  </div>
+</body>
+</html>
+"""
+    with open('404.html', 'w', encoding='utf-8') as f:
+        f.write(html_404)
+    print('Generated 404.html successfully!')
+
+generate_404_page()

@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Handcrafted Products & Personalized Gifts — GRAVORA</title>
+  <meta name="description" content="Explore Gravora's full catalog of personalized gifts, 3D laser-cut wooden models, executive desk nameplates, drink coasters and decor.">
+  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../css/styles.css">
+  <script>window.GRAVORA_BASE_PATH = '../';</script>
+  <script src="../data/products.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/wishlist.js"></script>
+  <script src="../js/delivery.js"></script>
+  <script src="../js/app.js"></script>
+</head>
+<body>
+  
+    <!-- Announcement Bar -->
+    <div class="announcement-bar">
+      <div class="bar-left">
+        <span>✦ PERSONALISED GIFTS</span>
+        <span>◇ MULTI-MATERIAL LASER CRAFTS</span>
+        <span>PAN-INDIA WHATSAPP ORDER REQUESTS</span>
+      </div>
+      <div class="bar-right">
+        <a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">
+          <span>Need Custom Gifting? Chat on WhatsApp ↗</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Sticky Navigation -->
+    <header class="main-header">
+      <div class="nav-container">
+        <button class="mobile-menu-toggle" aria-label="Open mobile menu" onclick="document.getElementById('mobileNavDrawer').classList.add('active'); document.getElementById('drawerBackdrop').classList.add('active');">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+
+        <a class="brand-logo" href="../index.html" aria-label="Gravora Home">
+          <img src="../assets/gravora-logo.png" alt="GRAVORA — Crafted to Leave a Mark">
+        </a>
+
+        <!-- Live Header Search -->
+        <div class="header-search">
+          <form class="search-form" action="../products/" method="get">
+            <input class="search-input" type="search" name="q" placeholder="Search handcrafted gifts, keychains, 3D models..." autocomplete="off">
+            <button class="search-btn" type="submit" aria-label="Search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </button>
+          </form>
+          <div class="search-results-dropdown"></div>
+        </div>
+
+        <!-- Header Actions: Wishlist, Cart & WhatsApp -->
+        <div class="header-actions">
+          <button class="action-btn" onclick="GravoraWishlist.openDrawer()" aria-label="Wishlist">
+            <div class="action-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+              <span class="badge-count wishlist-count-badge" style="display: none;">0</span>
+            </div>
+            <span>Wishlist</span>
+          </button>
+
+          <button class="action-btn" onclick="GravoraCart.openDrawer()" aria-label="Shopping Cart">
+            <div class="action-icon-wrap">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+              <span class="badge-count cart-count-badge" style="display: none;">0</span>
+            </div>
+            <span>Cart</span>
+          </button>
+
+          <a class="header-wa-btn" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.101-.476-.15-.677.15-.2.3-.778.978-.954 1.179-.176.2-.351.226-.652.075-1.579-.787-2.616-1.404-3.66-3.197-.277-.476.277-.442.793-1.474.088-.176.044-.326-.022-.476-.067-.15-.678-1.631-.93-2.235-.244-.588-.493-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.527.075-.803.376-.276.301-1.054 1.03-1.054 2.511s1.079 2.912 1.229 3.113c.151.2 2.124 3.243 5.146 4.549.718.311 1.279.497 1.716.636.722.23 1.379.197 1.9.12.58-.088 1.78-.727 2.031-1.43.25-.702.25-1.304.175-1.43-.075-.126-.276-.201-.577-.351z"/>
+            </svg>
+            <span>WhatsApp Enquiry</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Search Bar -->
+    <div class="mobile-search-bar" style="display: none;">
+      <form class="search-form" action="../products/" method="get">
+        <input class="search-input" type="search" name="q" placeholder="Search gifts, keychains, decor..." autocomplete="off">
+        <button class="search-btn" type="submit" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    
+  <div class="category-nav-bar">
+    <div class="category-nav-list">
+      <div class="category-nav-item"><a href="../products/">All Products</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=personalized-gifts">Personalized Gifts</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=keychains-tags">Keychains & Tags</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=photo-frames">Photo Frames</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=3d-models-diy-kits">3D Models & DIY Kits</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=home-decor">Home Decor</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=desk-essentials">Desk Essentials</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=coasters">Coasters</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=leather-accessories">Leather Accessories</a></div>
+      <div class="category-nav-item"><a href="../products/?cat=business-corporate-gifts">Corporate Gifting</a></div>
+    </div>
+  </div>
+
+    
+
+  <main class="wrap">
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span>/</span>
+      <span>Shop Catalog</span>
+    </nav>
+
+    <div class="catalog-layout">
+      <!-- Desktop & Mobile Filters Sidebar -->
+      <aside class="filters-sidebar" id="filtersSidebar" aria-label="Catalog filters">
+        <div class="filters-drawer-header">
+          <div class="filters-drawer-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            <span>Filters &amp; Sort</span>
+          </div>
+          <div class="filters-drawer-header-actions">
+            <button class="clear-filters-btn" onclick="clearAllFilters()">Clear All</button>
+            <button class="filters-close-btn" onclick="closeFilterDrawer()" aria-label="Close filters">✕</button>
+          </div>
+        </div>
+
+        <div class="filters-drawer-body">
+          <!-- Category Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Categories</div>
+            <div class="filter-options" id="categoryFilterOptions">
+              <label class="filter-option-label"><input type="checkbox" name="category" value="personalized-gifts"> Personalized Gifts</label><label class="filter-option-label"><input type="checkbox" name="category" value="keychains-tags"> Keychains &amp; Tags</label><label class="filter-option-label"><input type="checkbox" name="category" value="photo-frames"> Photo Frames</label><label class="filter-option-label"><input type="checkbox" name="category" value="little-worlds-3d-art"> Little Worlds — 3D Art</label><label class="filter-option-label"><input type="checkbox" name="category" value="3d-models-diy-kits"> 3D Models &amp; DIY Kits</label><label class="filter-option-label"><input type="checkbox" name="category" value="home-decor"> Home Decor</label><label class="filter-option-label"><input type="checkbox" name="category" value="desk-essentials"> Desk Essentials</label><label class="filter-option-label"><input type="checkbox" name="category" value="coasters"> Coasters</label><label class="filter-option-label"><input type="checkbox" name="category" value="leather-accessories"> Leather Accessories</label><label class="filter-option-label"><input type="checkbox" name="category" value="business-corporate-gifts"> Business &amp; Corporate Gifts</label>
+            </div>
+          </div>
+
+          <!-- Material Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Material</div>
+            <div class="filter-options" id="materialFilterOptions">
+              <label class="filter-option-label"><input type="checkbox" name="material" value="wood"> Wood</label><label class="filter-option-label"><input type="checkbox" name="material" value="leather"> Leather</label><label class="filter-option-label"><input type="checkbox" name="material" value="stone"> Slate / Stone</label><label class="filter-option-label"><input type="checkbox" name="material" value="cork"> Cork</label><label class="filter-option-label"><input type="checkbox" name="material" value="acrylic"> Acrylic</label><label class="filter-option-label"><input type="checkbox" name="material" value="metal"> Compatible Coated Metal</label>
+            </div>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Price Range</div>
+            <div class="filter-options">
+              <label class="filter-option-label"><input type="radio" name="price" value="all" checked> Any Price</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="under-299"> Under ₹299</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="300-500"> ₹300 – ₹500</label>
+              <label class="filter-option-label"><input type="radio" name="price" value="above-500"> Above ₹500</label>
+            </div>
+          </div>
+
+          <!-- Customization Filter -->
+          <div class="filter-group">
+            <div class="filter-group-title">Special Options</div>
+            <div class="filter-options">
+              <label class="filter-option-label"><input type="checkbox" name="customizable" value="true"> Customizable Only</label>
+              <label class="filter-option-label"><input type="checkbox" name="ready" value="true"> Ready-to-Order Stock</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="filters-drawer-footer">
+          <button class="btn btn-ghost btn-sm" onclick="clearAllFilters()">Reset</button>
+          <button class="btn btn-primary btn-sm" id="applyFilterDrawerBtn" onclick="applyFiltersAndScrollTop()" style="flex: 1;">
+            Apply Filters (<span id="filterApplyCount">20</span>)
+          </button>
+        </div>
+      </aside>
+
+      <!-- Products Grid & Controls -->
+      <section class="catalog-main">
+        <div class="catalog-toolbar">
+          <div class="results-count">
+            Showing <b id="displayedCount">20</b> creations
+            <span id="activeFilterDesc" style="color: var(--bronze-gold); margin-left: 8px; font-weight: 600;"></span>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <button class="mobile-filter-btn" onclick="openFilterDrawer()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+              </svg>
+              <span>Filter</span>
+            </button>
+
+            <div class="catalog-sort">
+              <label for="sortSelect">Sort:</label>
+              <select class="sort-select" id="sortSelect" onchange="sortCatalogProducts(this.value)">
+                <option value="featured">Featured First</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name-az">Name: A to Z</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="catalogProductGrid">
+          
+    <article class="product-card" data-id="GRV-001" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="true" data-concept="true">
+      <div class="card-media">
+        <a href="../products/3d-wooden-vintage-roadster-kit/" aria-label="3D Wooden Vintage Roadster Car Model Kit">
+          <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png" alt="3D Wooden Vintage Roadster Car Model Kit" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-concept">Concept</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="3d-wooden-vintage-roadster-kit" onclick="GravoraWishlist.toggle('3d-wooden-vintage-roadster-kit')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/3d-wooden-vintage-roadster-kit/">3D Wooden Vintage Roadster Car Model Kit</a>
+        </h3>
+        <p class="card-desc">Interlocking laser-cut wooden roadster car puzzle kit with rotating wheels and vintage convertible contours.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹499</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-001'))">
+            Add to Cart
+          </button>
+          <a href="../products/3d-wooden-vintage-roadster-kit/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-002" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="true" data-concept="true">
+      <div class="card-media">
+        <a href="../products/3d-wooden-motorcycle-kit/" aria-label="3D Wooden Classic Motorcycle Model Kit">
+          <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png" alt="3D Wooden Classic Motorcycle Model Kit" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-concept">Concept</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="3d-wooden-motorcycle-kit" onclick="GravoraWishlist.toggle('3d-wooden-motorcycle-kit')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/3d-wooden-motorcycle-kit/">3D Wooden Classic Motorcycle Model Kit</a>
+        </h3>
+        <p class="card-desc">Interlocking 3D retro roadster motorcycle model with finned cylinder engine, spoked wheels, and kickstand.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹499</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-002'))">
+            Add to Cart
+          </button>
+          <a href="../products/3d-wooden-motorcycle-kit/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-003" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="false" data-concept="true">
+      <div class="card-media">
+        <a href="../products/3d-wooden-dinosaur-kit/" aria-label="3D Wooden T-Rex Dinosaur Skeleton Model Kit">
+          <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png" alt="3D Wooden T-Rex Dinosaur Skeleton Model Kit" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-concept">Concept</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="3d-wooden-dinosaur-kit" onclick="GravoraWishlist.toggle('3d-wooden-dinosaur-kit')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/3d-wooden-dinosaur-kit/">3D Wooden T-Rex Dinosaur Skeleton Model Kit</a>
+        </h3>
+        <p class="card-desc">Fierce Tyrannosaurus Rex wooden skeletal sculpture with interlocking rib cage and articulated posture.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹499</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-003'))">
+            Add to Cart
+          </button>
+          <a href="../products/3d-wooden-dinosaur-kit/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-004" data-category="3D Models & DIY Kits" data-material="wood" data-price="449" data-personalizable="false" data-concept="true">
+      <div class="card-media">
+        <a href="../products/3d-wooden-stag-sculpture/" aria-label="3D Wooden Majestic Stag / Deer Sculpture Kit">
+          <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png" alt="3D Wooden Majestic Stag / Deer Sculpture Kit" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-concept">Concept</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="3d-wooden-stag-sculpture" onclick="GravoraWishlist.toggle('3d-wooden-stag-sculpture')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/3d-wooden-stag-sculpture/">3D Wooden Majestic Stag / Deer Sculpture Kit</a>
+        </h3>
+        <p class="card-desc">Graceful multi-piece interlocking deer figurine with sweeping branch antlers for modern tabletop decor.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹449</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-004'))">
+            Add to Cart
+          </button>
+          <a href="../products/3d-wooden-stag-sculpture/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-005" data-category="Little Worlds — 3D Art" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/intricate-wooden-mandir-model/" aria-label="Intricate Miniature Wooden Temple / Mandir Model">
+          <img src="../assets/Intricate Wooden Mandir with Om Detail-2.png" alt="Intricate Miniature Wooden Temple / Mandir Model" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="intricate-wooden-mandir-model" onclick="GravoraWishlist.toggle('intricate-wooden-mandir-model')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/intricate-wooden-mandir-model/">Intricate Miniature Wooden Temple / Mandir Model</a>
+        </h3>
+        <p class="card-desc">Masterpiece architectural wooden temple featuring intricate jali carvings, pillars, shikhara spire, and ceremonial flag.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹899</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-005'))">
+            Add to Cart
+          </button>
+          <a href="../products/intricate-wooden-mandir-model/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-006" data-category="Desk Essentials" data-material="wood" data-price="449" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/custom-wooden-desk-nameplate/" aria-label="Custom Engraved Wooden Desk Nameplate">
+          <img src="../assets/Layered Wooden Mountain Nameplate.png" alt="Custom Engraved Wooden Desk Nameplate" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="custom-wooden-desk-nameplate" onclick="GravoraWishlist.toggle('custom-wooden-desk-nameplate')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/custom-wooden-desk-nameplate/">Custom Engraved Wooden Desk Nameplate</a>
+        </h3>
+        <p class="card-desc">Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹449</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006'))">
+            Add to Cart
+          </button>
+          <a href="../products/custom-wooden-desk-nameplate/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-007" data-category="Desk Essentials" data-material="wood" data-price="599" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/wooden-desk-organizer-phone-stand/" aria-label="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy">
+          <img src="../assets/Engraved Birchwood Desk Organizer Stand-1.png" alt="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="wooden-desk-organizer-phone-stand" onclick="GravoraWishlist.toggle('wooden-desk-organizer-phone-stand')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/wooden-desk-organizer-phone-stand/">Laser-Cut Wooden Desk Organizer &amp; Phone Caddy</a>
+        </h3>
+        <p class="card-desc">Dual-function workstation caddy combining an ergonomic smartphone stand with a partitioned pen &amp; stationery cup.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹599:</span>
+          <span class="card-price">₹599</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-007'))">
+            Add to Cart
+          </button>
+          <a href="../products/wooden-desk-organizer-phone-stand/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-008" data-category="Business & Corporate Gifts" data-material="acrylic" data-price="399" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/qr-code-display-stand/" aria-label="Custom Acrylic &amp; Wood Café QR Code Menu Stand">
+          <img src="../assets/Gravora Thank You Display Stand-4.png" alt="Custom Acrylic &amp; Wood Café QR Code Menu Stand" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="qr-code-display-stand" onclick="GravoraWishlist.toggle('qr-code-display-stand')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">ACRYLIC</div>
+        <h3 class="card-title">
+          <a href="../products/qr-code-display-stand/">Custom Acrylic &amp; Wood Café QR Code Menu Stand</a>
+        </h3>
+        <p class="card-desc">Premium QR code table display for cafes, restaurants, boutiques, and contactless menus.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹399</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-008'))">
+            Add to Cart
+          </button>
+          <a href="../products/qr-code-display-stand/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-009" data-category="Business & Corporate Gifts" data-material="metal" data-price="249" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/engraved-black-metal-card/" aria-label="Engraved Gravora Black Metal Identification Card">
+          <img src="../assets/Engraved Gravora Black Metal Card.png" alt="Engraved Gravora Black Metal Identification Card" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="engraved-black-metal-card" onclick="GravoraWishlist.toggle('engraved-black-metal-card')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">METAL</div>
+        <h3 class="card-title">
+          <a href="../products/engraved-black-metal-card/">Engraved Gravora Black Metal Identification Card</a>
+        </h3>
+        <p class="card-desc">Laser-marked brushed black metal visiting card or equipment tag with pristine metallic silver contrast.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Individual Card at ₹249 (Bulk packs on request):</span>
+          <span class="card-price">₹249</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-009'))">
+            Add to Cart
+          </button>
+          <a href="../products/engraved-black-metal-card/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-010" data-category="Keychains & Tags" data-material="leather" data-price="199" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/mountain-leather-loop-keychain/" aria-label="Engraved Mountain Landscape &amp; Leather Loop Keychain">
+          <img src="../assets/Engraved Mountain Landscape Keychain.png" alt="Engraved Mountain Landscape &amp; Leather Loop Keychain" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="mountain-leather-loop-keychain" onclick="GravoraWishlist.toggle('mountain-leather-loop-keychain')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">LEATHER</div>
+        <h3 class="card-title">
+          <a href="../products/mountain-leather-loop-keychain/">Engraved Mountain Landscape &amp; Leather Loop Keychain</a>
+        </h3>
+        <p class="card-desc">Handcrafted keychain marrying rich full-grain leather with a laser-engraved alpine mountain wooden medallion.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹199:</span>
+          <span class="card-price">₹199</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-010'))">
+            Add to Cart
+          </button>
+          <a href="../products/mountain-leather-loop-keychain/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-011" data-category="Keychains & Tags" data-material="wood" data-price="149" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/personalized-walnut-initial-keychain/" aria-label="Personalized Walnut Initial Monogram Keychain">
+          <img src="../assets/Engraved Walnut Keychain on Linen.png" alt="Personalized Walnut Initial Monogram Keychain" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="personalized-walnut-initial-keychain" onclick="GravoraWishlist.toggle('personalized-walnut-initial-keychain')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/personalized-walnut-initial-keychain/">Personalized Walnut Initial Monogram Keychain</a>
+        </h3>
+        <p class="card-desc">Understated solid walnut rounded rectangular keychain with custom laser-carved serif initials.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹149:</span>
+          <span class="card-price">₹149</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-011'))">
+            Add to Cart
+          </button>
+          <a href="../products/personalized-walnut-initial-keychain/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-012" data-category="Keychains & Tags" data-material="wood" data-price="179" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/personalized-pet-keychain-tag/" aria-label="Personalized Puppy Pet Keychain with Buddy Tag">
+          <img src="../assets/Personalized Puppy Keychain with Buddy Tag.png" alt="Personalized Puppy Pet Keychain with Buddy Tag" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="personalized-pet-keychain-tag" onclick="GravoraWishlist.toggle('personalized-pet-keychain-tag')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/personalized-pet-keychain-tag/">Personalized Puppy Pet Keychain with Buddy Tag</a>
+        </h3>
+        <p class="card-desc">Charming dual-charm keychain featuring a laser-cut happy puppy figure paired with an engraved personalized name tag.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹179:</span>
+          <span class="card-price">₹179</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-012'))">
+            Add to Cart
+          </button>
+          <a href="../products/personalized-pet-keychain-tag/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-013" data-category="Coasters" data-material="cork" data-price="399" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/cork-coaster-bookmark-gift-set/" aria-label="Premium Gravora Cork Coaster &amp; Bookmark Gift Set">
+          <img src="../assets/Gravora Cork Coaster and Bookmark Set-5.png" alt="Premium Gravora Cork Coaster &amp; Bookmark Gift Set" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="cork-coaster-bookmark-gift-set" onclick="GravoraWishlist.toggle('cork-coaster-bookmark-gift-set')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">CORK</div>
+        <h3 class="card-title">
+          <a href="../products/cork-coaster-bookmark-gift-set/">Premium Gravora Cork Coaster &amp; Bookmark Gift Set</a>
+        </h3>
+        <p class="card-desc">Gift-boxed set of 4 round botanical laser-engraved cork coasters paired with a matching tassel bookmark.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Set of 4 Coasters + Bookmark at ₹399:</span>
+          <span class="card-price">₹399</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-013'))">
+            Add to Cart
+          </button>
+          <a href="../products/cork-coaster-bookmark-gift-set/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-014" data-category="Coasters" data-material="wood" data-price="499" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/artisan-engraved-wooden-coasters/" aria-label="Artisan Engraved Wooden Coaster Set of 4 with Holder">
+          <img src="../assets/Engraved Wooden Coaster Set.png" alt="Artisan Engraved Wooden Coaster Set of 4 with Holder" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="artisan-engraved-wooden-coasters" onclick="GravoraWishlist.toggle('artisan-engraved-wooden-coasters')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/artisan-engraved-wooden-coasters/">Artisan Engraved Wooden Coaster Set of 4 with Holder</a>
+        </h3>
+        <p class="card-desc">Set of 4 solid wood drink coasters with custom laser engravings, accompanied by a matching handcrafted wooden stand.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹499</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-014'))">
+            Add to Cart
+          </button>
+          <a href="../products/artisan-engraved-wooden-coasters/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-015" data-category="Home Decor" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/laser-cut-wooden-mountain-clock/" aria-label="Laser-Cut Wooden Mountain &amp; Forest Desk Clock">
+          <img src="../assets/Laser-Cut Wooden Mountain Clock.png" alt="Laser-Cut Wooden Mountain &amp; Forest Desk Clock" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="laser-cut-wooden-mountain-clock" onclick="GravoraWishlist.toggle('laser-cut-wooden-mountain-clock')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/laser-cut-wooden-mountain-clock/">Laser-Cut Wooden Mountain &amp; Forest Desk Clock</a>
+        </h3>
+        <p class="card-desc">Contemporary circular wooden desk clock with multi-layered silhouette of pine forests, mountain ridges, and river.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹899:</span>
+          <span class="card-price">₹899</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-015'))">
+            Add to Cart
+          </button>
+          <a href="../products/laser-cut-wooden-mountain-clock/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-016" data-category="Home Decor" data-material="wood" data-price="499" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/rustic-wooden-home-key-holder/" aria-label="Rustic Wooden HOME Wall Key Holder">
+          <img src="../assets/Rustic Wooden HOME Key Holder-2.png" alt="Rustic Wooden HOME Wall Key Holder" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="rustic-wooden-home-key-holder" onclick="GravoraWishlist.toggle('rustic-wooden-home-key-holder')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/rustic-wooden-home-key-holder/">Rustic Wooden HOME Wall Key Holder</a>
+        </h3>
+        <p class="card-desc">Warm house-silhouette wooden wall key rack with botanical leaf engravings and sturdy metal hooks.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹499</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-016'))">
+            Add to Cart
+          </button>
+          <a href="../products/rustic-wooden-home-key-holder/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-017" data-category="Home Decor" data-material="wood" data-price="349" data-personalizable="false" data-concept="false">
+      <div class="card-media">
+        <a href="../products/wooden-earring-jewelry-organizer/" aria-label="Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer">
+          <img src="../assets/products/crops/jewelry-stand-1.png" alt="Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-available">Ready</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="wooden-earring-jewelry-organizer" onclick="GravoraWishlist.toggle('wooden-earring-jewelry-organizer')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/wooden-earring-jewelry-organizer/">Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer</a>
+        </h3>
+        <p class="card-desc">Graceful tabletop jewelry display stand with dedicated earring holes, hanging bar slots, and botanical branch detail.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">Listed at ₹349:</span>
+          <span class="card-price">₹349</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-017'))">
+            Add to Cart
+          </button>
+          <a href="../products/wooden-earring-jewelry-organizer/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-018" data-category="Personalized Gifts" data-material="wood" data-price="699" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/engraved-memories-wooden-keepsake-box/" aria-label="Engraved Memories Wooden Keepsake Box">
+          <img src="../assets/Engraved Memories Wooden Keepsake Box-6.png" alt="Engraved Memories Wooden Keepsake Box" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="engraved-memories-wooden-keepsake-box" onclick="GravoraWishlist.toggle('engraved-memories-wooden-keepsake-box')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/engraved-memories-wooden-keepsake-box/">Engraved Memories Wooden Keepsake Box</a>
+        </h3>
+        <p class="card-desc">Heirloom wooden treasure box with engraved floral corner flourishes, starbursts, and &quot;MEMORIES&quot; lid inscription.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹699</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-018'))">
+            Add to Cart
+          </button>
+          <a href="../products/engraved-memories-wooden-keepsake-box/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-019" data-category="Photo Frames" data-material="wood" data-price="649" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/romantic-engraved-couple-portrait-plaque/" aria-label="Romantic Engraved Couple Portrait Wood Plaque">
+          <img src="../assets/Romantic Engraved Couple Portrait Plaque.png" alt="Romantic Engraved Couple Portrait Wood Plaque" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="romantic-engraved-couple-portrait-plaque" onclick="GravoraWishlist.toggle('romantic-engraved-couple-portrait-plaque')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/romantic-engraved-couple-portrait-plaque/">Romantic Engraved Couple Portrait Wood Plaque</a>
+        </h3>
+        <p class="card-desc">Turn your favorite couple or family photograph into a timeless, tactile laser-engraved wooden artwork.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹649</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-019'))">
+            Add to Cart
+          </button>
+          <a href="../products/romantic-engraved-couple-portrait-plaque/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+    <article class="product-card" data-id="GRV-020" data-category="Photo Frames" data-material="wood" data-price="549" data-personalizable="true" data-concept="false">
+      <div class="card-media">
+        <a href="../products/cricket-legend-engraved-desk-plaque/" aria-label="Engraved Cricket Legend Commemorative Desk Plaque">
+          <img src="../assets/Engraved Cricket Legend Desk Plaque.png" alt="Engraved Cricket Legend Commemorative Desk Plaque" loading="lazy">
+        </a>
+        <div class="card-badges">
+          <span class="badge badge-custom">Custom</span>
+        </div>
+        <button class="wishlist-toggle" data-slug="cricket-legend-engraved-desk-plaque" onclick="GravoraWishlist.toggle('cricket-legend-engraved-desk-plaque')" aria-label="Save to wishlist">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-material">WOOD</div>
+        <h3 class="card-title">
+          <a href="../products/cricket-legend-engraved-desk-plaque/">Engraved Cricket Legend Commemorative Desk Plaque</a>
+        </h3>
+        <p class="card-desc">Inspirational cricket tribute desk plaque featuring detailed portrait engraving, legacy quote, and mini wicket motif.</p>
+        <div class="card-price-row">
+          <span class="card-price-label">From:</span>
+          <span class="card-price">₹549</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-020'))">
+            Add to Cart
+          </button>
+          <a href="../products/cricket-legend-engraved-desk-plaque/" class="btn btn-ghost btn-sm btn-view-details">
+            Details →
+          </a>
+        </div>
+      </div>
+    </article>
+    
+        </div>
+
+        <div class="empty-catalog" id="emptyCatalogState" style="display: none;">
+          <h3>No matching products found</h3>
+          <p>Try clearing some filters or searching with different keywords.</p>
+          <button class="btn btn-primary" onclick="clearAllFilters()">Clear All Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <img src="../assets/gravora-logo.png" alt="GRAVORA">
+            <p>Personalized gifts, creative decor, and custom engravings across wood, leather, stone, slate, cork, and compatible coated metals.</p>
+            <p style="margin-top: 12px; font-weight: 700; color: #fff;">CRAFTED TO LEAVE A MARK.</p>
+          </div>
+          <div class="footer-col">
+            <h4>Shop Catalog</h4>
+            <ul>
+              <li><a href="../products/">All Creations</a></li>
+              <li><a href="../products/?cat=personalized-gifts">Personalized Keepsakes</a></li>
+              <li><a href="../products/?cat=keychains-tags">Keychains & Tags</a></li>
+              <li><a href="../products/?cat=3d-models-diy-kits">3D Laser-Cut Models</a></li>
+              <li><a href="../products/?cat=desk-essentials">Desk Nameplates & Docks</a></li>
+              <li><a href="../products/?cat=coasters">Coaster Sets & Bookmarks</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Customer Care</h4>
+            <ul>
+              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">How WhatsApp Ordering Works</a></li>
+              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Guidelines</a></li>
+              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Orders & File Guidelines</a></li>
+              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
+              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Privacy & Terms</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Contact & Workshop</h4>
+            <ul>
+              <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/918767655387" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 87676 55387</a></li>
+              <li style="color: #c9b9a8;">Email: <a href="mailto:tembharerahul28@gmail.com">tembharerahul28@gmail.com</a></li>
+              <li style="color: #c9b9a8;">Founders: Rahul & Mohit</li>
+              <li style="color: #c9b9a8;">Craft Studio: Maharashtra, India</li>
+              <li style="margin-top: 10px;">
+                <a class="btn btn-whatsapp btn-sm" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">Chat with us on WhatsApp ↗</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>
+            © <span class="copyright-year">2026</span> GRAVORA. All rights reserved. Handcrafted in India.
+          </div>
+          <div>
+            Ordering Model: Account-free direct WhatsApp order request. No online payment collected on site.
+          </div>
+        </div>
+      </div>
+    </footer>
+    
+  
+    <!-- Global Drawer Backdrop -->
+    <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+    <!-- Slide-over Shopping Cart Drawer -->
+    <aside class="slide-drawer" id="cartDrawer" aria-label="Shopping Cart">
+      <div class="drawer-header">
+        <h3>Shopping Cart (<span class="cart-count-badge">0</span>)</h3>
+        <button class="drawer-close" onclick="GravoraCart.closeDrawer()" aria-label="Close cart">✕</button>
+      </div>
+      <div class="drawer-body" id="cartDrawerItems">
+        <!-- Cart items rendered by js/cart.js -->
+      </div>
+      <div class="drawer-footer" id="cartDrawerFooter" style="display: none;">
+        <div class="drawer-subtotal-row">
+          <span>Estimated Subtotal:</span>
+          <strong id="cartDrawerSubtotal">₹0</strong>
+        </div>
+        <div class="drawer-delivery-note">
+          ℹ️ Delivery charges and final payable amount are confirmed by Gravora after checking your delivery PIN on WhatsApp. No payment is collected on this website.
+        </div>
+        <button class="btn btn-whatsapp btn-block" onclick="GravoraApp.openModal('checkoutModal')">
+          Send Order Request on WhatsApp ↗
+        </button>
+        <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
+          Continue Browsing
+        </button>
+      </div>
+    </aside>
+
+    <!-- Slide-over Wishlist Drawer -->
+    <aside class="slide-drawer" id="wishlistDrawer" aria-label="Wishlist">
+      <div class="drawer-header">
+        <h3>Saved Items (<span class="wishlist-count-badge">0</span>)</h3>
+        <button class="drawer-close" onclick="GravoraWishlist.closeDrawer()" aria-label="Close wishlist">✕</button>
+      </div>
+      <div class="drawer-body" id="wishlistDrawerItems">
+        <!-- Wishlist items rendered by js/wishlist.js -->
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Drawer -->
+    <aside class="slide-drawer" id="mobileNavDrawer" style="right: auto; left: 0; transform: translateX(-100%);">
+      <div class="drawer-header">
+        <img src="../assets/gravora-logo.png" alt="GRAVORA" style="height: 38px;">
+        <button class="drawer-close" onclick="document.getElementById('mobileNavDrawer').classList.remove('active'); document.getElementById('drawerBackdrop').classList.remove('active');">✕</button>
+      </div>
+      <div class="drawer-body">
+        <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Shop Categories</h4>
+        <ul style="display: flex; flex-direction: column; gap: 12px; font-weight: 600;">
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../products/">All Products</a></li>
+          <li><a href="../products/?cat=personalized-gifts">Personalized Gifts</a></li>
+          <li><a href="../products/?cat=keychains-tags">Keychains & Tags</a></li>
+          <li><a href="../products/?cat=photo-frames">Photo Frames</a></li>
+          <li><a href="../products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></li>
+          <li><a href="../products/?cat=3d-models-diy-kits">3D Models & DIY Kits</a></li>
+          <li><a href="../products/?cat=home-decor">Home Decor</a></li>
+          <li><a href="../products/?cat=desk-essentials">Desk Essentials</a></li>
+          <li><a href="../products/?cat=coasters">Coasters</a></li>
+          <li><a href="../products/?cat=leather-accessories">Leather Accessories</a></li>
+          <li><a href="../products/?cat=business-corporate-gifts">Corporate Gifting</a></li>
+        </ul>
+        <hr style="border: 0; border-top: 1px solid var(--sand-soft); margin: 20px 0;">
+        <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Customer Care</h4>
+        <ul style="display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--gray-brown-muted);">
+          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Policy</a></li>
+          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
+          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Order Guidelines</a></li>
+          <li><a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 87676 55387</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Checkout Modal (Prepares WhatsApp message with customer details) -->
+    <div class="modal-overlay" id="checkoutModal">
+      <div class="modal-box">
+        <div class="modal-head">
+          <h3 class="modal-title">Complete WhatsApp Order</h3>
+          <button class="modal-close-btn" onclick="GravoraApp.closeModal('checkoutModal')">✕</button>
+        </div>
+        <p class="modal-intro">
+          No online payment is collected on this website. Provide your name and delivery PIN below. WhatsApp will open with your complete order breakdown so our team can confirm stock, delivery charges, and final pricing.
+        </p>
+        <form id="checkoutDetailsForm" onsubmit="
+          event.preventDefault();
+          const fd = new FormData(this);
+          GravoraCart.openWhatsAppCheckout({
+            name: fd.get('name'),
+            pin: fd.get('pin'),
+            city: fd.get('city'),
+            notes: fd.get('notes')
+          });
+        ">
+          <div class="checkout-form-grid">
+            <div class="checkout-field full-col">
+              <label for="co_name">Your Name *</label>
+              <input id="co_name" name="name" type="text" placeholder="e.g. Rahul Sharma" required>
+            </div>
+            <div class="checkout-field">
+              <label for="co_pin">Delivery PIN Code *</label>
+              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 440001" required>
+            </div>
+            <div class="checkout-field">
+              <label for="co_city">City / State</label>
+              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra">
+            </div>
+            <div class="checkout-field full-col">
+              <label for="co_notes">Special Instructions or Customization Notes</label>
+              <textarea id="co_notes" name="notes" rows="3" placeholder="Add custom names, dates, or specific finish requirements..."></textarea>
+            </div>
+          </div>
+          <div class="order-summary-box">
+            <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px;">
+              <span>Estimated Merchandise Subtotal:</span>
+              <span id="coSubtotalPreview">₹0</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--gray-brown-muted);">
+              Shipping charges & final payable amount will be quoted directly in WhatsApp chat based on your PIN code.
+            </div>
+          </div>
+          <button class="btn btn-whatsapp btn-block btn-lg" type="submit" style="margin-top: 18px;">
+            Continue to WhatsApp ↗
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Policies & Terms Modal -->
+    <div class="modal-overlay" id="policyModal">
+      <div class="modal-box" style="max-width: 680px;">
+        <div class="modal-head">
+          <h3 class="modal-title">Gravora Store Policies & Guidelines</h3>
+          <button class="modal-close-btn" onclick="GravoraApp.closeModal('policyModal')">✕</button>
+        </div>
+        <div style="font-size: 0.875rem; color: var(--charcoal-ink); line-height: 1.65; max-height: 60vh; overflow-y: auto; padding-right: 8px;">
+          <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">1. Ordering & Payment Policy</h4>
+          <p>Gravora does not process online credit card, debit card, or payment gateway transactions through this website. All orders are submitted as structured enquiries via WhatsApp (+91 87676 55387). Final pricing, material feasibility, delivery fees, and order confirmation are finalized directly with our team.</p>
+          
+          <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">2. Handcrafted Manufacturing & Production Timelines</h4>
+          <p>Our creations are precision laser-cut and engraved using a Creality Falcon A1C (10W blue diode laser) with a working envelope of approximately 150 × 150 mm. Ready-to-order stock items dispatch in 1–2 working days. Made-to-order personalized pieces typically take 2–4 working days for layout, laser cutting, hand sanding, and finish curing.</p>
+
+          <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">3. Pan-India Shipping & Delivery Charges</h4>
+          <p>We ship pan-India through reliable domestic couriers. Standard delivery charges vary by package weight, dimensions, and destination PIN code. Exact shipping costs and tracking links are shared upon order confirmation on WhatsApp.</p>
+
+          <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">4. Returns & Replacement Policy</h4>
+          <p>Due to the bespoke nature of personalized and made-to-order items, custom-engraved products cannot be returned unless received damaged or with a manufacturing error. In the rare event of transit damage, please provide an unboxing video/photograph within 24 hours of delivery for a prompt replacement.</p>
+
+          <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">5. Photo Uploads for Custom Engravings</h4>
+          <p>For photo-engraved portraits and plaques, high-contrast, well-lit digital photos should be sent directly in our WhatsApp chat after requesting the order. We preview photo suitability before starting production.</p>
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+          <button class="btn btn-primary btn-sm" onclick="GravoraApp.closeModal('policyModal')">Understood</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Image Viewer Modal -->
+    <div class="image-modal-viewer" id="imageViewerModal" onclick="this.classList.remove('active')">
+      <span class="image-modal-close" aria-label="Close viewer">&times;</span>
+      <img class="image-modal-img" id="imageViewerImg" src="" alt="Enlarged product view">
+    </div>
+
+    <!-- Floating WhatsApp Assistant Button -->
+    <a class="floating-wa-pill" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;" aria-label="Chat with Gravora on WhatsApp">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.101-.476-.15-.677.15-.2.3-.778.978-.954 1.179-.176.2-.351.226-.652.075-1.579-.787-2.616-1.404-3.66-3.197-.277-.476.277-.442.793-1.474.088-.176.044-.326-.022-.476-.067-.15-.678-1.631-.93-2.235-.244-.588-.493-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.527.075-.803.376-.276.301-1.054 1.03-1.054 2.511s1.079 2.912 1.229 3.113c.151.2 2.124 3.243 5.146 4.549.718.311 1.279.497 1.716.636.722.23 1.379.197 1.9.12.58-.088 1.78-.727 2.031-1.43.25-.702.25-1.304.175-1.43-.075-.126-.276-.201-.577-.351z"/>
+      </svg>
+      <span class="floating-wa-text">WhatsApp Order / Enquiry</span>
+    </a>
+    
+
+  <script>
+    function openFilterDrawer() {
+      const sidebar = document.getElementById('filtersSidebar');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (sidebar) sidebar.classList.add('active');
+      if (backdrop) backdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      updateFilterApplyCount();
+    }
+
+    function closeFilterDrawer() {
+      const sidebar = document.getElementById('filtersSidebar');
+      const backdrop = document.getElementById('drawerBackdrop');
+      if (sidebar) sidebar.classList.remove('active');
+      if (backdrop) backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function scrollToProductsTop() {
+      const target = document.querySelector('.catalog-toolbar') || document.getElementById('catalogProductGrid');
+      if (target) {
+        const header = document.querySelector('.main-header');
+        const catBar = document.querySelector('.category-nav-bar');
+        const hOffset = (header ? header.offsetHeight : 58) + ((catBar && getComputedStyle(catBar).display !== 'none') ? catBar.offsetHeight : 0) + 10;
+        const targetPos = target.getBoundingClientRect().top + window.pageYOffset - hOffset;
+        window.scrollTo({ top: Math.max(0, targetPos), behavior: 'smooth' });
+      }
+    }
+
+    function applyFiltersAndScrollTop() {
+      applyCatalogFilters(false);
+      closeFilterDrawer();
+      setTimeout(scrollToProductsTop, 120);
+    }
+
+    function updateFilterApplyCount() {
+      const selectedCats = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+      const selectedMats = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(cb => cb.value);
+      const priceFilter = document.querySelector('input[name="price"]:checked')?.value || 'all';
+      const customOnly = document.querySelector('input[name="customizable"]')?.checked || false;
+      const readyOnly = document.querySelector('input[name="ready"]')?.checked || false;
+
+      const allP = window.GRAVORA_PRODUCTS || [];
+      let count = 0;
+      allP.forEach(p => {
+        let match = true;
+        if (selectedCats.length > 0) {
+          const pCatSlugs = p.categories.map(c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+          const pPrimarySlug = p.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (!selectedCats.some(c => pCatSlugs.includes(c) || pPrimarySlug === c)) match = false;
+        }
+        if (match && selectedMats.length > 0) {
+          if (!selectedMats.includes(p.materialCategory)) match = false;
+        }
+        if (match && priceFilter !== 'all') {
+          if (priceFilter === 'under-299' && p.price > 299) match = false;
+          else if (priceFilter === '300-500' && (p.price < 300 || p.price > 500)) match = false;
+          else if (priceFilter === 'above-500' && p.price <= 500) match = false;
+        }
+        if (match && customOnly && !p.isPersonalizable) match = false;
+        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match) count++;
+      });
+
+      const btnCount = document.getElementById('filterApplyCount');
+      if (btnCount) btnCount.textContent = count;
+    }
+
+    // URL Query Parameter Parsing for Category / Search / Material
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      const matParam = params.get('mat');
+      const qParam = params.get('q');
+
+      if (catParam) {
+        const cb = document.querySelector(`input[name="category"][value="${catParam}"]`);
+        if (cb) cb.checked = true;
+      }
+      if (matParam) {
+        const cb = document.querySelector(`input[name="material"][value="${matParam}"]`);
+        if (cb) cb.checked = true;
+      }
+      if (qParam) {
+        const searchInputs = document.querySelectorAll('.search-input');
+        searchInputs.forEach(i => i.value = qParam);
+      }
+
+      updateFilterApplyCount();
+      applyCatalogFilters(false);
+
+      // Listen for filter changes to update live count and auto-filter on desktop
+      document.querySelectorAll('#filtersSidebar input').forEach(input => {
+        input.addEventListener('change', () => {
+          updateFilterApplyCount();
+          if (window.innerWidth > 992) {
+            applyCatalogFilters(true);
+          }
+        });
+      });
+    });
+
+    function applyCatalogFilters(autoScroll) {
+      const params = new URLSearchParams(window.location.search);
+      const query = (params.get('q') || '').toLowerCase().trim();
+
+      const selectedCats = Array.from(document.querySelectorAll('input[name="category"]:checked')).map(cb => cb.value);
+      const selectedMats = Array.from(document.querySelectorAll('input[name="material"]:checked')).map(cb => cb.value);
+      const priceFilter = document.querySelector('input[name="price"]:checked')?.value || 'all';
+      const customOnly = document.querySelector('input[name="customizable"]')?.checked || false;
+      const readyOnly = document.querySelector('input[name="ready"]')?.checked || false;
+
+      const allP = window.GRAVORA_PRODUCTS || [];
+      const cards = document.querySelectorAll('#catalogProductGrid .product-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const id = card.dataset.id;
+        const p = allP.find(x => x.id === id);
+        if (!p) return;
+
+        let match = true;
+
+        // Search Query
+        if (query.length > 0) {
+          const inName = p.name.toLowerCase().includes(query);
+          const inCat = p.category.toLowerCase().includes(query);
+          const inMat = p.material.toLowerCase().includes(query);
+          const inDesc = p.description.toLowerCase().includes(query);
+          const inTags = p.tags && p.tags.some(t => t.toLowerCase().includes(query));
+          if (!inName && !inCat && !inMat && !inDesc && !inTags) {
+            match = false;
+          }
+        }
+
+        // Categories
+        if (match && selectedCats.length > 0) {
+          const pCatSlugs = p.categories.map(c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+          const pPrimarySlug = p.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const hasCat = selectedCats.some(c => pCatSlugs.includes(c) || pPrimarySlug === c);
+          if (!hasCat) match = false;
+        }
+
+        // Materials
+        if (match && selectedMats.length > 0) {
+          if (!selectedMats.includes(p.materialCategory)) {
+            match = false;
+          }
+        }
+
+        // Price
+        if (match && priceFilter !== 'all') {
+          if (priceFilter === 'under-299' && p.price > 299) match = false;
+          else if (priceFilter === '300-500' && (p.price < 300 || p.price > 500)) match = false;
+          else if (priceFilter === 'above-500' && p.price <= 500) match = false;
+        }
+
+        // Customization
+        if (match && customOnly && !p.isPersonalizable) match = false;
+
+        // Ready only
+        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+
+        card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCount++;
+      });
+
+      document.getElementById('displayedCount').textContent = visibleCount;
+      const emptyState = document.getElementById('emptyCatalogState');
+      if (emptyState) emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+
+      // Update Active filter label
+      const descEl = document.getElementById('activeFilterDesc');
+      if (descEl) {
+        let desc = [];
+        if (query) desc.push(`"${query}"`);
+        if (selectedCats.length > 0) desc.push(`${selectedCats.length} Categories`);
+        if (selectedMats.length > 0) desc.push(`${selectedMats.length} Materials`);
+        descEl.textContent = desc.length > 0 ? `(${desc.join(' • ')})` : '';
+      }
+
+      // Auto-scroll up if user was scrolled down
+      if (autoScroll) {
+        const target = document.querySelector('.catalog-toolbar');
+        if (target) {
+          const header = document.querySelector('.main-header');
+          const hOffset = (header ? header.offsetHeight : 58) + 60;
+          const pos = target.getBoundingClientRect().top + window.pageYOffset - hOffset;
+          if (window.pageYOffset > pos + 80) {
+            window.scrollTo({ top: Math.max(0, pos), behavior: 'smooth' });
+          }
+        }
+      }
+    }
+
+    function clearAllFilters() {
+      document.querySelectorAll('#filtersSidebar input[type="checkbox"]').forEach(cb => cb.checked = false);
+      const radioAll = document.querySelector('input[name="price"][value="all"]');
+      if (radioAll) radioAll.checked = true;
+
+      // Clear search query
+      const url = new URL(window.location);
+      url.search = '';
+      window.history.pushState({}, '', url);
+      document.querySelectorAll('.search-input').forEach(i => i.value = '');
+
+      updateFilterApplyCount();
+      applyCatalogFilters(false);
+      scrollToProductsTop();
+    }
+
+    function sortCatalogProducts(method) {
+      const grid = document.getElementById('catalogProductGrid');
+      const cards = Array.from(grid.querySelectorAll('.product-card'));
+
+      cards.sort((a, b) => {
+        const priceA = parseInt(a.dataset.price, 10);
+        const priceB = parseInt(b.dataset.price, 10);
+        const nameA = a.querySelector('.card-title').textContent.trim();
+        const nameB = b.querySelector('.card-title').textContent.trim();
+
+        if (method === 'price-low') return priceA - priceB;
+        if (method === 'price-high') return priceB - priceA;
+        if (method === 'name-az') return nameA.localeCompare(nameB);
+        return 0; // featured default
+      });
+
+      cards.forEach(card => grid.appendChild(card));
+      scrollToProductsTop();
+    }
+  </script>
+</body>
+</html>

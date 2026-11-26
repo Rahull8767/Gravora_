@@ -1,0 +1,273 @@
+/**
+ * GRAVORA — CART MODULE
+ * Manages shopping cart with localStorage persistence and WhatsApp order formatting.
+ * BUSINESS MODEL: NO ONLINE PAYMENTS. Checkout action sends structured WhatsApp order enquiry.
+ */
+
+const CART_STORAGE_KEY = 'gravora_cart_v1';
+
+window.GravoraCart = {
+  getItems: function() {
+    try {
+      const data = localStorage.getItem(CART_STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch (e) {
+      console.error('Error reading cart from localStorage', e);
+      return [];
+    }
+  },
+
+  saveItems: function(items) {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+      this.updateBadges();
+      window.dispatchEvent(new CustomEvent('gravora:cart-updated', { detail: { items } }));
+    } catch (e) {
+      console.error('Error saving cart to localStorage', e);
+    }
+  },
+
+  addItem: function(product, variant, customization, quantity) {
+    const items = this.getItems();
+    const qty = parseInt(quantity, 10) || 1;
+    const variantId = variant ? variant.id : 'default';
+    const variantName = variant ? variant.name : 'Standard';
+    const variantPriceOffset = variant ? (variant.priceOffset || 0) : 0;
+    const unitPrice = (product.price || 0) + variantPriceOffset;
+    const itemImage = (variant && variant.image) ? variant.image : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
+
+    // Create a key based on product ID, variant, and serialized customization to merge duplicates
+    const customKey = customization ? JSON.stringify(customization) : '';
+    const existingIndex = items.findIndex(i => i.productId === product.id && i.variantId === variantId && JSON.stringify(i.customization || {}) === customKey);
+
+    if (existingIndex > -1) {
+      items[existingIndex].quantity += qty;
+      items[existingIndex].lineTotal = items[existingIndex].quantity * items[existingIndex].unitPrice;
+    } else {
+      items.push({
+        productId: product.id,
+        slug: product.slug,
+        name: product.name,
+        category: product.category,
+        material: product.material,
+        variantId: variantId,
+        variantName: variantName,
+        customization: customization || {},
+        unitPrice: unitPrice,
+        quantity: qty,
+        lineTotal: unitPrice * qty,
+        image: itemImage,
+        isConcept: !!product.isConcept
+      });
+    }
+
+    this.saveItems(items);
+    this.renderDrawer();
+    this.openDrawer();
+    window.GravoraApp?.showToast(`Added ${product.name} to cart`);
+  },
+
+  updateQuantity: function(index, quantity) {
+    const items = this.getItems();
+    const newQty = parseInt(quantity, 10);
+    if (newQty <= 0) {
+      this.removeItem(index);
+      return;
+    }
+    if (items[index]) {
+      items[index].quantity = newQty;
+      items[index].lineTotal = items[index].quantity * items[index].unitPrice;
+      this.saveItems(items);
+      this.renderDrawer();
+    }
+  },
+
+  removeItem: function(index) {
+    const items = this.getItems();
+    if (index >= 0 && index < items.length) {
+      const removed = items.splice(index, 1);
+      this.saveItems(items);
+      this.renderDrawer();
+      window.GravoraApp?.showToast(`Removed item from cart`);
+    }
+  },
+
+  clearCart: function() {
+    this.saveItems([]);
+    this.renderDrawer();
+  },
+
+  getItemCount: function() {
+    return this.getItems().reduce((sum, item) => sum + item.quantity, 0);
+  },
+
+  getSubtotal: function() {
+    return this.getItems().reduce((sum, item) => sum + item.lineTotal, 0);
+  },
+
+  updateBadges: function() {
+    const count = this.getItemCount();
+    document.querySelectorAll('.cart-count-badge').forEach(el => {
+      el.textContent = count;
+      el.style.display = count > 0 ? 'flex' : 'none';
+    });
+  },
+
+  /**
+   * Constructs the structured WhatsApp Order Request message
+   * Preserves honesty: Clearly states delivery charges and total are to be confirmed by Gravora.
+   */
+  generateWhatsAppMessage: function(customerDetails) {
+    const items = this.getItems();
+    if (items.length === 0) return '';
+
+    const lines = [
+      'Hello Gravora!',
+      '',
+      'I would like to place an order request for these products:',
+      ''
+    ];
+
+    items.forEach((item, index) => {
+      lines.push(`${index + 1}. ${item.name}`);
+      lines.push(`   Product ID: ${item.productId}`);
+      if (item.variantName && item.variantName !== 'Standard') {
+        lines.push(`   Variant: ${item.variantName}`);
+      }
+      lines.push(`   Material: ${item.material}`);
+
+      // Customization entries
+      if (item.customization && Object.keys(item.customization).length > 0) {
+        for (const [key, val] of Object.entries(item.customization)) {
+          if (val && typeof val === 'string' && val.trim().length > 0) {
+            lines.push(`   Personalization (${key}): ${val.trim()}`);
+          }
+        }
+      }
+
+      lines.push(`   Quantity: ${item.quantity}`);
+      lines.push(`   Listed Unit Price: ₹${item.unitPrice}`);
+      lines.push(`   Line Subtotal: ₹${item.lineTotal}`);
+      if (item.isConcept) {
+        lines.push(`   [Note: Concept preview item - please confirm feasibility/production timeline]`);
+      }
+      lines.push('');
+    });
+
+    lines.push(`Estimated merchandise subtotal: ₹${this.getSubtotal()}`);
+    lines.push('Delivery charges: To be confirmed.');
+    
+    if (customerDetails) {
+      if (customerDetails.name) lines.push(`Customer Name: ${customerDetails.name}`);
+      if (customerDetails.pin) lines.push(`Delivery PIN: ${customerDetails.pin}`);
+      if (customerDetails.city) lines.push(`City/State: ${customerDetails.city}`);
+      if (customerDetails.notes) lines.push(`Order Notes: ${customerDetails.notes}`);
+    }
+
+    lines.push('');
+    lines.push('Please confirm availability, customization feasibility, delivery charges, and final payable amount.');
+    
+    return lines.join('\n');
+  },
+
+  openWhatsAppCheckout: function(customerDetails) {
+    const items = this.getItems();
+    if (items.length === 0) {
+      alert('Your cart is empty. Please add products to request an order.');
+      return;
+    }
+
+    const message = this.generateWhatsAppMessage(customerDetails);
+    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '918767655387';
+    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
+
+    // Open WhatsApp
+    const win = window.open(waUrl, '_blank');
+    if (!win) {
+      window.location.href = waUrl;
+    }
+
+    // Do NOT clear cart upon click - state remains prepared per instructions
+    window.GravoraApp?.showToast('Order request prepared! Send the WhatsApp message to continue.');
+    this.closeDrawer();
+    window.GravoraApp?.closeModal('checkoutModal');
+  },
+
+  renderDrawer: function() {
+    const container = document.getElementById('cartDrawerItems');
+    const footer = document.getElementById('cartDrawerFooter');
+    if (!container) return;
+
+    const items = this.getItems();
+    this.updateBadges();
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="drawer-empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <h4>Your shopping cart is empty</h4>
+          <p>Discover personalized gifts, desk accessories & laser-cut creations.</p>
+          <a href="${window.GRAVORA_BASE_PATH || ''}#shop" class="btn btn-primary btn-sm" onclick="GravoraCart.closeDrawer()">Explore Products</a>
+        </div>
+      `;
+      if (footer) footer.style.display = 'none';
+      return;
+    }
+
+    if (footer) footer.style.display = 'flex';
+
+    container.innerHTML = items.map((item, idx) => `
+      <div class="drawer-item">
+        <img class="drawer-item-img" src="${item.image}" alt="${item.name}">
+        <div class="drawer-item-info">
+          <h4><a href="${window.GRAVORA_BASE_PATH || ''}products/${item.slug}/">${item.name}</a></h4>
+          <div class="drawer-item-variant">${item.variantName !== 'Standard' ? item.variantName : item.material}</div>
+          ${Object.values(item.customization || {}).filter(v => v).length > 0 ? `
+            <div class="drawer-item-custom">Personalized: ${Object.values(item.customization).filter(v => v).join(', ')}</div>
+          ` : ''}
+          <div class="drawer-item-price">₹${item.lineTotal} <span style="font-size: 0.6875rem; color: var(--gray-brown-muted); font-weight: normal;">(₹${item.unitPrice} each)</span></div>
+          <div class="quantity-control" style="margin-top: 6px; transform: scale(0.85); transform-origin: left center;">
+            <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity - 1})" aria-label="Decrease quantity">-</button>
+            <input class="qty-input" type="text" value="${item.quantity}" readonly>
+            <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity + 1})" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button class="drawer-item-remove" onclick="GravoraCart.removeItem(${idx})" aria-label="Remove item" title="Remove">✕</button>
+      </div>
+    `).join('');
+
+    const subtotalEl = document.getElementById('cartDrawerSubtotal');
+    if (subtotalEl) {
+      subtotalEl.textContent = `₹${this.getSubtotal()}`;
+    }
+  },
+
+  openDrawer: function() {
+    const drawer = document.getElementById('cartDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if (drawer && backdrop) {
+      this.renderDrawer();
+      drawer.classList.add('active');
+      backdrop.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+  },
+
+  closeDrawer: function() {
+    const drawer = document.getElementById('cartDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    if (drawer && backdrop) {
+      drawer.classList.remove('active');
+      backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  GravoraCart.updateBadges();
+});

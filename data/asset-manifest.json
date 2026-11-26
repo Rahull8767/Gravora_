@@ -1,0 +1,228 @@
+{
+  "brand": {
+    "name": "GRAVORA",
+    "tagline": "CRAFTED TO LEAVE A MARK.",
+    "logo": "assets/gravora-logo.png",
+    "whatsappNumber": "918767655387",
+    "founders": [
+      "Rahul",
+      "Mohit"
+    ],
+    "heroImage": "assets/hero-multi-material.jpg"
+  },
+  "materials": {
+    "wood": {
+      "name": "Wood",
+      "sample": "assets/wood.jpg",
+      "falconCompatible": true,
+      "process": "10W Diode Laser Cut & Engrave"
+    },
+    "stone": {
+      "name": "Stone & Slate",
+      "sample": "assets/stone.jpg",
+      "falconCompatible": true,
+      "process": "Surface Laser Engrave on Pre-cut Slate Blanks"
+    },
+    "leather": {
+      "name": "Leather",
+      "sample": "assets/Engraved Mountain Landscape Keychain.png",
+      "falconCompatible": true,
+      "process": "Laser Marking & Embossing on Leather Blanks"
+    },
+    "acrylic": {
+      "name": "Acrylic",
+      "sample": "assets/Gravora Thank You Display Stand-4.png",
+      "falconCompatible": true,
+      "process": "Laser Surface Marking on Compatible Cast Acrylic"
+    },
+    "metal": {
+      "name": "Compatible Coated Metal",
+      "sample": "assets/Engraved Gravora Black Metal Card.png",
+      "falconCompatible": true,
+      "process": "Anodized Coating Laser Etching (No Bare Steel Deep Engraving)"
+    },
+    "cork": {
+      "name": "Cork",
+      "sample": "assets/Gravora Cork Coaster and Bookmark Set-5.png",
+      "falconCompatible": true,
+      "process": "Laser Cutting & Engraving on Fine Cork Sheets"
+    }
+  },
+  "inventoryAudit": [
+    {
+      "file": "ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png",
+      "product": "3D Wooden Vintage Roadster Car Model Kit",
+      "confidence": "High (Concept Preview)",
+      "material": "Birch / Basswood Plywood (3mm)",
+      "falconFeasibility": "Verified (150x150mm tile cutting)"
+    },
+    {
+      "file": "ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png",
+      "product": "3D Wooden Classic Motorcycle Model Kit",
+      "confidence": "High (Concept Preview)",
+      "material": "Birch Plywood (3mm)",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png",
+      "product": "3D Wooden T-Rex Dinosaur Skeleton Model Kit",
+      "confidence": "High (Concept Preview)",
+      "material": "Birch Plywood (3mm)",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png",
+      "product": "3D Wooden Majestic Stag Sculpture Kit",
+      "confidence": "High (Concept Preview)",
+      "material": "Birch Plywood (3mm)",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Intricate Wooden Mandir with Om Detail-2.png",
+      "product": "Intricate Wooden Mandir / Temple Model",
+      "confidence": "High (Concept / Prototype)",
+      "material": "Multi-layer Birch Wood / MDF",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Laser-Cut Wooden Temple Model-1.png",
+      "product": "Intricate Wooden Mandir / Temple Model",
+      "confidence": "High (Concept / Prototype)",
+      "material": "Laser-Cut Birch Wood",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Laser-Cut Wooden Temple Model Display-3.png",
+      "product": "Intricate Wooden Mandir / Temple Model",
+      "confidence": "High (Concept / Prototype)",
+      "material": "Laser-Cut Architectural Wood Model",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Layered Wooden Mountain Nameplate.png",
+      "product": "Multi-Layered Wooden Mountain Desk Nameplate",
+      "confidence": "High (Verified Design)",
+      "material": "Walnut Base + Birch Layered Landscape",
+      "falconFeasibility": "Verified (Within 150x150 mm segments)"
+    },
+    {
+      "file": "Aarav Designer Walnut Nameplate.png",
+      "product": "Multi-Layered Wooden Mountain Desk Nameplate",
+      "confidence": "High (Verified Design)",
+      "material": "Solid Walnut Hardwood",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Elegant Engraved Wooden Desk Nameplate.png",
+      "product": "Multi-Layered Wooden Mountain Desk Nameplate",
+      "confidence": "High (Verified Design)",
+      "material": "Two-Tone Walnut & Birch",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Birchwood Desk Organizer Stand-1.png",
+      "product": "Laser-Cut Wooden Desk Organizer & Phone Caddy",
+      "confidence": "High (Verified Prototype)",
+      "material": "Laser-Cut Birch Plywood",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Gravora Thank You Display Stand-4.png",
+      "product": "Acrylic & Wood Caf\u00e9 QR Code Menu Stand",
+      "confidence": "High (Verified Concept)",
+      "material": "Black Cast Acrylic with laser surface marking",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Gravora Black Metal Card.png",
+      "product": "Engraved Gravora Black Metal Identification Card",
+      "confidence": "High (Verified Concept)",
+      "material": "Anodized Aluminium Laser Etched",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Mountain Landscape Keychain.png",
+      "product": "Engraved Mountain Landscape & Leather Loop Keychain",
+      "confidence": "High (Verified Design)",
+      "material": "Wood + Leather Loop + Brass Hardware",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Walnut Keychain on Linen.png",
+      "product": "Personalized Wooden Initial Keychain",
+      "confidence": "High (Verified Design)",
+      "material": "Natural Walnut Wood + Stainless Ring",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Personalized Puppy Keychain with Buddy Tag.png",
+      "product": "Personalized Puppy Pet Keychain with Buddy Tag",
+      "confidence": "High (Verified Design)",
+      "material": "Birchwood Silhouette + Rectangular Tag",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Gravora Cork Coaster and Bookmark Set-5.png",
+      "product": "Premium Gravora Cork Coaster & Bookmark Gift Set",
+      "confidence": "High (Verified Design & Packaging)",
+      "material": "Natural Cork + Cotton Tassel + Craft Box",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Wooden Coaster Set.png",
+      "product": "Artisan Engraved Wooden Coaster Set of 4",
+      "confidence": "High (Verified Design)",
+      "material": "Hardwood Coasters + Wooden Holder",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Coasters.png",
+      "product": "Artisan Engraved Wooden Coaster Set of 4",
+      "confidence": "High (Verified Design)",
+      "material": "Walnut Coasters + Holder",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Walnut Coaster Set with Engraved Branding.png",
+      "product": "Artisan Engraved Wooden Coaster Set of 4",
+      "confidence": "High (Verified Design)",
+      "material": "Walnut Coasters with Gravora Logo",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Laser-Cut Wooden Mountain Clock.png",
+      "product": "Laser-Cut Wooden Mountain & Forest Desk Clock",
+      "confidence": "High (Verified Design)",
+      "material": "Birch & Walnut Plywood + Quartz Movement",
+      "falconFeasibility": "Verified (~140mm diameter fits 150x150 bed)"
+    },
+    {
+      "file": "Rustic Wooden HOME Key Holder-2.png",
+      "product": "Rustic Wooden HOME Wall Key Holder",
+      "confidence": "High (Verified Design)",
+      "material": "Birch Plywood + Antique Brass Hooks",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Romantic Engraved Couple Portrait Plaque.png",
+      "product": "Romantic Engraved Couple Portrait Wood Plaque",
+      "confidence": "High (Verified Design)",
+      "material": "Birchwood Plaque + Oak Base",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Cricket Legend Desk Plaque.png",
+      "product": "Engraved Cricket Legend Commemorative Desk Plaque",
+      "confidence": "High (Verified Design)",
+      "material": "Laser Engraved Birchwood + Mini Easel Stand",
+      "falconFeasibility": "Verified"
+    },
+    {
+      "file": "Engraved Cricket Legacy Plaque.png",
+      "product": "Engraved Cricket Legend Commemorative Desk Plaque",
+      "confidence": "High (Verified Design)",
+      "material": "Laser Engraved Birchwood + Wood Base",
+      "falconFeasibility": "Verified"
+    }
+  ]
+}

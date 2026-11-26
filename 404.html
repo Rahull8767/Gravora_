@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — GRAVORA</title>
+  <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
+  <script src="data/products.js"></script>
+  <script>
+    // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
+    // redirect to the canonical path
+    const path = window.location.pathname;
+    const match = path.match(/\/products\/([^\/]+)/);
+    if (match && match[1] && window.GRAVORA_PRODUCTS) {
+      const slug = match[1];
+      const p = window.GRAVORA_PRODUCTS.find(x => x.slug === slug || x.id.toLowerCase() === slug.toLowerCase());
+      if (p) {
+        window.location.replace('/Gravora_/products/' + p.slug + '/');
+      }
+    }
+  </script>
+</head>
+<body style="min-height: 100vh; display: flex; flex-direction: column;">
+  <div style="margin: auto; text-align: center; padding: 60px 20px;">
+    <img src="assets/gravora-logo.png" alt="GRAVORA" style="height: 54px; margin: 0 auto 24px;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 12px;">Creation Not Found</h1>
+    <p style="color: var(--gray-brown-muted); margin-bottom: 24px;">The page or product link you followed may have moved or been renamed.</p>
+    <div style="display: flex; gap: 12px; justify-content: center;">
+      <a href="index.html" class="btn btn-primary">Return to Homepage</a>
+      <a href="products/" class="btn btn-secondary">Explore Catalog</a>
+    </div>
+  </div>
+</body>
+</html>
