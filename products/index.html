@@ -11,13 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/styles.css?v=20261130_v6">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js"></script>
-  <script src="../js/cart.js"></script>
-  <script src="../js/wishlist.js"></script>
-  <script src="../js/delivery.js"></script>
-  <script src="../js/app.js"></script>
+  <script src="../data/products.js?v=20261130_v6"></script>
+  <script src="../js/cart.js?v=20261130_v6"></script>
+  <script src="../js/wishlist.js?v=20261130_v6"></script>
+  <script src="../js/delivery.js?v=20261130_v6"></script>
+  <script src="../js/app.js?v=20261130_v6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js?v=20261130_v6"></script>
+  <script src="../js/reviews.js?v=20261130_v6"></script>
 </head>
 <body>
   
@@ -230,13 +233,13 @@
 
         <div class="product-grid" id="catalogProductGrid">
           
-    <article class="product-card" data-id="GRV-001" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="true" data-concept="true">
+    <article class="product-card" data-id="GRV-001" data-category="3D Models & DIY Kits" data-material="wood" data-price="1200" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="../products/3d-wooden-vintage-roadster-kit/" aria-label="3D Wooden Vintage Roadster Car Model Kit">
           <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png" alt="3D Wooden Vintage Roadster Car Model Kit" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="3d-wooden-vintage-roadster-kit" onclick="GravoraWishlist.toggle('3d-wooden-vintage-roadster-kit')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -249,10 +252,16 @@
         <h3 class="card-title">
           <a href="../products/3d-wooden-vintage-roadster-kit/">3D Wooden Vintage Roadster Car Model Kit</a>
         </h3>
+        
+    <a href="../products/3d-wooden-vintage-roadster-kit/#customerReviewsSection" class="card-rating" data-product-id="GRV-001" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Interlocking laser-cut wooden roadster car puzzle kit with rotating wheels and vintage convertible contours.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
-          <span class="card-price">₹499</span>
+          <span class="card-price">₹1200</span>
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-001'))">
@@ -265,13 +274,13 @@
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-002" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="true" data-concept="true">
+    <article class="product-card" data-id="GRV-002" data-category="3D Models & DIY Kits" data-material="wood" data-price="500" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="../products/3d-wooden-motorcycle-kit/" aria-label="3D Wooden Classic Motorcycle Model Kit">
           <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png" alt="3D Wooden Classic Motorcycle Model Kit" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="3d-wooden-motorcycle-kit" onclick="GravoraWishlist.toggle('3d-wooden-motorcycle-kit')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -284,10 +293,16 @@
         <h3 class="card-title">
           <a href="../products/3d-wooden-motorcycle-kit/">3D Wooden Classic Motorcycle Model Kit</a>
         </h3>
+        
+    <a href="../products/3d-wooden-motorcycle-kit/#customerReviewsSection" class="card-rating" data-product-id="GRV-002" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Interlocking 3D retro roadster motorcycle model with finned cylinder engine, spoked wheels, and kickstand.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
-          <span class="card-price">₹499</span>
+          <span class="card-price">₹500</span>
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-002'))">
@@ -300,13 +315,13 @@
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-003" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="false" data-concept="true">
+    <article class="product-card" data-id="GRV-003" data-category="3D Models & DIY Kits" data-material="wood" data-price="499" data-personalizable="false" data-concept="false">
       <div class="card-media">
         <a href="../products/3d-wooden-dinosaur-kit/" aria-label="3D Wooden T-Rex Dinosaur Skeleton Model Kit">
           <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png" alt="3D Wooden T-Rex Dinosaur Skeleton Model Kit" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-available">Available</span>
         </div>
         <button class="wishlist-toggle" data-slug="3d-wooden-dinosaur-kit" onclick="GravoraWishlist.toggle('3d-wooden-dinosaur-kit')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -319,6 +334,12 @@
         <h3 class="card-title">
           <a href="../products/3d-wooden-dinosaur-kit/">3D Wooden T-Rex Dinosaur Skeleton Model Kit</a>
         </h3>
+        
+    <a href="../products/3d-wooden-dinosaur-kit/#customerReviewsSection" class="card-rating" data-product-id="GRV-003" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Fierce Tyrannosaurus Rex wooden skeletal sculpture with interlocking rib cage and articulated posture.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -335,13 +356,13 @@
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-004" data-category="3D Models & DIY Kits" data-material="wood" data-price="449" data-personalizable="false" data-concept="true">
+    <article class="product-card" data-id="GRV-004" data-category="3D Models & DIY Kits" data-material="wood" data-price="449" data-personalizable="false" data-concept="false">
       <div class="card-media">
         <a href="../products/3d-wooden-stag-sculpture/" aria-label="3D Wooden Majestic Stag / Deer Sculpture Kit">
           <img src="../assets/ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png" alt="3D Wooden Majestic Stag / Deer Sculpture Kit" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-concept">Concept</span>
+          <span class="badge badge-available">Available</span>
         </div>
         <button class="wishlist-toggle" data-slug="3d-wooden-stag-sculpture" onclick="GravoraWishlist.toggle('3d-wooden-stag-sculpture')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -354,6 +375,12 @@
         <h3 class="card-title">
           <a href="../products/3d-wooden-stag-sculpture/">3D Wooden Majestic Stag / Deer Sculpture Kit</a>
         </h3>
+        
+    <a href="../products/3d-wooden-stag-sculpture/#customerReviewsSection" class="card-rating" data-product-id="GRV-004" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Graceful multi-piece interlocking deer figurine with sweeping branch antlers for modern tabletop decor.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -376,7 +403,7 @@
           <img src="../assets/Intricate Wooden Mandir with Om Detail-2.png" alt="Intricate Miniature Wooden Temple / Mandir Model" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="intricate-wooden-mandir-model" onclick="GravoraWishlist.toggle('intricate-wooden-mandir-model')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -389,6 +416,12 @@
         <h3 class="card-title">
           <a href="../products/intricate-wooden-mandir-model/">Intricate Miniature Wooden Temple / Mandir Model</a>
         </h3>
+        
+    <a href="../products/intricate-wooden-mandir-model/#customerReviewsSection" class="card-rating" data-product-id="GRV-005" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Masterpiece architectural wooden temple featuring intricate jali carvings, pillars, shikhara spire, and ceremonial flag.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -411,7 +444,7 @@
           <img src="../assets/Layered Wooden Mountain Nameplate.png" alt="Custom Engraved Wooden Desk Nameplate" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="custom-wooden-desk-nameplate" onclick="GravoraWishlist.toggle('custom-wooden-desk-nameplate')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -424,6 +457,12 @@
         <h3 class="card-title">
           <a href="../products/custom-wooden-desk-nameplate/">Custom Engraved Wooden Desk Nameplate</a>
         </h3>
+        
+    <a href="../products/custom-wooden-desk-nameplate/#customerReviewsSection" class="card-rating" data-product-id="GRV-006" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -446,7 +485,7 @@
           <img src="../assets/Engraved Birchwood Desk Organizer Stand-1.png" alt="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="wooden-desk-organizer-phone-stand" onclick="GravoraWishlist.toggle('wooden-desk-organizer-phone-stand')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -459,6 +498,12 @@
         <h3 class="card-title">
           <a href="../products/wooden-desk-organizer-phone-stand/">Laser-Cut Wooden Desk Organizer &amp; Phone Caddy</a>
         </h3>
+        
+    <a href="../products/wooden-desk-organizer-phone-stand/#customerReviewsSection" class="card-rating" data-product-id="GRV-007" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Dual-function workstation caddy combining an ergonomic smartphone stand with a partitioned pen &amp; stationery cup.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹599:</span>
@@ -481,7 +526,7 @@
           <img src="../assets/Gravora Thank You Display Stand-4.png" alt="Custom Acrylic &amp; Wood Café QR Code Menu Stand" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="qr-code-display-stand" onclick="GravoraWishlist.toggle('qr-code-display-stand')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -494,6 +539,12 @@
         <h3 class="card-title">
           <a href="../products/qr-code-display-stand/">Custom Acrylic &amp; Wood Café QR Code Menu Stand</a>
         </h3>
+        
+    <a href="../products/qr-code-display-stand/#customerReviewsSection" class="card-rating" data-product-id="GRV-008" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Premium QR code table display for cafes, restaurants, boutiques, and contactless menus.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -516,7 +567,7 @@
           <img src="../assets/Engraved Gravora Black Metal Card.png" alt="Engraved Gravora Black Metal Identification Card" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="engraved-black-metal-card" onclick="GravoraWishlist.toggle('engraved-black-metal-card')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -529,6 +580,12 @@
         <h3 class="card-title">
           <a href="../products/engraved-black-metal-card/">Engraved Gravora Black Metal Identification Card</a>
         </h3>
+        
+    <a href="../products/engraved-black-metal-card/#customerReviewsSection" class="card-rating" data-product-id="GRV-009" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Laser-marked brushed black metal visiting card or equipment tag with pristine metallic silver contrast.</p>
         <div class="card-price-row">
           <span class="card-price-label">Individual Card at ₹249 (Bulk packs on request):</span>
@@ -551,7 +608,7 @@
           <img src="../assets/Engraved Mountain Landscape Keychain.png" alt="Engraved Mountain Landscape &amp; Leather Loop Keychain" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="mountain-leather-loop-keychain" onclick="GravoraWishlist.toggle('mountain-leather-loop-keychain')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -564,6 +621,12 @@
         <h3 class="card-title">
           <a href="../products/mountain-leather-loop-keychain/">Engraved Mountain Landscape &amp; Leather Loop Keychain</a>
         </h3>
+        
+    <a href="../products/mountain-leather-loop-keychain/#customerReviewsSection" class="card-rating" data-product-id="GRV-010" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Handcrafted keychain marrying rich full-grain leather with a laser-engraved alpine mountain wooden medallion.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹199:</span>
@@ -586,7 +649,7 @@
           <img src="../assets/Engraved Walnut Keychain on Linen.png" alt="Personalized Walnut Initial Monogram Keychain" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="personalized-walnut-initial-keychain" onclick="GravoraWishlist.toggle('personalized-walnut-initial-keychain')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -599,6 +662,12 @@
         <h3 class="card-title">
           <a href="../products/personalized-walnut-initial-keychain/">Personalized Walnut Initial Monogram Keychain</a>
         </h3>
+        
+    <a href="../products/personalized-walnut-initial-keychain/#customerReviewsSection" class="card-rating" data-product-id="GRV-011" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Understated solid walnut rounded rectangular keychain with custom laser-carved serif initials.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹149:</span>
@@ -621,7 +690,7 @@
           <img src="../assets/Personalized Puppy Keychain with Buddy Tag.png" alt="Personalized Puppy Pet Keychain with Buddy Tag" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="personalized-pet-keychain-tag" onclick="GravoraWishlist.toggle('personalized-pet-keychain-tag')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -634,6 +703,12 @@
         <h3 class="card-title">
           <a href="../products/personalized-pet-keychain-tag/">Personalized Puppy Pet Keychain with Buddy Tag</a>
         </h3>
+        
+    <a href="../products/personalized-pet-keychain-tag/#customerReviewsSection" class="card-rating" data-product-id="GRV-012" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Charming dual-charm keychain featuring a laser-cut happy puppy figure paired with an engraved personalized name tag.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹179:</span>
@@ -656,7 +731,7 @@
           <img src="../assets/Gravora Cork Coaster and Bookmark Set-5.png" alt="Premium Gravora Cork Coaster &amp; Bookmark Gift Set" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="cork-coaster-bookmark-gift-set" onclick="GravoraWishlist.toggle('cork-coaster-bookmark-gift-set')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -669,6 +744,12 @@
         <h3 class="card-title">
           <a href="../products/cork-coaster-bookmark-gift-set/">Premium Gravora Cork Coaster &amp; Bookmark Gift Set</a>
         </h3>
+        
+    <a href="../products/cork-coaster-bookmark-gift-set/#customerReviewsSection" class="card-rating" data-product-id="GRV-013" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Gift-boxed set of 4 round botanical laser-engraved cork coasters paired with a matching tassel bookmark.</p>
         <div class="card-price-row">
           <span class="card-price-label">Set of 4 Coasters + Bookmark at ₹399:</span>
@@ -691,7 +772,7 @@
           <img src="../assets/Engraved Wooden Coaster Set.png" alt="Artisan Engraved Wooden Coaster Set of 4 with Holder" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="artisan-engraved-wooden-coasters" onclick="GravoraWishlist.toggle('artisan-engraved-wooden-coasters')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -704,6 +785,12 @@
         <h3 class="card-title">
           <a href="../products/artisan-engraved-wooden-coasters/">Artisan Engraved Wooden Coaster Set of 4 with Holder</a>
         </h3>
+        
+    <a href="../products/artisan-engraved-wooden-coasters/#customerReviewsSection" class="card-rating" data-product-id="GRV-014" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Set of 4 solid wood drink coasters with custom laser engravings, accompanied by a matching handcrafted wooden stand.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -726,7 +813,7 @@
           <img src="../assets/Laser-Cut Wooden Mountain Clock.png" alt="Laser-Cut Wooden Mountain &amp; Forest Desk Clock" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="laser-cut-wooden-mountain-clock" onclick="GravoraWishlist.toggle('laser-cut-wooden-mountain-clock')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -739,6 +826,12 @@
         <h3 class="card-title">
           <a href="../products/laser-cut-wooden-mountain-clock/">Laser-Cut Wooden Mountain &amp; Forest Desk Clock</a>
         </h3>
+        
+    <a href="../products/laser-cut-wooden-mountain-clock/#customerReviewsSection" class="card-rating" data-product-id="GRV-015" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Contemporary circular wooden desk clock with multi-layered silhouette of pine forests, mountain ridges, and river.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹899:</span>
@@ -761,7 +854,7 @@
           <img src="../assets/Rustic Wooden HOME Key Holder-2.png" alt="Rustic Wooden HOME Wall Key Holder" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="rustic-wooden-home-key-holder" onclick="GravoraWishlist.toggle('rustic-wooden-home-key-holder')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -774,6 +867,12 @@
         <h3 class="card-title">
           <a href="../products/rustic-wooden-home-key-holder/">Rustic Wooden HOME Wall Key Holder</a>
         </h3>
+        
+    <a href="../products/rustic-wooden-home-key-holder/#customerReviewsSection" class="card-rating" data-product-id="GRV-016" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Warm house-silhouette wooden wall key rack with botanical leaf engravings and sturdy metal hooks.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -796,7 +895,7 @@
           <img src="../assets/products/crops/jewelry-stand-1.png" alt="Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-available">Ready</span>
+          <span class="badge badge-available">Available</span>
         </div>
         <button class="wishlist-toggle" data-slug="wooden-earring-jewelry-organizer" onclick="GravoraWishlist.toggle('wooden-earring-jewelry-organizer')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -809,6 +908,12 @@
         <h3 class="card-title">
           <a href="../products/wooden-earring-jewelry-organizer/">Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer</a>
         </h3>
+        
+    <a href="../products/wooden-earring-jewelry-organizer/#customerReviewsSection" class="card-rating" data-product-id="GRV-017" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Graceful tabletop jewelry display stand with dedicated earring holes, hanging bar slots, and botanical branch detail.</p>
         <div class="card-price-row">
           <span class="card-price-label">Listed at ₹349:</span>
@@ -831,7 +936,7 @@
           <img src="../assets/Engraved Memories Wooden Keepsake Box-6.png" alt="Engraved Memories Wooden Keepsake Box" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="engraved-memories-wooden-keepsake-box" onclick="GravoraWishlist.toggle('engraved-memories-wooden-keepsake-box')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -844,6 +949,12 @@
         <h3 class="card-title">
           <a href="../products/engraved-memories-wooden-keepsake-box/">Engraved Memories Wooden Keepsake Box</a>
         </h3>
+        
+    <a href="../products/engraved-memories-wooden-keepsake-box/#customerReviewsSection" class="card-rating" data-product-id="GRV-018" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Heirloom wooden treasure box with engraved floral corner flourishes, starbursts, and &quot;MEMORIES&quot; lid inscription.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -866,7 +977,7 @@
           <img src="../assets/Romantic Engraved Couple Portrait Plaque.png" alt="Romantic Engraved Couple Portrait Wood Plaque" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="romantic-engraved-couple-portrait-plaque" onclick="GravoraWishlist.toggle('romantic-engraved-couple-portrait-plaque')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -879,6 +990,12 @@
         <h3 class="card-title">
           <a href="../products/romantic-engraved-couple-portrait-plaque/">Romantic Engraved Couple Portrait Wood Plaque</a>
         </h3>
+        
+    <a href="../products/romantic-engraved-couple-portrait-plaque/#customerReviewsSection" class="card-rating" data-product-id="GRV-019" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Turn your favorite couple or family photograph into a timeless, tactile laser-engraved wooden artwork.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -901,7 +1018,7 @@
           <img src="../assets/Engraved Cricket Legend Desk Plaque.png" alt="Engraved Cricket Legend Commemorative Desk Plaque" loading="lazy">
         </a>
         <div class="card-badges">
-          <span class="badge badge-custom">Custom</span>
+          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
         </div>
         <button class="wishlist-toggle" data-slug="cricket-legend-engraved-desk-plaque" onclick="GravoraWishlist.toggle('cricket-legend-engraved-desk-plaque')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -914,6 +1031,12 @@
         <h3 class="card-title">
           <a href="../products/cricket-legend-engraved-desk-plaque/">Engraved Cricket Legend Commemorative Desk Plaque</a>
         </h3>
+        
+    <a href="../products/cricket-legend-engraved-desk-plaque/#customerReviewsSection" class="card-rating" data-product-id="GRV-020" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    
         <p class="card-desc">Inspirational cricket tribute desk plaque featuring detailed portrait engraving, legacy quote, and mini wicket motif.</p>
         <div class="card-price-row">
           <span class="card-price-label">From:</span>
@@ -969,12 +1092,13 @@
               <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Orders & File Guidelines</a></li>
               <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
               <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Privacy & Terms</a></li>
+              <li><a href="../admin/" target="_blank" style="color: #e5b364; font-weight: 600;">🔒 Admin Review Hub</a></li>
             </ul>
           </div>
           <div class="footer-col">
             <h4>Contact & Workshop</h4>
             <ul>
-              <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/918767655387" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 87676 55387</a></li>
+              <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/917447444973" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 74474 44973</a></li>
               <li style="color: #c9b9a8;">Email: <a href="mailto:tembharerahul28@gmail.com">tembharerahul28@gmail.com</a></li>
               <li style="color: #c9b9a8;">Founders: Rahul & Mohit</li>
               <li style="color: #c9b9a8;">Craft Studio: Maharashtra, India</li>
@@ -1003,7 +1127,7 @@
     <!-- Slide-over Shopping Cart Drawer -->
     <aside class="slide-drawer" id="cartDrawer" aria-label="Shopping Cart">
       <div class="drawer-header">
-        <h3>Shopping Cart (<span class="cart-count-badge">0</span>)</h3>
+        <h3 class="drawer-title">Shopping Cart <span class="drawer-count-pill" id="cartDrawerCount">0 items</span></h3>
         <button class="drawer-close" onclick="GravoraCart.closeDrawer()" aria-label="Close cart">✕</button>
       </div>
       <div class="drawer-body" id="cartDrawerItems">
@@ -1017,7 +1141,7 @@
         <div class="drawer-delivery-note">
           ℹ️ Delivery charges and final payable amount are confirmed by Gravora after checking your delivery PIN on WhatsApp. No payment is collected on this website.
         </div>
-        <button class="btn btn-whatsapp btn-block" onclick="GravoraApp.openModal('checkoutModal')">
+        <button class="btn btn-whatsapp btn-block" onclick="GravoraCart.openCheckoutModal()">
           Send Order Request on WhatsApp ↗
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
@@ -1029,7 +1153,7 @@
     <!-- Slide-over Wishlist Drawer -->
     <aside class="slide-drawer" id="wishlistDrawer" aria-label="Wishlist">
       <div class="drawer-header">
-        <h3>Saved Items (<span class="wishlist-count-badge">0</span>)</h3>
+        <h3 class="drawer-title">Saved Items <span class="drawer-count-pill" id="wishlistDrawerCount">0 items</span></h3>
         <button class="drawer-close" onclick="GravoraWishlist.closeDrawer()" aria-label="Close wishlist">✕</button>
       </div>
       <div class="drawer-body" id="wishlistDrawerItems">
@@ -1065,7 +1189,7 @@
           <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Policy</a></li>
           <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
           <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Order Guidelines</a></li>
-          <li><a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 87676 55387</a></li>
+          <li><a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 74474 44973</a></li>
         </ul>
       </div>
     </aside>
@@ -1133,7 +1257,7 @@
         </div>
         <div style="font-size: 0.875rem; color: var(--charcoal-ink); line-height: 1.65; max-height: 60vh; overflow-y: auto; padding-right: 8px;">
           <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">1. Ordering & Payment Policy</h4>
-          <p>Gravora does not process online credit card, debit card, or payment gateway transactions through this website. All orders are submitted as structured enquiries via WhatsApp (+91 87676 55387). Final pricing, material feasibility, delivery fees, and order confirmation are finalized directly with our team.</p>
+          <p>Gravora does not process online credit card, debit card, or payment gateway transactions through this website. All orders are submitted as structured enquiries via WhatsApp (+91 74474 44973). Final pricing, material feasibility, delivery fees, and order confirmation are finalized directly with our team.</p>
           
           <h4 style="font-size: 1rem; color: var(--walnut-deep); margin: 16px 0 6px;">2. Handcrafted Manufacturing & Production Timelines</h4>
           <p>Our creations are precision laser-cut and engraved using a Creality Falcon A1C (10W blue diode laser) with a working envelope of approximately 150 × 150 mm. Ready-to-order stock items dispatch in 1–2 working days. Made-to-order personalized pieces typically take 2–4 working days for layout, laser cutting, hand sanding, and finish curing.</p>
@@ -1153,10 +1277,128 @@
       </div>
     </div>
 
-    <!-- Fullscreen Image Viewer Modal -->
+    <!-- Write a Customer Review Modal -->
+    <div class="modal-overlay" id="writeReviewModal">
+      <div class="modal-box" style="max-width: 620px; max-height: 90vh; overflow-y: auto;">
+        <div class="modal-head">
+          <div>
+            <h3 class="modal-title">Write a Customer Review</h3>
+            <div id="reviewModalProductName" style="font-size: 0.8125rem; color: var(--bronze-gold); font-weight: 600; margin-top: 2px;"></div>
+          </div>
+          <button class="modal-close-btn" onclick="GravoraReviews.closeModal()">✕</button>
+        </div>
+
+        <form id="writeReviewForm" onsubmit="GravoraReviews.submitReview(event)">
+          <!-- Anti-spam Honeypot & Timestamp -->
+          <input type="text" name="gravora_hp_check" style="display:none !important; position:absolute; left:-9999px;" tabindex="-1" autocomplete="off">
+
+          <!-- Interactive Star Selector -->
+          <div style="margin-bottom: 20px; text-align: center; background: var(--cream-clean); padding: 16px; border-radius: var(--radius-md); border: 1px solid var(--border-light);" id="reviewStarSelectorWrap">
+            <div style="font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-brown-muted); margin-bottom: 8px;">Overall Rating *</div>
+            <div class="interactive-stars-row" id="reviewInteractiveStars">
+              <svg class="interactive-star" data-star="1" onclick="GravoraReviews.setRating(1)" width="32" height="32" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg class="interactive-star" data-star="2" onclick="GravoraReviews.setRating(2)" width="32" height="32" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg class="interactive-star" data-star="3" onclick="GravoraReviews.setRating(3)" width="32" height="32" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg class="interactive-star" data-star="4" onclick="GravoraReviews.setRating(4)" width="32" height="32" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              <svg class="interactive-star" data-star="5" onclick="GravoraReviews.setRating(5)" width="32" height="32" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <div id="reviewRatingTextLabel" style="font-size: 0.8125rem; font-weight: 600; color: var(--walnut-deep); margin-top: 6px;">Tap a star to rate (1 to 5 stars) *</div>
+            <input type="hidden" id="reviewRatingInput" name="rating" value="">
+          </div>
+
+          <div class="checkout-form-grid" style="margin-bottom: 16px;">
+            <div class="checkout-field">
+              <label for="rev_author">Your Name *</label>
+              <input id="rev_author" name="author" type="text" placeholder="e.g. Pooja Sharma" required>
+            </div>
+            <div class="checkout-field">
+              <label for="rev_city">City / State (Optional)</label>
+              <input id="rev_city" name="city" type="text" placeholder="e.g. Pune, Maharashtra">
+            </div>
+            <div class="checkout-field full-col" id="reviewVariantGroup">
+              <label for="reviewVariantSelect">Purchased Product Variant (Optional)</label>
+              <select id="reviewVariantSelect" name="variant" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.875rem; background: #fff;"></select>
+            </div>
+            <div class="checkout-field full-col">
+              <label for="rev_title">Review Headline (Optional)</label>
+              <input id="rev_title" name="title" type="text" placeholder="e.g. The laser engraving detail and wood finish exceeded expectations!">
+            </div>
+            <div class="checkout-field full-col">
+              <label for="rev_comment">Your Detailed Experience &amp; Feedback (Optional)</label>
+              <textarea id="rev_comment" name="comment" rows="3" placeholder="How was the handcrafted finish, packaging, and customization? What would you like other shoppers to know?"></textarea>
+            </div>
+          </div>
+
+          <!-- Photo Upload Dropzone Section -->
+          <div class="review-upload-section" style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--charcoal-ink); margin-bottom: 6px;">
+              Add Customer Photos (Optional, up to 5 photos)
+            </label>
+            <div class="review-dropzone" id="reviewDropzone">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--bronze-gold); margin-bottom: 6px;">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <div class="dropzone-text">
+                <strong>Drag &amp; drop photos here</strong> or browse from device
+              </div>
+              <div class="dropzone-sub" id="dropzoneStatusText">Supports JPG, PNG, WebP (auto-optimized)</div>
+              
+              <div class="dropzone-actions-row" onclick="event.stopPropagation()">
+                <label class="btn-dropzone-pick" for="reviewPhotoInput" onclick="event.stopPropagation()">
+                  Choose Photos
+                </label>
+                <label class="btn-dropzone-camera" for="reviewCameraInput" onclick="event.stopPropagation()">
+                  📷 Open Camera
+                </label>
+              </div>
+
+              <input type="file" id="reviewPhotoInput" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" onchange="GravoraReviews.handleFilesAdded(this.files)">
+              <input type="file" id="reviewCameraInput" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:none;" onchange="GravoraReviews.handleFilesAdded(this.files)">
+            </div>
+
+            <div id="photoUploadProgress" class="upload-progress-text" style="display: none; font-size: 0.8125rem; color: var(--bronze-gold); font-weight: 600; text-align: center; margin-top: 8px;"></div>
+            <div class="selected-photos-grid" id="selectedPhotosPreviewContainer" style="display: none;"></div>
+
+            <!-- Photo Display Consent Checkbox -->
+            <div id="reviewPhotoConsentBlock" class="photo-consent-block" style="display: none; margin-top: 10px; background: var(--sand-soft); padding: 10px 12px; border-radius: var(--radius-sm);">
+              <label style="display: flex; align-items: flex-start; gap: 8px; font-size: 0.75rem; color: var(--charcoal-ink); cursor: pointer; line-height: 1.4;">
+                <input type="checkbox" name="photo_consent" id="photoConsentCheckbox" style="margin-top: 2px;">
+                <span>I confirm these photos are authentic and grant Gravora permission to display them on the website and catalog.</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background: var(--sand-soft); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--gray-brown-muted); margin-bottom: 16px; line-height: 1.45;">
+            🔒 <b>Moderated &amp; Verified Community:</b> Submitted reviews are verified to ensure authentic customer feedback. Photos are stored securely in cloud storage.
+          </div>
+
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="writeReviewSubmitBtn">
+            Submit Review
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Expandable Fullscreen Customer Photo Lightbox Modal -->
+    <div class="review-lightbox-modal" id="reviewLightboxModal" onclick="GravoraReviews.closeLightbox()">
+      <button class="lb-close-btn" onclick="GravoraReviews.closeLightbox()" aria-label="Close fullscreen lightbox">&times;</button>
+      <button class="lb-nav-btn lb-prev-btn" id="lightboxPrevBtn" onclick="event.stopPropagation(); GravoraReviews.prevLightbox()" aria-label="Previous photo">&#10094;</button>
+      <button class="lb-nav-btn lb-next-btn" id="lightboxNextBtn" onclick="event.stopPropagation(); GravoraReviews.nextLightbox()" aria-label="Next photo">&#10095;</button>
+      <div class="lb-content-wrap" onclick="event.stopPropagation()">
+        <img class="lb-main-image" id="lightboxMainImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" alt="Customer review photo" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E';">
+        <div class="lb-info-bar">
+          <div id="lightboxCaption"></div>
+          <div class="lb-counter" id="lightboxCounter"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Generic Image Viewer Modal -->
     <div class="image-modal-viewer" id="imageViewerModal" onclick="this.classList.remove('active')">
       <span class="image-modal-close" aria-label="Close viewer">&times;</span>
-      <img class="image-modal-img" id="imageViewerImg" src="" alt="Enlarged product view">
+      <img class="image-modal-img" id="imageViewerImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" alt="Enlarged product view" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E';">
     </div>
 
     <!-- Floating WhatsApp Assistant Button -->
@@ -1228,7 +1470,7 @@
           else if (priceFilter === 'above-500' && p.price <= 500) match = false;
         }
         if (match && customOnly && !p.isPersonalizable) match = false;
-        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match && readyOnly && p.status === 'Made to Order') match = false;
         if (match) count++;
       });
 
@@ -1258,6 +1500,10 @@
 
       updateFilterApplyCount();
       applyCatalogFilters(false);
+
+      if (window.GravoraReviews) {
+        window.GravoraReviews.syncProductRatings();
+      }
 
       // Listen for filter changes to update live count and auto-filter on desktop
       document.querySelectorAll('#filtersSidebar input').forEach(input => {
@@ -1329,7 +1575,7 @@
         if (match && customOnly && !p.isPersonalizable) match = false;
 
         // Ready only
-        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match && readyOnly && p.status === 'Made to Order') match = false;
 
         card.style.display = match ? 'flex' : 'none';
         if (match) visibleCount++;
@@ -1376,6 +1622,10 @@
 
       updateFilterApplyCount();
       applyCatalogFilters(false);
+
+      if (window.GravoraReviews) {
+        window.GravoraReviews.syncProductRatings();
+      }
       scrollToProductsTop();
     }
 

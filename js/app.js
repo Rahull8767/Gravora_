@@ -17,7 +17,7 @@ window.GravoraApp = {
   orderProductOnWhatsApp: function(product, variant, customization, quantity, pincode) {
     if (!product) return;
 
-    const qty = parseInt(quantity, 10) || 1;
+    const qty = Math.min(50, Math.max(1, Math.floor(Number(quantity)) || 1));
     const variantName = variant ? variant.name : 'Standard';
     const variantOffset = variant ? (variant.priceOffset || 0) : 0;
     const unitPrice = (product.price || 0) + variantOffset;
@@ -53,11 +53,6 @@ window.GravoraApp = {
       if (savedPin) lines.push(`Delivery PIN: ${savedPin}`);
     }
 
-    if (product.isConcept) {
-      lines.push('');
-      lines.push('[Note: Concept preview item — please confirm feasibility & preparation duration]');
-    }
-
     lines.push('');
     lines.push('Please confirm availability, customization details, final price, delivery charges, and estimated delivery date.');
 
@@ -68,7 +63,7 @@ window.GravoraApp = {
 
   // General WhatsApp helper
   sendWhatsApp: function(message) {
-    const num = window.GRAVORA_CONFIG?.whatsappNumber || '918767655387';
+    const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
     const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
     const win = window.open(url, '_blank');
     if (!win) {
@@ -260,6 +255,12 @@ window.GravoraApp = {
   openModal: function(modalId) {
     const modal = document.getElementById(modalId);
     if (modal) {
+      if (modalId === 'checkoutModal' && window.GravoraCart) {
+        const previewEl = document.getElementById('coSubtotalPreview');
+        if (previewEl) {
+          previewEl.textContent = `₹${window.GravoraCart.getSubtotal()}`;
+        }
+      }
       modal.classList.add('active');
       document.body.style.overflow = 'hidden';
     }

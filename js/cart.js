@@ -7,10 +7,68 @@
 const CART_STORAGE_KEY = 'gravora_cart_v1';
 
 window.GravoraCart = {
+  getBasePath: function() {
+    if (typeof window.GRAVORA_BASE_PATH === 'string') {
+      return window.GRAVORA_BASE_PATH;
+    }
+    const path = window.location.pathname || '';
+    if (path.includes('/products/') && path.split('/').filter(Boolean).length > 1) {
+      return '../../';
+    } else if (path.includes('/products/') || path.includes('/admin/')) {
+      return '../';
+    }
+    return '';
+  },
+
+  resolveImage: function(imgUrl) {
+    const base = this.getBasePath();
+    if (!imgUrl) return base + 'assets/hero-multi-material.jpg';
+    if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://') || imgUrl.startsWith('data:')) {
+      return imgUrl;
+    }
+    const clean = imgUrl.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
+    return base + clean;
+  },
+
   getItems: function() {
     try {
       const data = localStorage.getItem(CART_STORAGE_KEY);
-      return data ? JSON.parse(data) : [];
+      const items = data ? JSON.parse(data) : [];
+
+      // Automatically sync latest catalog prices and image paths
+      if (window.GRAVORA_PRODUCTS && Array.isArray(window.GRAVORA_PRODUCTS)) {
+        let modified = false;
+        items.forEach(item => {
+          const prod = window.GRAVORA_PRODUCTS.find(p => p.id === item.productId || p.slug === item.slug);
+          if (prod) {
+            let variantOffset = 0;
+            if (item.variantId && prod.variants) {
+              const v = prod.variants.find(x => x.id === item.variantId || x.name === item.variantName);
+              if (v) variantOffset = v.priceOffset || 0;
+            }
+            const currentUnit = (prod.price || 0) + variantOffset;
+            if (currentUnit > 0 && item.unitPrice !== currentUnit) {
+              item.unitPrice = currentUnit;
+              item.lineTotal = currentUnit * (item.quantity || 1);
+              modified = true;
+            }
+            if (prod.images && prod.images[0] && (!item.image || item.image.includes('undefined'))) {
+              item.image = prod.images[0].url.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
+              modified = true;
+            } else if (item.image) {
+              const cleanImg = item.image.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
+              if (cleanImg !== item.image) {
+                item.image = cleanImg;
+                modified = true;
+              }
+            }
+          }
+        });
+        if (modified) {
+          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+        }
+      }
+      return items;
     } catch (e) {
       console.error('Error reading cart from localStorage', e);
       return [];
@@ -29,19 +87,20 @@ window.GravoraCart = {
 
   addItem: function(product, variant, customization, quantity) {
     const items = this.getItems();
-    const qty = parseInt(quantity, 10) || 1;
+    const qty = Math.min(50, Math.max(1, Math.floor(Number(quantity)) || 1));
     const variantId = variant ? variant.id : 'default';
     const variantName = variant ? variant.name : 'Standard';
     const variantPriceOffset = variant ? (variant.priceOffset || 0) : 0;
     const unitPrice = (product.price || 0) + variantPriceOffset;
-    const itemImage = (variant && variant.image) ? variant.image : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
+    const rawImage = (variant && variant.image) ? variant.image : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
+    const itemImage = rawImage.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
 
     // Create a key based on product ID, variant, and serialized customization to merge duplicates
     const customKey = customization ? JSON.stringify(customization) : '';
     const existingIndex = items.findIndex(i => i.productId === product.id && i.variantId === variantId && JSON.stringify(i.customization || {}) === customKey);
 
     if (existingIndex > -1) {
-      items[existingIndex].quantity += qty;
+      items[existingIndex].quantity = Math.min(50, items[existingIndex].quantity + qty);
       items[existingIndex].lineTotal = items[existingIndex].quantity * items[existingIndex].unitPrice;
     } else {
       items.push({
@@ -57,7 +116,7 @@ window.GravoraCart = {
         quantity: qty,
         lineTotal: unitPrice * qty,
         image: itemImage,
-        isConcept: !!product.isConcept
+        isConcept: false
       });
     }
 
@@ -69,11 +128,12 @@ window.GravoraCart = {
 
   updateQuantity: function(index, quantity) {
     const items = this.getItems();
-    const newQty = parseInt(quantity, 10);
-    if (newQty <= 0) {
+    let newQty = Math.floor(Number(quantity));
+    if (isNaN(newQty) || newQty <= 0) {
       this.removeItem(index);
       return;
     }
+    newQty = Math.min(50, newQty);
     if (items[index]) {
       items[index].quantity = newQty;
       items[index].lineTotal = items[index].quantity * items[index].unitPrice;
@@ -109,8 +169,21 @@ window.GravoraCart = {
     const count = this.getItemCount();
     document.querySelectorAll('.cart-count-badge').forEach(el => {
       el.textContent = count;
-      el.style.display = count > 0 ? 'flex' : 'none';
+      el.style.display = count > 0 ? 'inline-flex' : 'none';
     });
+    const drawerCountEl = document.getElementById('cartDrawerCount');
+    if (drawerCountEl) {
+      drawerCountEl.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+      drawerCountEl.style.display = count > 0 ? 'inline-flex' : 'none';
+    }
+    const subtotalEl = document.getElementById('cartDrawerSubtotal');
+    if (subtotalEl) {
+      subtotalEl.textContent = `₹${this.getSubtotal()}`;
+    }
+    const previewEl = document.getElementById('coSubtotalPreview');
+    if (previewEl) {
+      previewEl.textContent = `₹${this.getSubtotal()}`;
+    }
   },
 
   /**
@@ -148,9 +221,6 @@ window.GravoraCart = {
       lines.push(`   Quantity: ${item.quantity}`);
       lines.push(`   Listed Unit Price: ₹${item.unitPrice}`);
       lines.push(`   Line Subtotal: ₹${item.lineTotal}`);
-      if (item.isConcept) {
-        lines.push(`   [Note: Concept preview item - please confirm feasibility/production timeline]`);
-      }
       lines.push('');
     });
 
@@ -170,6 +240,19 @@ window.GravoraCart = {
     return lines.join('\n');
   },
 
+  openCheckoutModal: function() {
+    const items = this.getItems();
+    if (items.length === 0) {
+      alert('Your cart is empty. Please add products to request an order.');
+      return;
+    }
+    const previewEl = document.getElementById('coSubtotalPreview');
+    if (previewEl) {
+      previewEl.textContent = `₹${this.getSubtotal()}`;
+    }
+    window.GravoraApp?.openModal('checkoutModal');
+  },
+
   openWhatsAppCheckout: function(customerDetails) {
     const items = this.getItems();
     if (items.length === 0) {
@@ -178,7 +261,7 @@ window.GravoraCart = {
     }
 
     const message = this.generateWhatsAppMessage(customerDetails);
-    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '918767655387';
+    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
     const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
 
     // Open WhatsApp
@@ -211,7 +294,7 @@ window.GravoraCart = {
           </svg>
           <h4>Your shopping cart is empty</h4>
           <p>Discover personalized gifts, desk accessories & laser-cut creations.</p>
-          <a href="${window.GRAVORA_BASE_PATH || ''}#shop" class="btn btn-primary btn-sm" onclick="GravoraCart.closeDrawer()">Explore Products</a>
+          <a href="${this.getBasePath()}#shop" class="btn btn-primary btn-sm" onclick="GravoraCart.closeDrawer()">Explore Products</a>
         </div>
       `;
       if (footer) footer.style.display = 'none';
@@ -222,9 +305,9 @@ window.GravoraCart = {
 
     container.innerHTML = items.map((item, idx) => `
       <div class="drawer-item">
-        <img class="drawer-item-img" src="${item.image}" alt="${item.name}">
+        <img class="drawer-item-img" src="${this.resolveImage(item.image)}" alt="${item.name}" onerror="this.onerror=null; this.src='${this.resolveImage('assets/hero-multi-material.jpg')}';">
         <div class="drawer-item-info">
-          <h4><a href="${window.GRAVORA_BASE_PATH || ''}products/${item.slug}/">${item.name}</a></h4>
+          <h4><a href="${this.getBasePath()}products/${item.slug}/">${item.name}</a></h4>
           <div class="drawer-item-variant">${item.variantName !== 'Standard' ? item.variantName : item.material}</div>
           ${Object.values(item.customization || {}).filter(v => v).length > 0 ? `
             <div class="drawer-item-custom">Personalized: ${Object.values(item.customization).filter(v => v).join(', ')}</div>
@@ -243,6 +326,10 @@ window.GravoraCart = {
     const subtotalEl = document.getElementById('cartDrawerSubtotal');
     if (subtotalEl) {
       subtotalEl.textContent = `₹${this.getSubtotal()}`;
+    }
+    const previewEl = document.getElementById('coSubtotalPreview');
+    if (previewEl) {
+      previewEl.textContent = `₹${this.getSubtotal()}`;
     }
   },
 
@@ -270,4 +357,5 @@ window.GravoraCart = {
 
 document.addEventListener('DOMContentLoaded', () => {
   GravoraCart.updateBadges();
+  GravoraCart.renderDrawer();
 });

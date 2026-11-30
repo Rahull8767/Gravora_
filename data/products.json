@@ -6,22 +6,20 @@
       "slug": "3d-wooden-vintage-roadster-kit",
       "category": "3D Models & DIY Kits",
       "categories": [
-        "3D Models & DIY Kits",
-        "Little Worlds \u2014 3D Art",
-        "Desk Essentials"
+        "3D Models & DIY Kits"
       ],
       "materialCategory": "wood",
       "material": "Precision Laser-Cut Birch Plywood (3mm)",
       "shortDescription": "Interlocking laser-cut wooden roadster car puzzle kit with rotating wheels and vintage convertible contours.",
       "description": "Bring vintage automotive elegance to your desk with this intricate 3D laser-cut roadster convertible. Designed with precision snap-fit joinery, this model requires no glue for assembly. Engineered for our Falcon A1C 10W laser cutter, every contour, spoke wheel, and chassis slat is rendered with clean charred-edge accents that celebrate authentic woodworking.",
-      "price": 499,
+      "price": 1200,
       "currency": "INR",
-      "priceNote": "Kit Starting at \u20b9499",
-      "dimensions": "Approx. 145 \u00d7 62 \u00d7 55 mm (Fully Assembled)",
-      "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150\u00d7150 mm working panels. 3mm premium birch plywood.",
-      "status": "Concept Preview",
-      "statusNote": "Concept design preview \u2014 feasibility tested for Falcon A1C laser cutter. Prepared upon order request.",
-      "isConcept": true,
+      "priceNote": "Kit Starting at ₹1200",
+      "dimensions": "Approx. 145 × 62 × 55 mm (Fully Assembled)",
+      "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150×150 mm working panels. 3mm premium birch plywood.",
+      "status": "Available to Order",
+      "statusNote": "Available to Order — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.",
+      "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
         {
@@ -42,7 +40,7 @@
         },
         {
           "id": "walnut_stain",
-          "name": "Walnut Stain Accent (+\u20b950)",
+          "name": "Walnut Stain Accent (+₹50)",
           "priceOffset": 50,
           "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png"
         }
@@ -60,14 +58,14 @@
         "3D Model",
         "DIY Kit",
         "Desk Decor",
-        "Gifts Under \u20b9499",
+        "Gifts Under ₹499",
         "Falcon A1C Compatible"
       ],
       "specifications": {
         "Material": "Grade-A Birch Plywood (3mm)",
         "Assembly": "Interlocking friction-fit slots (Glue optional)",
         "Pieces": "48 Precision Laser-Cut Components",
-        "Estimated Assembly Time": "30\u201345 Minutes",
+        "Estimated Assembly Time": "30–45 Minutes",
         "Finish": "Natural Sanded Wood with Laser-Charred Accents",
         "Origin": "Handcrafted & Laser-Cut in India by Gravora"
       },
@@ -76,7 +74,14 @@
         "3d-wooden-motorcycle-kit",
         "3d-wooden-dinosaur-kit",
         "3d-wooden-stag-sculpture"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 3,
+        "5": 34
+      }
     },
     {
       "id": "GRV-002",
@@ -84,22 +89,20 @@
       "slug": "3d-wooden-motorcycle-kit",
       "category": "3D Models & DIY Kits",
       "categories": [
-        "3D Models & DIY Kits",
-        "Little Worlds \u2014 3D Art",
-        "Desk Essentials"
+        "3D Models & DIY Kits"
       ],
       "materialCategory": "wood",
       "material": "Precision Laser-Cut Birch Plywood (3mm)",
       "shortDescription": "Interlocking 3D retro roadster motorcycle model with finned cylinder engine, spoked wheels, and kickstand.",
       "description": "A tribute to iconic cafe racers and retro cruisers. This interlocking wooden motorcycle model features an intricately layered cooling fin engine block, curved teardrop fuel tank, spoked tires, and a functioning kickstand. Precision cut with our 10W blue diode laser for clean assembly and timeless shelf presence.",
-      "price": 499,
+      "price": 500,
       "currency": "INR",
-      "priceNote": "Kit Starting at \u20b9499",
-      "dimensions": "Approx. 140 \u00d7 48 \u00d7 78 mm (Fully Assembled)",
-      "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150\u00d7150 mm panels.",
-      "status": "Concept Preview",
-      "statusNote": "Concept design preview \u2014 cut-ready laser layout tested for Falcon A1C.",
-      "isConcept": true,
+      "priceNote": "Kit Starting at ₹300",
+      "dimensions": "Approx. 140 × 48 × 78 mm (Fully Assembled)",
+      "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150×150 mm panels.",
+      "status": "Available to Order",
+      "statusNote": "Available to Order — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.",
+      "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
         {
@@ -132,7 +135,7 @@
         "3D Model",
         "DIY Kit",
         "Biker Gift",
-        "Gifts Under \u20b9499",
+        "Gifts Under ₹499",
         "Desk Decor"
       ],
       "specifications": {
@@ -147,7 +150,14 @@
         "3d-wooden-vintage-roadster-kit",
         "3d-wooden-stag-sculpture",
         "custom-wooden-desk-nameplate"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 2,
+        "5": 28
+      }
     },
     {
       "id": "GRV-003",
@@ -156,7 +166,7 @@
       "category": "3D Models & DIY Kits",
       "categories": [
         "3D Models & DIY Kits",
-        "Little Worlds \u2014 3D Art",
+        "Little Worlds — 3D Art",
         "Personalized Gifts"
       ],
       "materialCategory": "wood",
@@ -165,12 +175,12 @@
       "description": "A prehistoric marvel captured in natural birchwood. This 3D T-Rex puzzle kit slots together like an anatomical museum exhibit, showing the spinal column, serrated jaw, rib structure, and muscular leg proportions. Delightful to assemble for kids, teens, and collectors alike.",
       "price": 499,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9499",
-      "dimensions": "Approx. 150 \u00d7 60 \u00d7 120 mm",
-      "laserDetails": "Crafted with Creality Falcon A1C 10W diode laser. Individual bone segments precision nested within 150\u00d7150 mm bounds.",
-      "status": "Concept Preview",
-      "statusNote": "Concept design preview \u2014 cut files optimized for 3mm wood.",
-      "isConcept": true,
+      "priceNote": "Starting at ₹499",
+      "dimensions": "Approx. 150 × 60 × 120 mm",
+      "laserDetails": "Crafted with Creality Falcon A1C 10W diode laser. Individual bone segments precision nested within 150×150 mm bounds.",
+      "status": "Available to Order",
+      "statusNote": "Available to Order — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.",
+      "isConcept": false,
       "isPersonalizable": false,
       "variants": [
         {
@@ -193,7 +203,7 @@
         "3D Model",
         "DIY Puzzle",
         "Dinosaur",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "3mm Birch Plywood",
@@ -205,7 +215,14 @@
       "relatedProductSlugs": [
         "3d-wooden-stag-sculpture",
         "3d-wooden-vintage-roadster-kit"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 3,
+        "5": 22
+      }
     },
     {
       "id": "GRV-004",
@@ -215,7 +232,7 @@
       "categories": [
         "3D Models & DIY Kits",
         "Home Decor",
-        "Little Worlds \u2014 3D Art"
+        "Little Worlds — 3D Art"
       ],
       "materialCategory": "wood",
       "material": "Natural Birch Plywood (3mm)",
@@ -223,12 +240,12 @@
       "description": "Grace and quiet strength embodied in organic timber. This interlocking stag figurine features multi-tiered branch antlers and contoured rib joints that snap together cleanly. Beautiful as a standalone mantle accent, desk companion, or mindful weekend build project.",
       "price": 449,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9449",
-      "dimensions": "Approx. 135 \u00d7 55 \u00d7 148 mm",
+      "priceNote": "Starting at ₹449",
+      "dimensions": "Approx. 135 × 55 × 148 mm",
       "laserDetails": "Precision cut on Creality Falcon A1C 10W laser cutter from select birch blanks.",
-      "status": "Concept Preview",
-      "statusNote": "Concept design preview \u2014 precision nested within 150\u00d7150 mm sheets.",
-      "isConcept": true,
+      "status": "Available to Order",
+      "statusNote": "Available to Order — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.",
+      "isConcept": false,
       "isPersonalizable": false,
       "variants": [
         {
@@ -251,7 +268,7 @@
         "Home Decor",
         "Wildlife",
         "DIY Kit",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "Birch Plywood (3mm)",
@@ -262,15 +279,22 @@
       "relatedProductSlugs": [
         "3d-wooden-dinosaur-kit",
         "laser-cut-wooden-mountain-clock"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 26
+      }
     },
     {
       "id": "GRV-005",
       "name": "Intricate Miniature Wooden Temple / Mandir Model",
       "slug": "intricate-wooden-mandir-model",
-      "category": "Little Worlds \u2014 3D Art",
+      "category": "Little Worlds — 3D Art",
       "categories": [
-        "Little Worlds \u2014 3D Art",
+        "Little Worlds — 3D Art",
         "3D Models & DIY Kits",
         "Home Decor",
         "Personalized Gifts"
@@ -281,11 +305,11 @@
       "description": "A sacred architectural marvel miniaturized with reverence and laser craftsmanship. Gravora's Miniature Wooden Temple features tiered shikhara roofs, sanctum archways, engraved Om details, and carved balustrades. Available in North Indian Shikhara, Traditional Mandap, and South Indian Gopuram architectural designs.",
       "price": 899,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9899",
-      "dimensions": "Approx. 145 \u00d7 140 \u00d7 150 mm (Compact Falcon A1C envelope)",
+      "priceNote": "Starting at ₹899",
+      "dimensions": "Approx. 145 × 140 × 150 mm (Compact Falcon A1C envelope)",
       "laserDetails": "Multi-layer modular cut on Falcon A1C 10W laser cutter. Assembled in tiered stages.",
-      "status": "Made to Order",
-      "statusNote": "Handcrafted and laser-cut upon order confirmation. 3\u20135 days crafting time.",
+      "status": "Available to Order",
+      "statusNote": "Handcrafted and laser-cut upon order confirmation. 3–5 days crafting time.",
       "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
@@ -354,7 +378,14 @@
       "relatedProductSlugs": [
         "rustic-wooden-home-key-holder",
         "custom-wooden-desk-nameplate"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 41
+      }
     },
     {
       "id": "GRV-006",
@@ -372,11 +403,11 @@
       "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.",
       "price": 449,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9449",
-      "dimensions": "Approx. 210 \u00d7 60 \u00d7 45 mm",
+      "priceNote": "Starting at ₹449",
+      "dimensions": "Approx. 210 × 60 × 45 mm",
       "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.",
-      "status": "Available",
-      "statusNote": "Personalized and dispatched within 2\u20134 working days.",
+      "status": "Available to Order",
+      "statusNote": "Personalized and dispatched within 2–4 working days.",
       "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
@@ -440,7 +471,7 @@
         "Desk Nameplate",
         "Office Decor",
         "Corporate Gifting",
-        "Gifts Under \u20b9499",
+        "Gifts Under ₹499",
         "Personalized"
       ],
       "specifications": {
@@ -453,7 +484,14 @@
         "wooden-desk-organizer-phone-stand",
         "engraved-black-metal-card",
         "laser-cut-wooden-mountain-clock"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 24
+      }
     },
     {
       "id": "GRV-007",
@@ -471,10 +509,10 @@
       "description": "Clear desktop clutter with a thoughtfully designed organizer. Featuring a precision angled smartphone dock with charging cable pass-through, paired with an integrated stationery cup that easily holds 8+ pens, markers, and sticky notes. Precision cut with finger-joint reinforcement and your choice of decorative laser-engraved motifs.",
       "price": 599,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9599",
-      "dimensions": "Approx. 150 \u00d7 100 \u00d7 90 mm (Falcon A1C compatible footprint)",
+      "priceNote": "Listed at ₹599",
+      "dimensions": "Approx. 150 × 100 × 90 mm (Falcon A1C compatible footprint)",
       "laserDetails": "Falcon A1C 10W diode laser cut with finger-joint assembly tabs and decorative surface engraving.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Made to order with personalized engraving if requested.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -554,11 +592,18 @@
       "relatedProductSlugs": [
         "custom-wooden-desk-nameplate",
         "laser-cut-wooden-mountain-clock"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 35
+      }
     },
     {
       "id": "GRV-008",
-      "name": "Custom Acrylic & Wood Caf\u00e9 QR Code Menu Stand",
+      "name": "Custom Acrylic & Wood Café QR Code Menu Stand",
       "slug": "qr-code-display-stand",
       "category": "Business & Corporate Gifts",
       "categories": [
@@ -571,20 +616,20 @@
       "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Cast Acrylic tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
       "price": 399,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9399",
-      "dimensions": "Approx. 120 \u00d7 85 mm (Tabletop Display)",
+      "priceNote": "Starting at ₹399",
+      "dimensions": "Approx. 120 × 85 mm (Tabletop Display)",
       "laserDetails": "High-resolution vector surface marking on Falcon A1C 10W laser (acrylic surface mark / wood engrave).",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Customized with your actual QR code URL or payment/menu link.",
       "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
         {
           "id": "business_name",
-          "label": "Business / Caf\u00e9 Name",
+          "label": "Business / Café Name",
           "type": "text",
           "maxLength": 30,
-          "placeholder": "e.g. Caf\u00e9 Gravora",
+          "placeholder": "e.g. Café Gravora",
           "helpText": "Engraved above the QR code"
         },
         {
@@ -633,10 +678,10 @@
       "giftSection": "under-499",
       "tags": [
         "QR Stand",
-        "Caf\u00e9 Decor",
+        "Café Decor",
         "Restaurant Menu",
         "Business Branding",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material Options": "Cast Matte Black Acrylic (3mm) or Fine Birch Plywood",
@@ -647,7 +692,14 @@
       "relatedProductSlugs": [
         "engraved-black-metal-card",
         "artisan-engraved-wooden-coasters"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 2,
+        "5": 30
+      }
     },
     {
       "id": "GRV-009",
@@ -664,10 +716,10 @@
       "description": "Leave an unforgettable impression with an ultra-sleek anodized black aluminium card. Our blue diode laser vaporizes the black surface anodization to reveal crisp, shimmering silver substrate typography and logos underneath. Waterproof, unbendable in normal use, and distinctly luxurious.",
       "price": 249,
       "currency": "INR",
-      "priceNote": "Individual Card at \u20b9249 (Bulk packs on request)",
-      "dimensions": "86 \u00d7 54 \u00d7 0.45 mm (Standard Credit Card Size)",
+      "priceNote": "Individual Card at ₹249 (Bulk packs on request)",
+      "dimensions": "86 × 54 × 0.45 mm (Standard Credit Card Size)",
       "laserDetails": "Precision surface ablation on Falcon A1C 10W blue diode laser. Does not pierce bare steel.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Crafted on high-purity anodized aluminium blanks.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -708,7 +760,7 @@
         "Metal Card",
         "Executive Tag",
         "Business Gifting",
-        "Gifts Under \u20b9299"
+        "Gifts Under ₹299"
       ],
       "specifications": {
         "Material": "Aviation-grade Anodized Aluminium (0.45mm)",
@@ -719,7 +771,14 @@
       "relatedProductSlugs": [
         "qr-code-display-stand",
         "mountain-leather-loop-keychain"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 33
+      }
     },
     {
       "id": "GRV-010",
@@ -737,10 +796,10 @@
       "description": "Designed for the wanderer at heart. This tactile keychain pairs a premium supple leather strap folded with a solid antique brass screw rivet, securing a circular hardwood medallion laser-etched with majestic snow-capped peaks, pine forests, soaring birds, and radiant sun.",
       "price": 199,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9199",
-      "dimensions": "Approx. 95 \u00d7 38 mm total length (Medallion 38mm dia)",
+      "priceNote": "Listed at ₹199",
+      "dimensions": "Approx. 95 × 38 mm total length (Medallion 38mm dia)",
       "laserDetails": "Deep relief engraving on hardwood disc; leather blank laser edge-finished.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Crafted and packaged in Gravora paper sleeve.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -775,7 +834,7 @@
         "Keychain",
         "Leather",
         "Mountain Art",
-        "Gifts Under \u20b9299",
+        "Gifts Under ₹299",
         "Personalized Gifts"
       ],
       "specifications": {
@@ -787,7 +846,14 @@
       "relatedProductSlugs": [
         "personalized-walnut-initial-keychain",
         "personalized-pet-keychain-tag"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 2,
+        "5": 52
+      }
     },
     {
       "id": "GRV-011",
@@ -804,10 +870,10 @@
       "description": "A clean, tactile daily companion. Precision milled and hand-beveled from solid walnut timber, each piece reveals rich chocolate grain tones. Customized with your chosen serif initials, wedding monograms, or initials on front with a phone number or date on back.",
       "price": 149,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9149",
-      "dimensions": "60 \u00d7 26 \u00d7 5 mm",
+      "priceNote": "Listed at ₹149",
+      "dimensions": "60 × 26 × 5 mm",
       "laserDetails": "Deep laser relief cut and engraved on Creality Falcon A1C 10W laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Personalized and dispatched within 2 working days.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -849,7 +915,7 @@
         "Keychain",
         "Walnut Wood",
         "Monogram",
-        "Gifts Under \u20b9299",
+        "Gifts Under ₹299",
         "Personalized"
       ],
       "specifications": {
@@ -861,7 +927,14 @@
       "relatedProductSlugs": [
         "mountain-leather-loop-keychain",
         "personalized-pet-keychain-tag"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 43
+      }
     },
     {
       "id": "GRV-012",
@@ -878,10 +951,10 @@
       "description": "Celebrate your four-legged best friend! This dual-charm wooden keychain combines an adorable laser-profiled puppy silhouette with an independent rectangular wood tag engraved with your pet's name and a heart or paw emblem. A heartfelt gift for dog lovers and pet parents.",
       "price": 179,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9179",
-      "dimensions": "Puppy charm: 45 \u00d7 38 mm; Name tag: 42 \u00d7 16 mm",
+      "priceNote": "Listed at ₹179",
+      "dimensions": "Puppy charm: 45 × 38 mm; Name tag: 42 × 16 mm",
       "laserDetails": "Contour cutting and micro-engraving on 10W blue diode laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Personalized with your pet's name.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -923,7 +996,7 @@
         "Pet Keychain",
         "Dog Lover",
         "Personalized",
-        "Gifts Under \u20b9299"
+        "Gifts Under ₹299"
       ],
       "specifications": {
         "Material": "Laser-cut Birch & Cherry wood",
@@ -934,7 +1007,14 @@
       "relatedProductSlugs": [
         "mountain-leather-loop-keychain",
         "personalized-walnut-initial-keychain"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 36
+      }
     },
     {
       "id": "GRV-013",
@@ -952,10 +1032,10 @@
       "description": "Eco-conscious warmth meets laser precision. Crafted from renewable, absorbent fine-grain natural cork, this set includes four circular coasters engraved with delicate olive branch foliage and double borders, paired with a matching cork reading bookmark finished with a braided cream tassel and natural wood bead. Presented in Gravora's signature kraft gift packaging.",
       "price": 399,
       "currency": "INR",
-      "priceNote": "Set of 4 Coasters + Bookmark at \u20b9399",
-      "dimensions": "Coasters: 95mm dia \u00d7 4mm; Bookmark: 140 \u00d7 40 \u00d7 2mm",
+      "priceNote": "Set of 4 Coasters + Bookmark at ₹399",
+      "dimensions": "Coasters: 95mm dia × 4mm; Bookmark: 140 × 40 × 2mm",
       "laserDetails": "Gentle surface engraving and contour cut on Falcon A1C 10W laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Includes Gravora branded gift box.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -978,7 +1058,7 @@
         },
         {
           "id": "coasters_only",
-          "name": "Set of 4 Coasters Only (-\u20b950)",
+          "name": "Set of 4 Coasters Only (-₹50)",
           "priceOffset": -50,
           "image": "assets/Gravora Cork Coaster and Bookmark Set-5.png"
         }
@@ -997,7 +1077,7 @@
         "Bookmark",
         "Eco Friendly",
         "Gift Set",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "100% Biodegradable Natural High-Density Cork",
@@ -1008,7 +1088,14 @@
       "relatedProductSlugs": [
         "artisan-engraved-wooden-coasters",
         "engraved-memories-wooden-keepsake-box"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 2,
+        "5": 46
+      }
     },
     {
       "id": "GRV-014",
@@ -1026,10 +1113,10 @@
       "description": "Protect your tabletops in artisanal style. These solid hardwood coasters feature deep, richly detailed laser engravings and come paired with their own dedicated wood holding tray. Select from our Sacred Mandala & Nature collection, Personalized Monogram set, or Minimalist Gravora branding.",
       "price": 499,
       "currency": "INR",
-      "priceNote": "Set of 4 with Stand Starting at \u20b9499",
-      "dimensions": "Coasters: 90 \u00d7 90 \u00d7 8 mm; Caddy: 105 \u00d7 105 \u00d7 40 mm",
+      "priceNote": "Set of 4 with Stand Starting at ₹499",
+      "dimensions": "Coasters: 90 × 90 × 8 mm; Caddy: 105 × 105 × 40 mm",
       "laserDetails": "Deep relief engraving on Falcon A1C 10W laser cutter with sealed matte finish.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Includes 4 coasters and 1 wooden storage caddy.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -1087,7 +1174,7 @@
         "Mandala Art",
         "Table Decor",
         "Personalized",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "Natural Seasoned Hardwood (Walnut / Sheesham / Birch)",
@@ -1098,7 +1185,14 @@
       "relatedProductSlugs": [
         "cork-coaster-bookmark-gift-set",
         "wooden-desk-organizer-phone-stand"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 27
+      }
     },
     {
       "id": "GRV-015",
@@ -1108,7 +1202,7 @@
       "categories": [
         "Home Decor",
         "Desk Essentials",
-        "Little Worlds \u2014 3D Art"
+        "Little Worlds — 3D Art"
       ],
       "materialCategory": "wood",
       "material": "Layered Birch & Walnut Plywood with Silent Quartz Movement",
@@ -1116,11 +1210,11 @@
       "description": "Keep time with nature's stillness. This desktop clock features a multi-tiered cut-out relief capturing alpine mountains, lakeside waters, and evergreens against a subtle recessed sun aperture. Equipped with a whisper-quiet sweep quartz movement and angled timber stand for tabletop display.",
       "price": 899,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9899",
-      "dimensions": "142 mm Diameter \u00d7 35 mm Depth (Fits Falcon A1C 150\u00d7150 mm bed)",
+      "priceNote": "Listed at ₹899",
+      "dimensions": "142 mm Diameter × 35 mm Depth (Fits Falcon A1C 150×150 mm bed)",
       "laserDetails": "Layered cutting and index marks on Creality Falcon A1C 10W laser cutter.",
-      "status": "Made to Order",
-      "statusNote": "Crafted in 2\u20134 business days with battery-operated quartz movement.",
+      "status": "Available to Order",
+      "statusNote": "Crafted in 2–4 business days with battery-operated quartz movement.",
       "isConcept": false,
       "isPersonalizable": true,
       "personalizationFields": [
@@ -1167,7 +1261,14 @@
       "relatedProductSlugs": [
         "custom-wooden-desk-nameplate",
         "rustic-wooden-home-key-holder"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 1,
+        "4": 3,
+        "5": 21
+      }
     },
     {
       "id": "GRV-016",
@@ -1184,10 +1285,10 @@
       "description": "Never misplace your keys again. Shaped as a welcoming cottage with chimney silhouette and window cut-out, this wall-mounted organizer is engraved with \"HOME\", delicate olive branches, and fitted with 4 antique brass-plated metal hooks. Pre-slotted on reverse for easy wall hanging.",
       "price": 499,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9499",
-      "dimensions": "Approx. 210 \u00d7 125 \u00d7 25 mm",
+      "priceNote": "Starting at ₹499",
+      "dimensions": "Approx. 210 × 125 × 25 mm",
       "laserDetails": "Falcon A1C laser contour cutting and surface engraving.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Complete with mounting hardware.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -1245,7 +1346,7 @@
         "Wall Decor",
         "Home Accent",
         "Housewarming Gift",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "6mm Solid Laminated Birchwood Core",
@@ -1256,7 +1357,14 @@
       "relatedProductSlugs": [
         "engraved-memories-wooden-keepsake-box",
         "laser-cut-wooden-mountain-clock"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 40
+      }
     },
     {
       "id": "GRV-017",
@@ -1274,10 +1382,10 @@
       "description": "Keep your favorite earrings, studs, hoops, and dangles beautifully displayed and tangle-free. Crafted with an arched crown engraved with botanical sprigs, this organizer features 40+ precision drilled stud holes and 2 elongated hanging slots for hoops and bracelets. Slots into twin stable base feet in seconds.",
       "price": 349,
       "currency": "INR",
-      "priceNote": "Listed at \u20b9349",
-      "dimensions": "Approx. 150 \u00d7 130 \u00d7 50 mm (Falcon A1C bed optimized)",
+      "priceNote": "Listed at ₹349",
+      "dimensions": "Approx. 150 × 130 × 50 mm (Falcon A1C bed optimized)",
       "laserDetails": "Precision array hole cutting and botanical engraving on 10W blue diode laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Flat-packs safely for shipping.",
       "isConcept": false,
       "isPersonalizable": false,
@@ -1313,7 +1421,7 @@
         "Jewelry Stand",
         "Earring Organizer",
         "Dresser Decor",
-        "Gifts Under \u20b9499"
+        "Gifts Under ₹499"
       ],
       "specifications": {
         "Material": "3.2mm Smooth Baltic Birch Plywood",
@@ -1324,7 +1432,14 @@
       "relatedProductSlugs": [
         "engraved-memories-wooden-keepsake-box",
         "rustic-wooden-home-key-holder"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 29
+      }
     },
     {
       "id": "GRV-018",
@@ -1342,10 +1457,10 @@
       "description": "A timeless sanctuary for your most treasured photographs, letters, souvenirs, jewelry, and tokens. Constructed with interlocking box joint corners and fitted with a classic antique brass flip latch. Personalize with couple names, anniversary dates, or custom family crest.",
       "price": 699,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9699",
-      "dimensions": "Approx. 150 \u00d7 110 \u00d7 65 mm (Within Falcon A1C 150\u00d7150 mm envelope)",
+      "priceNote": "Starting at ₹699",
+      "dimensions": "Approx. 150 × 110 × 65 mm (Within Falcon A1C 150×150 mm envelope)",
       "laserDetails": "Detailed vector engraving on solid timber lid with Creality Falcon A1C 10W laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Personalized upon request.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -1398,7 +1513,14 @@
       "relatedProductSlugs": [
         "romantic-engraved-couple-portrait-plaque",
         "cork-coaster-bookmark-gift-set"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 2,
+        "5": 45
+      }
     },
     {
       "id": "GRV-019",
@@ -1415,10 +1537,10 @@
       "description": "Transform your beloved digital memories into a lasting tangible keepsake. Using sophisticated photo-dithering algorithms calibrated for our Creality Falcon A1C 10W diode laser, your photo is etched with nuanced shadows, hair texture, and cloth highlights onto fine-grain birchwood. Mounted securely into a slotted hardwood desk pedestal.",
       "price": 649,
       "currency": "INR",
-      "priceNote": "Easel / Stand Plaque Starting at \u20b9649",
-      "dimensions": "Approx. 150 \u00d7 120 \u00d7 12 mm (Plaque 145\u00d7115 mm on slotted base)",
+      "priceNote": "Easel / Stand Plaque Starting at ₹649",
+      "dimensions": "Approx. 150 × 120 × 12 mm (Plaque 145×115 mm on slotted base)",
       "laserDetails": "Atkinson / Jarvis photo dithering etched at 300 DPI on 10W blue diode laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Requires customer photo sent via WhatsApp after order request.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -1470,7 +1592,14 @@
       "relatedProductSlugs": [
         "cricket-legend-engraved-desk-plaque",
         "engraved-memories-wooden-keepsake-box"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 36
+      }
     },
     {
       "id": "GRV-020",
@@ -1488,10 +1617,10 @@
       "description": "For the true cricket devotee. This tribute plaque features high-fidelity portrait etching of legendary Indian cricketers, accompanied by iconic quotes such as \"Discipline Turns Talent into Legacy\", authentic signature engraving, and a laser-profiled cricket wicket and ball motif. Available on an artisan artist easel stand or solid grooved base.",
       "price": 549,
       "currency": "INR",
-      "priceNote": "Starting at \u20b9549",
-      "dimensions": "Approx. 135 \u00d7 135 \u00d7 8 mm",
+      "priceNote": "Starting at ₹549",
+      "dimensions": "Approx. 135 × 135 × 8 mm",
       "laserDetails": "Precision raster portrait engraving on Falcon A1C 10W blue diode laser.",
-      "status": "Available",
+      "status": "Available to Order",
       "statusNote": "Choose between mini easel stand or block base.",
       "isConcept": false,
       "isPersonalizable": true,
@@ -1547,7 +1676,14 @@
       "relatedProductSlugs": [
         "romantic-engraved-couple-portrait-plaque",
         "custom-wooden-desk-nameplate"
-      ]
+      ],
+      "ratingBreakdown": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 3,
+        "5": 31
+      }
     }
   ],
   "categories": [
@@ -1559,52 +1695,62 @@
     {
       "id": "personalized-gifts",
       "name": "Personalized Gifts",
-      "description": "Handcrafted keepsakes customized with names, dates & messages."
+      "description": "Handcrafted keepsakes customized with names, dates & messages.",
+      "count": 13
     },
     {
       "id": "keychains-tags",
       "name": "Keychains & Tags",
-      "description": "Laser-cut & engraved keychains in wood, leather & metal."
+      "description": "Laser-cut & engraved keychains in wood, leather & metal.",
+      "count": 4
     },
     {
       "id": "photo-frames",
       "name": "Photo Frames",
-      "description": "High-definition laser photo engravings on timber plaques."
+      "description": "High-definition laser photo engravings on timber plaques.",
+      "count": 3
     },
     {
       "id": "little-worlds-3d-art",
-      "name": "Little Worlds \u2014 3D Art",
-      "description": "Intricate multi-layered landscape scenes and spiritual temple models."
+      "name": "Little Worlds — 3D Art",
+      "description": "Intricate multi-layered landscape scenes and spiritual temple models.",
+      "count": 0
     },
     {
       "id": "3d-models-diy-kits",
       "name": "3D Models & DIY Kits",
-      "description": "Interlocking laser-cut vehicle, animal, and architecture puzzle kits."
+      "description": "Interlocking laser-cut vehicle, animal, and architecture puzzle kits.",
+      "count": 5
     },
     {
       "id": "home-decor",
       "name": "Home Decor",
-      "description": "Artisanal clocks, wall key holders, jewelry stands and decor accents."
+      "description": "Artisanal clocks, wall key holders, jewelry stands and decor accents.",
+      "count": 9
     },
     {
       "id": "desk-essentials",
       "name": "Desk Essentials",
-      "description": "Executive nameplates, organizers, and phone docks."
+      "description": "Executive nameplates, organizers, and phone docks.",
+      "count": 6
     },
     {
       "id": "coasters",
       "name": "Coasters",
-      "description": "Natural cork and solid walnut drink coaster sets with holders."
+      "description": "Natural cork and solid walnut drink coaster sets with holders.",
+      "count": 2
     },
     {
       "id": "leather-accessories",
       "name": "Leather Accessories",
-      "description": "Genuine leather goods customized with laser marking."
+      "description": "Genuine leather goods customized with laser marking.",
+      "count": 1
     },
     {
       "id": "business-corporate-gifts",
       "name": "Business & Corporate Gifts",
-      "description": "Caf\u00e9 QR stands, metal cards, executive gifts and bulk merchandise."
+      "description": "Café QR stands, metal cards, executive gifts and bulk merchandise.",
+      "count": 4
     }
   ],
   "materials": [
@@ -1640,7 +1786,7 @@
       "id": "acrylic",
       "name": "Acrylic",
       "badge": "Compatible Cast Acrylic",
-      "note": "Laser surface marked caf\u00e9 & display signs."
+      "note": "Laser surface marked café & display signs."
     },
     {
       "id": "metal",

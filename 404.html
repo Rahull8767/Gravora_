@@ -18,6 +18,12 @@
         window.location.replace('/Gravora_/products/' + p.slug + '/');
       }
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.GravoraReviews) {
+        window.GravoraReviews.syncProductRatings();
+      }
+    });
   </script>
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">

@@ -39,10 +39,12 @@ eval(fs.readFileSync('data/products.js', 'utf8'));
 eval(fs.readFileSync('js/cart.js', 'utf8'));
 eval(fs.readFileSync('js/wishlist.js', 'utf8'));
 eval(fs.readFileSync('js/delivery.js', 'utf8'));
+eval(fs.readFileSync('js/reviews.js', 'utf8'));
 
 const GravoraCart = global.window.GravoraCart;
 const GravoraWishlist = global.window.GravoraWishlist;
 const GravoraDelivery = global.window.GravoraDelivery;
+const GravoraReviews = global.window.GravoraReviews;
 
 console.log('=== RUNNING AUTOMATED E-COMMERCE JOURNEY TESTS ===');
 
@@ -144,5 +146,32 @@ assert(invalidPinRes.valid === false, 'PIN 123 should be invalid');
 const invalidZeroPinRes = GravoraDelivery.checkPin('012345', true);
 assert(invalidZeroPinRes.valid === false, 'PIN starting with 0 should be invalid in India');
 console.log('✔ Delivery PIN validation logic verified.');
+
+// 6. Test Customer Ratings & Reviews System (0 dummy reviews policy)
+const roadsterReviews = GravoraReviews.getProductReviews('GRV-001');
+assert(roadsterReviews.length === 0, 'Catalog should have 0 demo reviews');
+const metricsBefore = GravoraReviews.getMetrics('GRV-001');
+assert(metricsBefore.count === 0, 'Total count should be 0 before reviews');
+
+// Test submitting a new user review via localStorage
+const testUserReview = {
+  id: 'test_user_rev_1',
+  author: 'Kavita Deshmukh',
+  location: 'Nagpur, Maharashtra',
+  rating: 5,
+  date: 'Just now',
+  verified: true,
+  title: 'Incredible craftsmanship and speedy WhatsApp delivery!',
+  comment: 'Ordered for our anniversary and the custom initials were laser cut with crisp lines.',
+  helpful: 2
+};
+localStorageMock.setItem('gravora_user_reviews_GRV-001', JSON.stringify([testUserReview]));
+const updatedReviews = GravoraReviews.getProductReviews('GRV-001');
+assert(updatedReviews.length === 1, 'Should include newly submitted user review');
+assert(updatedReviews[0].author === 'Kavita Deshmukh', 'User review should be prepended');
+const metricsAfter = GravoraReviews.getMetrics('GRV-001');
+assert(metricsAfter.count === 1, 'Total count should be 1');
+assert(metricsAfter.average === 5, 'Average rating should be 5.0');
+console.log('✔ Customer Ratings & Reviews honest 0-demo policy and dynamic user submission verified.');
 
 console.log('\n=== ALL E-COMMERCE USER JOURNEY TESTS COMPLETED SUCCESSFULLY! ===');

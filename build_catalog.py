@@ -859,7 +859,7 @@ with open('data/products.js', 'w', encoding='utf-8') as f:
     f.write('window.GRAVORA_CONFIG = ' + json.dumps({
         'brandName': 'GRAVORA',
         'tagline': 'CRAFTED TO LEAVE A MARK.',
-        'whatsappNumber': '918767655387',
+        'whatsappNumber': '917447444973',
         'email': 'tembharerahul28@gmail.com',
         'founders': ['Rahul', 'Mohit'],
         'currency': '₹',

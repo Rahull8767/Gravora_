@@ -54,16 +54,16 @@ for hf in html_files:
 print(f'Checked {len(html_files)} HTML files.')
 
 print('\n=== 3. CHECKING WHATSAPP PHONE NUMBER ===')
-# Must preserve 918767655387 exactly
+# Must preserve 917447444973
 with open('data/products.js', 'r', encoding='utf-8') as f:
     js_content = f.read()
-if '918767655387' not in js_content:
-    errors.append('WhatsApp number 918767655387 missing in data/products.js')
+if '917447444973' not in js_content:
+    errors.append('WhatsApp number 917447444973 missing in data/products.js')
 
 with open('js/cart.js', 'r', encoding='utf-8') as f:
     cart_js = f.read()
-if '918767655387' not in cart_js:
-    errors.append('WhatsApp number 918767655387 missing in js/cart.js')
+if '917447444973' not in cart_js:
+    errors.append('WhatsApp number 917447444973 missing in js/cart.js')
 
 print('\n=== TEST SUMMARY ===')
 if errors:

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravora Admin — Customer Reviews &amp; Moderation Hub</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="admin.css?v=20261130_v5">
+
+  <!-- Supabase JS Client & Storefront Data -->
+  <script>window.GRAVORA_BASE_PATH = '../';</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../data/products.js"></script>
+  <script src="../js/supabase-config.js?v=20261130_v5"></script>
+  <script src="admin-reviews.js?v=20261130_v5" defer></script>
+  <script src="admin-products.js?v=20261130_v5" defer></script>
+</head>
+<body>
+
+  <!-- =========================================================================
+       1. LOGIN SECTION (Protected Gateway)
+       ========================================================================= -->
+  <div id="loginSection" class="admin-login-wrap">
+    <div class="login-card">
+      <img src="../assets/gravora-logo.png" alt="Gravora Logo" class="login-logo" onerror="this.src='../gravora-logo.png'">
+      <h1 class="login-title">Review Moderation Hub</h1>
+      <p class="login-sub">Secure administrative portal for customer feedback, verified ratings, and photo moderation.</p>
+
+      <form id="adminLoginForm">
+        <div class="login-field">
+          <label for="adminEmailInput">Admin Email (Optional if using passkey)</label>
+          <input type="email" id="adminEmailInput" class="login-input" placeholder="admin@gravora.in" autocomplete="username">
+        </div>
+
+        <div class="login-field">
+          <label for="adminPasskeyInput">Administrator Passkey / Password *</label>
+          <input type="password" id="adminPasskeyInput" class="login-input" placeholder="Enter administrative passkey" required autocomplete="current-password">
+        </div>
+
+        <div id="loginErrorNotice" style="display: none; color: #dc2626; font-size: 0.8125rem; margin-bottom: 14px; text-align: left; font-weight: 600;"></div>
+
+        <button type="submit" class="login-btn">
+          Authenticate &amp; Access Dashboard →
+        </button>
+      </form>
+
+      <div class="login-hint">
+        🔐 <b>Security Note:</b> Authorized Gravora personnel only. Default master passkey: <code>gravora@2026</code>. You can also connect live Supabase Authentication in settings.
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       2. DASHBOARD MAIN SECTION
+       ========================================================================= -->
+  <div id="dashboardSection" style="display: none;">
+    <!-- Sticky Navigation Bar -->
+    <header class="admin-navbar">
+      <div class="nav-brand">
+        <img src="../assets/gravora-logo.png" alt="Gravora" class="nav-logo" onerror="this.src='../gravora-logo.png'">
+        <span class="nav-brand-title">Gravora Moderation Hub</span>
+        <span class="nav-brand-tag">Admin v2.0</span>
+      </div>
+
+      <div class="nav-actions">
+        <div id="connectionStatusPill" class="connection-pill local">● Connecting...</div>
+        <a href="../index.html" target="_blank" class="nav-btn">
+          View Storefront ↗
+        </a>
+        <button id="adminSettingsBtn" class="nav-btn">
+          ⚙ Cloud Settings
+        </button>
+        <button id="adminLogoutBtn" class="nav-btn nav-btn-danger">
+          Logout ⎋
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- Primary Admin View Switcher -->
+      <section class="admin-view-switcher">
+        <button id="viewSwitchReviews" class="view-switch-btn active" onclick="switchAdminMainView('reviews')">
+          <span class="view-icon">⭐</span>
+          <span class="view-title">Customer Reviews &amp; Moderation</span>
+          <span class="view-badge" id="viewBadgePendingReviews">0 pending</span>
+        </button>
+        <button id="viewSwitchProducts" class="view-switch-btn" onclick="switchAdminMainView('products')">
+          <span class="view-icon">📦</span>
+          <span class="view-title">Product Catalog &amp; Pricing Manager</span>
+          <span class="view-badge" id="viewBadgeTotalProducts">20 products</span>
+        </button>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 1: REVIEWS & MODERATION
+           ===================================================================== -->
+      <div id="reviewsView">
+        <!-- KPI Stats Grid -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Customer Reviews</div>
+            <div class="stat-value" id="statTotalReviews">0</div>
+            <div class="stat-sub">Across all handcrafted products</div>
+          </div>
+
+          <div class="stat-card stat-pending">
+            <div class="stat-label">Pending Moderation</div>
+            <div class="stat-value" id="statPendingCount" style="color: #d97706;">0</div>
+            <div class="stat-sub">Requires admin inspection</div>
+          </div>
+
+          <div class="stat-card stat-approved">
+            <div class="stat-label">Approved &amp; Live</div>
+            <div class="stat-value" id="statApprovedCount" style="color: #15803d;">0</div>
+            <div class="stat-sub">Displayed on public product pages</div>
+          </div>
+
+          <div class="stat-card stat-rating">
+            <div class="stat-label">Store Average Rating</div>
+            <div class="stat-value" id="statAvgRating" style="color: var(--admin-gold);">5.0</div>
+            <div class="stat-sub">From approved customer reviews</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Customer Photos</div>
+            <div class="stat-value" id="statCustomerPhotos">0</div>
+            <div class="stat-sub">Real customer uploads</div>
+          </div>
+        </section>
+
+        <!-- Filter & Search Toolbar -->
+        <section class="admin-toolbar-card">
+          <div class="toolbar-tabs-row">
+            <div class="status-tabs">
+              <button class="tab-btn active" onclick="switchAdminTab('pending', this)">
+                Pending Moderation <span class="tab-badge" id="tabBadgePending">0</span>
+              </button>
+              <button class="tab-btn" onclick="switchAdminTab('approved', this)">
+                Approved Reviews <span class="tab-badge" id="tabBadgeApproved">0</span>
+              </button>
+              <button class="tab-btn" onclick="switchAdminTab('rejected', this)">
+                Rejected <span class="tab-badge" id="tabBadgeRejected">0</span>
+              </button>
+              <button class="tab-btn" onclick="switchAdminTab('all', this)">
+                All Reviews <span class="tab-badge" id="tabBadgeAll">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-filters-row">
+            <div>
+              <input type="text" id="adminSearchInput" class="filter-input" placeholder="🔍 Search by customer name, city, or feedback keyword...">
+            </div>
+            <div>
+              <select id="adminProductSelect" class="filter-select">
+                <option value="all">All Products</option>
+              </select>
+            </div>
+            <div>
+              <select id="adminRatingSelect" class="filter-select">
+                <option value="all">All Star Ratings</option>
+                <option value="5">5 Stars only</option>
+                <option value="4">4 Stars only</option>
+                <option value="3">3 Stars only</option>
+                <option value="2">2 Stars only</option>
+                <option value="1">1 Star only</option>
+              </select>
+            </div>
+            <div>
+              <button class="tab-btn" onclick="loadAllReviews()" title="Refresh review stream">
+                ↻ Refresh
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reviews Stream -->
+        <section id="adminReviewsList" class="reviews-grid"></section>
+      </div>
+
+      <!-- =====================================================================
+           VIEW 2: PRODUCTS & CATALOG MANAGER
+           ===================================================================== -->
+      <div id="productsView" style="display: none;">
+        <!-- Catalog KPI Stats -->
+        <section class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Catalog Products</div>
+            <div class="stat-value" id="statTotalCatalogProducts">20</div>
+            <div class="stat-sub">Handcrafted items in database</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Categories</div>
+            <div class="stat-value" id="statTotalCategories">9</div>
+            <div class="stat-sub">Wood, acrylic, leather &amp; slate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Design Variants</div>
+            <div class="stat-value" id="statTotalVariants" style="color: var(--admin-gold);">0</div>
+            <div class="stat-sub">Designs, shapes &amp; styles</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Product Photos</div>
+            <div class="stat-value" id="statTotalCatalogPhotos">0</div>
+            <div class="stat-sub">Studio &amp; product imagery</div>
+          </div>
+        </section>
+
+        <!-- Catalog Toolbar & Actions -->
+        <section class="admin-toolbar-card">
+          <div class="catalog-toolbar-header">
+            <div>
+              <h2 style="font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--admin-walnut); margin-bottom: 4px;">
+                Handcrafted Catalog &amp; Design Variant Management
+              </h2>
+              <p style="font-size: 0.8125rem; color: var(--admin-muted);">
+                Update prices, descriptions, add extra photos, create design variations (e.g. new keychain designs), or introduce new products.
+              </p>
+            </div>
+            <div class="catalog-actions-group">
+              <button type="button" class="admin-action-btn primary" onclick="GravoraAdminProducts.openCreateProductModal()">
+                + Add New Product / Creation
+              </button>
+              <button type="button" id="btnSaveRebuild" class="admin-action-btn save" onclick="triggerSaveAndRebuild()">
+                💾 Save &amp; Rebuild Storefront
+              </button>
+              <button type="button" class="admin-action-btn export" onclick="exportCatalogJson()" title="Download catalog JSON backup">
+                📥 Export JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-filters-row" style="margin-top: 14px;">
+            <div style="flex: 2;">
+              <input type="text" id="catalogSearchInput" class="filter-input" placeholder="🔍 Search product name, material, variant, or ID (e.g. GRV-003, keychain)...">
+            </div>
+            <div>
+              <select id="catalogCategorySelect" class="filter-select">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+            <div>
+              <select id="catalogMaterialSelect" class="filter-select">
+                <option value="all">All Materials</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Product Cards Grid -->
+        <section id="catalogProductsGrid" class="catalog-products-list-wrap">
+          <!-- Populated dynamically by admin-products.js -->
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       3. MODALS: PHOTO ZOOM & SUPABASE SETTINGS
+       ========================================================================= -->
+  <!-- Photo Zoom Lightbox -->
+  <div id="adminZoomModal" class="admin-zoom-modal" onclick="closeAdminZoom()">
+    <span class="admin-zoom-close" onclick="closeAdminZoom()">&times;</span>
+    <img id="adminZoomImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E" alt="Enlarged review photo" class="admin-zoom-img" onclick="event.stopPropagation()" onerror="this.onerror=null;">
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="adminSettingsModal" class="admin-zoom-modal" style="background: rgba(0, 0, 0, 0.7);" onclick="closeSettingsModal()">
+    <div class="login-card" style="text-align: left; max-width: 520px;" onclick="event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="font-family: 'Playfair Display', serif; font-size: 1.375rem; color: var(--admin-walnut);">Cloud Backend Settings</h2>
+        <button style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--admin-muted);" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <form onsubmit="saveSupabaseSettings(event)">
+        <div class="login-field">
+          <label for="cfgSupabaseUrl">Supabase Project URL</label>
+          <input type="url" id="cfgSupabaseUrl" class="login-input" placeholder="https://your-project-id.supabase.co" required>
+        </div>
+
+        <div class="login-field">
+          <label for="cfgSupabaseAnonKey">Supabase Anon Public API Key</label>
+          <textarea id="cfgSupabaseAnonKey" class="login-input" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." required></textarea>
+        </div>
+
+        <div class="login-field">
+          <label for="cfgAdminPasskey">Custom Master Admin Passkey</label>
+          <input type="text" id="cfgAdminPasskey" class="login-input" placeholder="gravora@2026">
+        </div>
+
+        <div style="background: var(--admin-sand); padding: 10px 12px; border-radius: 6px; font-size: 0.75rem; color: var(--admin-muted); margin-bottom: 18px; line-height: 1.45;">
+          💡 <b>Storage &amp; Tables:</b> Ensure you have executed <code>supabase/schema.sql</code> in your Supabase SQL editor to create the <code>reviews</code> table and the <code>review-photos</code> storage bucket.
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+          <button type="button" class="tab-btn" onclick="closeSettingsModal()">Cancel</button>
+          <button type="submit" class="login-btn" style="width: auto; padding: 10px 20px; margin: 0;">Save &amp; Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       4. PRODUCT MANAGEMENT MODALS
+       ========================================================================= -->
+  <!-- Edit Product Modal -->
+  <div id="productEditModal" class="admin-modal-wrap" onclick="if(event.target===this) GravoraAdminProducts.closeEditModal()">
+    <div class="admin-modal-card" onclick="event.stopPropagation()">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title">Edit Product Details &amp; Pricing</h2>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="submit" form="productEditForm" class="admin-action-btn primary" style="padding: 7px 18px; font-size: 0.8125rem;">
+            💾 Save Changes
+          </button>
+          <button type="button" class="admin-modal-close" onclick="GravoraAdminProducts.closeEditModal()" title="Close">✕</button>
+        </div>
+      </div>
+      <form id="productEditForm">
+        <div class="admin-modal-body">
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="editProdName">Product Title *</label>
+              <input type="text" id="editProdName" class="login-input" required>
+            </div>
+            <div class="login-field">
+              <label for="editProdCategory">Category *</label>
+              <select id="editProdCategory" class="login-input" required></select>
+            </div>
+          </div>
+
+          <div class="admin-form-grid-3">
+            <div class="login-field">
+              <label for="editProdPrice">Base Price (₹) *</label>
+              <input type="number" id="editProdPrice" class="login-input" min="1" step="1" required>
+            </div>
+            <div class="login-field">
+              <label for="editProdPriceNote">Price Note (e.g. Kit Starting at)</label>
+              <input type="text" id="editProdPriceNote" class="login-input">
+            </div>
+            <div class="login-field">
+              <label for="editProdStatus">Inventory Status</label>
+              <select id="editProdStatus" class="login-input">
+                <option value="Available to Order">Available to Order</option>
+                <option value="Ready to Ship">Ready to Ship</option>
+                <option value="Made to Order">Made to Order</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="editProdMaterialCategory">Material Category</label>
+              <select id="editProdMaterialCategory" class="login-input">
+                <option value="wood">Wood / Timber</option>
+                <option value="acrylic">Cast Acrylic</option>
+                <option value="leather">Full-Grain Leather</option>
+                <option value="metal">Metal / Anodized</option>
+                <option value="slate">Natural Stone Slate</option>
+                <option value="mixed">Mixed Materials</option>
+              </select>
+            </div>
+            <div class="login-field">
+              <label for="editProdDimensions">Dimensions (e.g. 150×150 mm)</label>
+              <input type="text" id="editProdDimensions" class="login-input">
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="editProdMaterialDetails">Material Details &amp; Build</label>
+            <input type="text" id="editProdMaterialDetails" class="login-input" placeholder="e.g. 4mm Natural Birch Plywood &amp; Brass Hardware">
+          </div>
+
+          <div class="login-field">
+            <label for="editProdShortDesc">Short Summary / Tagline</label>
+            <input type="text" id="editProdShortDesc" class="login-input">
+          </div>
+
+          <div class="login-field">
+            <label for="editProdDescription">Full Product Description</label>
+            <textarea id="editProdDescription" class="login-input" rows="3"></textarea>
+          </div>
+
+          <div class="login-field" style="display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="editProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+            <label for="editProdPersonalizable" style="margin-bottom: 0; cursor: pointer;">Allow Custom Personalization (Name, Date, Coordinates)</label>
+          </div>
+
+          <!-- Product Photos Section -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <label style="font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut);">
+                Product Photos &amp; Angles (Add extra photos)
+              </label>
+              <button type="button" class="tab-btn" onclick="document.getElementById('editProductPhotoFileInput').click()" style="padding: 6px 12px; font-size: 0.75rem;">
+                + Upload Photo(s)
+              </button>
+            </div>
+            <input type="file" id="editProductPhotoFileInput" accept="image/*" multiple style="display: none;" onchange="GravoraAdminProducts.handleAddPhotoToEditingProduct(this.files)">
+            <div id="editingImagesContainer" class="edit-photos-strip"></div>
+          </div>
+
+          <!-- Designs / Variants Section -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div>
+                <label style="font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut);">
+                  Design Variants &amp; Shapes (e.g. Different Keychain Designs)
+                </label>
+                <div style="font-size: 0.75rem; color: var(--admin-muted);">
+                  Add different designs under the same product. Each can have its own name, price offset (+₹), and image.
+                </div>
+              </div>
+              <button type="button" class="tab-btn" onclick="GravoraAdminProducts.addEmptyVariantRow()" style="padding: 6px 12px; font-size: 0.75rem;">
+                + Add Design Row
+              </button>
+            </div>
+            <div id="editingVariantsContainer"></div>
+          </div>
+
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="tab-btn" onclick="GravoraAdminProducts.closeEditModal()">Cancel</button>
+          <button type="submit" class="admin-action-btn primary">Save Changes &amp; Sync ✔</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Add Design Variant Modal -->
+  <div id="quickVariantModal" class="admin-modal-wrap" onclick="if(event.target===this) GravoraAdminProducts.closeQuickVariantModal()">
+    <div class="admin-modal-card" style="max-width: 520px; height: auto; max-height: 90vh;" onclick="event.stopPropagation()">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title">Add Design Variant</h2>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="submit" form="quickVariantForm" class="admin-action-btn primary" style="padding: 7px 18px; font-size: 0.8125rem;">
+            💾 Save Design
+          </button>
+          <button type="button" class="admin-modal-close" onclick="GravoraAdminProducts.closeQuickVariantModal()" title="Close">✕</button>
+        </div>
+      </div>
+      <form id="quickVariantForm">
+        <div class="admin-modal-body">
+          <div style="background: var(--admin-sand); padding: 10px 14px; border-radius: 6px; font-size: 0.8125rem; color: var(--admin-walnut);">
+            Adding design to: <b id="quickVariantProdTitle">Product Name</b>
+          </div>
+
+          <div class="login-field">
+            <label for="quickVariantName">Design / Variant Name *</label>
+            <input type="text" id="quickVariantName" class="login-input" placeholder="e.g. Vintage Mountain Compass, Dark Walnut Monogram" required>
+          </div>
+
+          <div class="login-field">
+            <label for="quickVariantPriceOffset">Price Difference / Offset (₹)</label>
+            <input type="number" id="quickVariantPriceOffset" class="login-input" value="0" step="10" placeholder="0 if same price, +50 for premium finish">
+            <div style="font-size: 0.75rem; color: var(--admin-muted); margin-top: 4px;">Enter 0 if the same price, or a positive amount to add to base price.</div>
+          </div>
+
+          <div class="login-field">
+            <label for="quickVariantImageFile">Design Photo (Optional)</label>
+            <input type="file" id="quickVariantImageFile" class="login-input" accept="image/*">
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="tab-btn" onclick="GravoraAdminProducts.closeQuickVariantModal()">Cancel</button>
+          <button type="submit" class="admin-action-btn primary" style="padding: 10px 20px;">
+            💾 Save &amp; Add Design Variant
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create New Product Modal -->
+  <div id="productCreateModal" class="admin-modal-wrap" onclick="if(event.target===this) GravoraAdminProducts.closeCreateProductModal()">
+    <div class="admin-modal-card" onclick="event.stopPropagation()">
+      <div class="admin-modal-header">
+        <h2 class="admin-modal-title">+ Add New Handcrafted Product / Creation</h2>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="submit" form="productCreateForm" class="admin-action-btn primary" style="padding: 7px 18px; font-size: 0.8125rem;">
+            💾 Save Product
+          </button>
+          <button type="button" class="admin-modal-close" onclick="GravoraAdminProducts.closeCreateProductModal()" title="Close">✕</button>
+        </div>
+      </div>
+      <form id="productCreateForm">
+        <div class="admin-modal-body">
+          <div class="admin-form-grid-3">
+            <div class="login-field">
+              <label for="newProdId">Product ID (SKU) *</label>
+              <input type="text" id="newProdId" class="login-input" required>
+            </div>
+            <div class="login-field">
+              <label for="newProdPrice">Base Price (₹) *</label>
+              <input type="number" id="newProdPrice" class="login-input" placeholder="299" required min="1">
+            </div>
+            <div class="login-field">
+              <label for="newProdPriceNote">Price Note</label>
+              <input type="text" id="newProdPriceNote" class="login-input" placeholder="Starting at ₹299">
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="newProdName">Product Title *</label>
+            <input type="text" id="newProdName" class="login-input" placeholder="e.g. Handcrafted Mountain Topography Wooden Keychain" required>
+          </div>
+
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="newProdCategory">Category *</label>
+              <select id="newProdCategory" class="login-input" required></select>
+            </div>
+            <div class="login-field">
+              <label for="newProdMaterialCategory">Material Category *</label>
+              <select id="newProdMaterialCategory" class="login-input" required>
+                <option value="wood">Wood / Timber</option>
+                <option value="acrylic">Cast Acrylic</option>
+                <option value="leather">Full-Grain Leather</option>
+                <option value="metal">Metal / Anodized</option>
+                <option value="slate">Natural Stone Slate</option>
+                <option value="mixed">Mixed Materials</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="newProdMaterialDetails">Material Details</label>
+              <input type="text" id="newProdMaterialDetails" class="login-input" placeholder="e.g. 4mm Birch Plywood &amp; Brass Rivet">
+            </div>
+            <div class="login-field">
+              <label for="newProdStatus">Status</label>
+              <select id="newProdStatus" class="login-input">
+                <option value="Available to Order">Available to Order</option>
+                <option value="Ready to Ship">Ready to Ship</option>
+                <option value="Made to Order">Made to Order</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="newProdShortDesc">Short Summary / Tagline *</label>
+            <input type="text" id="newProdShortDesc" class="login-input" placeholder="Precision laser-crafted keepsake tailored to your order." required>
+          </div>
+
+          <div class="login-field">
+            <label for="newProdDescription">Full Description</label>
+            <textarea id="newProdDescription" class="login-input" rows="3" placeholder="Detailed product specifications, laser cutting details, and care instructions..."></textarea>
+          </div>
+
+          <div class="login-field">
+            <label for="newProdInitialDesign">Initial Design / Variant Name</label>
+            <input type="text" id="newProdInitialDesign" class="login-input" placeholder="e.g. Standard Handcrafted Finish">
+          </div>
+
+          <div class="login-field" style="display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="newProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+            <label for="newProdPersonalizable" style="margin-bottom: 0; cursor: pointer;">Allow Custom Personalization (Name, Date, Text)</label>
+          </div>
+
+          <div class="login-field">
+            <label for="newProdPhotoFiles">Upload Product Photos (Up to 5)</label>
+            <input type="file" id="newProdPhotoFiles" class="login-input" accept="image/*" multiple>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="tab-btn" onclick="GravoraAdminProducts.closeCreateProductModal()">Cancel</button>
+          <button type="submit" class="admin-action-btn primary" style="padding: 10px 24px; font-size: 0.875rem;">
+            💾 Save &amp; Publish Product ✦
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="adminToast" style="display: none; position: fixed; bottom: 24px; right: 24px; background: var(--admin-walnut); color: #ffffff; padding: 12px 20px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; box-shadow: 0 4px 16px rgba(0,0,0,0.25); z-index: 10000; border-left: 4px solid var(--admin-gold);"></div>
+
+</body>
+</html>

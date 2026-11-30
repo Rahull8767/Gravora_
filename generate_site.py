@@ -10,16 +10,15 @@ products = db['products']
 categories = db['categories']
 materials = db['materials']
 
+# Canonical mapping of category name to category filter slug
+cat_name_to_id = {c['name']: c['id'] for c in categories}
+
 def render_product_card(p, base_path=''):
     primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
     
-    badge_html = ''
-    if p.get('isConcept'):
-        badge_html += '<span class="badge badge-concept">Concept</span>'
-    elif p.get('isPersonalizable'):
-        badge_html += '<span class="badge badge-custom">Custom</span>'
-    else:
-        badge_html += '<span class="badge badge-available">Ready</span>'
+    badge_html = '<span class="badge badge-available">Available</span>'
+    if p.get('isPersonalizable'):
+        badge_html += ' <span class="badge badge-custom">Custom</span>'
 
     # Clean short price note
     raw_note = p.get('priceNote', 'Starting at')
@@ -28,8 +27,16 @@ def render_product_card(p, base_path=''):
     else:
         price_note = raw_note
 
+    review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
+    rating_html = f"""
+    <a href="{review_href}" class="card-rating" data-product-id="{p['id']}" aria-label="No reviews yet" title="Be the first to review this product">
+      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
+      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
+    </a>
+    """
+
     return f"""
-    <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-material="{p['materialCategory']}" data-price="{p['price']}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="{str(p.get('isConcept', False)).lower()}">
+    <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-material="{p['materialCategory']}" data-price="{p['price']}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
       <div class="card-media">
         <a href="{base_path}products/{p['slug']}/" aria-label="{html.escape(p['name'])}">
           <img src="{base_path}{primary_img}" alt="{html.escape(p['name'])}" loading="lazy">
@@ -48,6 +55,7 @@ def render_product_card(p, base_path=''):
         <h3 class="card-title">
           <a href="{base_path}products/{p['slug']}/">{html.escape(p['name'])}</a>
         </h3>
+        {rating_html}
         <p class="card-desc">{html.escape(p['shortDescription'])}</p>
         <div class="card-price-row">
           <span class="card-price-label">{html.escape(price_note)}:</span>
@@ -127,13 +135,16 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
+  <link rel="stylesheet" href="css/styles.css?v=20261130_v6">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js"></script>
-  <script src="js/cart.js"></script>
-  <script src="js/wishlist.js"></script>
-  <script src="js/delivery.js"></script>
-  <script src="js/app.js"></script>
+  <script src="data/products.js?v=20261130_v6"></script>
+  <script src="js/cart.js?v=20261130_v6"></script>
+  <script src="js/wishlist.js?v=20261130_v6"></script>
+  <script src="js/delivery.js?v=20261130_v6"></script>
+  <script src="js/app.js?v=20261130_v6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=20261130_v6"></script>
+  <script src="js/reviews.js?v=20261130_v6"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -428,6 +439,12 @@ def generate_homepage():
         }}
       }}
     }}
+
+    document.addEventListener('DOMContentLoaded', () => {{
+      if (window.GravoraReviews) {{
+        window.GravoraReviews.syncProductRatings();
+      }}
+    }});
   </script>
 </body>
 </html>
@@ -462,13 +479,16 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/styles.css?v=20261130_v6">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js"></script>
-  <script src="../js/cart.js"></script>
-  <script src="../js/wishlist.js"></script>
-  <script src="../js/delivery.js"></script>
-  <script src="../js/app.js"></script>
+  <script src="../data/products.js?v=20261130_v6"></script>
+  <script src="../js/cart.js?v=20261130_v6"></script>
+  <script src="../js/wishlist.js?v=20261130_v6"></script>
+  <script src="../js/delivery.js?v=20261130_v6"></script>
+  <script src="../js/app.js?v=20261130_v6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase-config.js?v=20261130_v6"></script>
+  <script src="../js/reviews.js?v=20261130_v6"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -647,7 +667,7 @@ def generate_catalog_page():
           else if (priceFilter === 'above-500' && p.price <= 500) match = false;
         }}
         if (match && customOnly && !p.isPersonalizable) match = false;
-        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match && readyOnly && p.status === 'Made to Order') match = false;
         if (match) count++;
       }});
 
@@ -677,6 +697,10 @@ def generate_catalog_page():
 
       updateFilterApplyCount();
       applyCatalogFilters(false);
+
+      if (window.GravoraReviews) {{
+        window.GravoraReviews.syncProductRatings();
+      }}
 
       // Listen for filter changes to update live count and auto-filter on desktop
       document.querySelectorAll('#filtersSidebar input').forEach(input => {{
@@ -748,7 +772,7 @@ def generate_catalog_page():
         if (match && customOnly && !p.isPersonalizable) match = false;
 
         // Ready only
-        if (match && readyOnly && (p.isConcept || p.status === 'Made to Order')) match = false;
+        if (match && readyOnly && p.status === 'Made to Order') match = false;
 
         card.style.display = match ? 'flex' : 'none';
         if (match) visibleCount++;
@@ -795,6 +819,10 @@ def generate_catalog_page():
 
       updateFilterApplyCount();
       applyCatalogFilters(false);
+
+      if (window.GravoraReviews) {{
+        window.GravoraReviews.syncProductRatings();
+      }}
       scrollToProductsTop();
     }}
 
@@ -836,6 +864,7 @@ def generate_product_pages():
         os.makedirs(p_dir, exist_ok=True)
 
         primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
+        cat_slug = cat_name_to_id.get(p['category'], p['category'].lower().replace('&', '').strip().replace(' ', '-'))
         
         # Gallery thumbnails HTML
         thumbs_html = ""
@@ -922,7 +951,9 @@ def generate_product_pages():
             related_cards += render_product_card(rel_p, '../../')
 
         # Status badge HTML
-        status_badge = '<span class="badge badge-concept">Concept Preview</span>' if p.get('isConcept') else ('<span class="badge badge-custom">Made to Order</span>' if p.get('status') == 'Made to Order' else '<span class="badge badge-available">Available</span>')
+        status_badge = '<span class="badge badge-available">Available to Order</span>'
+        if p.get('isPersonalizable'):
+            status_badge += ' <span class="badge badge-custom">Personalizable</span>'
 
         page_html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -970,13 +1001,16 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261125_mobile_v2">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261130_v6">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js"></script>
-  <script src="../../js/cart.js"></script>
-  <script src="../../js/wishlist.js"></script>
-  <script src="../../js/delivery.js"></script>
-  <script src="../../js/app.js"></script>
+  <script src="../../data/products.js?v=20261130_v6"></script>
+  <script src="../../js/cart.js?v=20261130_v6"></script>
+  <script src="../../js/wishlist.js?v=20261130_v6"></script>
+  <script src="../../js/delivery.js?v=20261130_v6"></script>
+  <script src="../../js/app.js?v=20261130_v6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../../js/supabase-config.js?v=20261130_v6"></script>
+  <script src="../../js/reviews.js?v=20261130_v6"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -988,7 +1022,7 @@ def generate_product_pages():
       <span>/</span>
       <a href="../../products/">Catalog</a>
       <span>/</span>
-      <a href="../../products/?cat={p['category'].lower().replace(' ', '-')}">{html.escape(p['category'])}</a>
+      <a href="../../products/?cat={cat_slug}">{html.escape(p['category'])}</a>
       <span>/</span>
       <span>{html.escape(p['name'])}</span>
     </nav>
@@ -1010,6 +1044,7 @@ def generate_product_pages():
       <div class="pdp-info">
         <div class="pdp-brand-tagline">GRAVORA CRAFTED CREATION</div>
         <h1 class="pdp-title">{html.escape(p['name'])}</h1>
+        <div id="pdpTopRatingSnippet"></div>
         
         <div class="pdp-badges-row">
           {status_badge}
@@ -1091,7 +1126,7 @@ def generate_product_pages():
           <label style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--charcoal-ink); margin-bottom: 6px;">Quantity:</label>
           <div class="quantity-control">
             <button type="button" class="qty-btn" onclick="stepPdpQuantity(-1)" aria-label="Decrease quantity">-</button>
-            <input type="text" class="qty-input" id="pdpQtyInput" value="1" readonly>
+            <input type="number" class="qty-input" id="pdpQtyInput" value="1" min="1" max="50" step="1" oninput="onPdpQtyChange(this.value)" onchange="onPdpQtyChange(this.value)">
             <button type="button" class="qty-btn" onclick="stepPdpQuantity(1)" aria-label="Increase quantity">+</button>
           </div>
         </div>
@@ -1132,6 +1167,11 @@ def generate_product_pages():
       </aside>
     </div>
 
+    <!-- CUSTOMER RATINGS & VERIFIED REVIEWS SECTION -->
+    <section class="wrap" id="customerReviewsSection">
+      <div id="productReviewsContainer"></div>
+    </section>
+
     <!-- Related Products -->
     <section class="section-padding" style="border-top: 1px solid var(--border-light); margin-top: 32px;">
       <div class="section-header">
@@ -1160,14 +1200,23 @@ def generate_product_pages():
   {get_shared_drawers_and_modals('../../')}
 
   <script>
-    const currentProduct = window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}');
-    let selectedVariant = currentProduct.variants ? currentProduct.variants[0] : null;
+    const currentProduct = (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}')) || {json.dumps(p, ensure_ascii=False)};
+    const compiledBasePrice = {p['price']};
+    if (typeof compiledBasePrice === 'number' && compiledBasePrice > 0) {{
+      currentProduct.price = compiledBasePrice;
+    }}
+    let selectedVariant = (currentProduct.variants && currentProduct.variants.length > 0) ? currentProduct.variants[0] : null;
     let currentQty = 1;
 
     document.addEventListener('DOMContentLoaded', () => {{
       // Initialize PIN code checker
-      GravoraDelivery.attachPinChecker('pdpPinInput', 'pdpPinBtn', 'pdpPinResult', {str(p.get('status') == 'Made to Order' or p.get('isConcept', False)).lower()});
+      GravoraDelivery.attachPinChecker('pdpPinInput', 'pdpPinBtn', 'pdpPinResult', {str(p.get('status') == 'Made to Order' or p.get('isPersonalizable', False)).lower()});
       updatePdpPrice();
+
+      // Initialize Customer Ratings & Verified Reviews
+      if (window.GravoraReviews) {{
+        window.GravoraReviews.renderProductReviewsSection('{p['id']}');
+      }}
     }});
 
     function switchPdpImage(url, thumbEl) {{
@@ -1200,18 +1249,34 @@ def generate_product_pages():
     }}
 
     function stepPdpQuantity(delta) {{
-      currentQty = Math.max(1, currentQty + delta);
-      document.getElementById('pdpQtyInput').value = currentQty;
+      const inputEl = document.getElementById('pdpQtyInput');
+      let val = parseInt(inputEl ? inputEl.value : currentQty, 10);
+      if (isNaN(val)) val = 1;
+      val = Math.min(50, Math.max(1, Math.floor(val + delta)));
+      currentQty = val;
+      if (inputEl) inputEl.value = currentQty;
+      updatePdpPrice();
+    }}
+
+    function onPdpQtyChange(val) {{
+      let parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed < 1) parsed = 1;
+      if (parsed > 50) parsed = 50;
+      currentQty = parsed;
+      const inputEl = document.getElementById('pdpQtyInput');
+      if (inputEl) inputEl.value = currentQty;
       updatePdpPrice();
     }}
 
     function updatePdpPrice() {{
       const offset = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
-      const unit = currentProduct.price + offset;
+      const unit = (currentProduct.price || compiledBasePrice) + offset;
       const total = unit * currentQty;
 
-      document.getElementById('pdpCurrentPrice').textContent = `₹${{unit}}`;
-      document.getElementById('buyBoxPrice').textContent = `₹${{total}}`;
+      const currentPriceEl = document.getElementById('pdpCurrentPrice');
+      if (currentPriceEl) currentPriceEl.textContent = `₹${{unit}}`;
+      const buyBoxPriceEl = document.getElementById('buyBoxPrice');
+      if (buyBoxPriceEl) buyBoxPriceEl.textContent = `₹${{total}}`;
       const mobilePrice = document.getElementById('mobileStickyPrice');
       if (mobilePrice) mobilePrice.textContent = `₹${{total}}`;
     }}
@@ -1271,6 +1336,12 @@ def generate_404_page():
         window.location.replace('/Gravora_/products/' + p.slug + '/');
       }}
     }}
+
+    document.addEventListener('DOMContentLoaded', () => {{
+      if (window.GravoraReviews) {{
+        window.GravoraReviews.syncProductRatings();
+      }}
+    }});
   </script>
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
