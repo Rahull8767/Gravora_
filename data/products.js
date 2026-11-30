@@ -159,18 +159,18 @@ window.GRAVORA_PRODUCTS = [
         "id": "natural_birch",
         "name": "Natural Birch Finish",
         "priceOffset": 0,
-        "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png"
+        "image": "assets/wooden-vintage-roadster.png"
       },
       {
         "id": "walnut_stain",
         "name": "Walnut Stain Accent (+₹50)",
         "priceOffset": 50,
-        "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png"
+        "image": "assets/wooden-vintage-roadster.png"
       }
     ],
     "images": [
       {
-        "url": "assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png",
+        "url": "assets/wooden-vintage-roadster.png",
         "caption": "3D Wooden Roadster Car Assembled Model",
         "isPrimary": true
       }
@@ -242,12 +242,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "natural_birch",
         "name": "Natural Birch Finish",
         "priceOffset": 0,
-        "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png"
+        "image": "assets/wooden-classic-motorcycle.png"
       }
     ],
     "images": [
       {
-        "url": "assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png",
+        "url": "assets/wooden-classic-motorcycle.png",
         "caption": "3D Classic Wooden Motorcycle Model",
         "isPrimary": true
       }
@@ -310,12 +310,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "natural_birch",
         "name": "Natural Pale Birch",
         "priceOffset": 0,
-        "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png"
+        "image": "assets/wooden-dinosaur-skeleton.png"
       }
     ],
     "images": [
       {
-        "url": "assets/ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png",
+        "url": "assets/wooden-dinosaur-skeleton.png",
         "caption": "3D Wooden T-Rex Dinosaur Skeleton Assembly",
         "isPrimary": true
       }
@@ -375,12 +375,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "natural_birch",
         "name": "Natural Birch",
         "priceOffset": 0,
-        "image": "assets/ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png"
+        "image": "assets/wooden-majestic-stag.png"
       }
     ],
     "images": [
       {
-        "url": "assets/ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png",
+        "url": "assets/wooden-majestic-stag.png",
         "caption": "3D Wooden Majestic Stag Standing Figurine",
         "isPrimary": true
       }
@@ -450,34 +450,34 @@ window.GRAVORA_PRODUCTS = [
         "id": "om_shikhara",
         "name": "North Indian Shikhara with Om",
         "priceOffset": 0,
-        "image": "assets/Intricate Wooden Mandir with Om Detail-2.png"
+        "image": "assets/intricate-wooden-mandir-om-detail.png"
       },
       {
         "id": "traditional_mandap",
         "name": "Pillared Sanctum Mandap",
         "priceOffset": 100,
-        "image": "assets/Laser-Cut Wooden Temple Model-1.png"
+        "image": "assets/laser-cut-wooden-temple-model.png"
       },
       {
         "id": "gopuram_temple",
         "name": "South Indian Tiered Gopuram",
         "priceOffset": 600,
-        "image": "assets/Laser-Cut Wooden Temple Model Display-3.png"
+        "image": "assets/laser-cut-wooden-temple-model-display.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Intricate Wooden Mandir with Om Detail-2.png",
+        "url": "assets/intricate-wooden-mandir-om-detail.png",
         "caption": "North Indian Shikhara Wooden Temple with Om",
         "isPrimary": true
       },
       {
-        "url": "assets/Laser-Cut Wooden Temple Model-1.png",
+        "url": "assets/laser-cut-wooden-temple-model.png",
         "caption": "Traditional Pillared Mandap Wooden Temple Model",
         "isPrimary": false
       },
       {
-        "url": "assets/Laser-Cut Wooden Temple Model Display-3.png",
+        "url": "assets/laser-cut-wooden-temple-model-display.png",
         "caption": "Majestic Gopuram Tiered Architectural Wooden Model",
         "isPrimary": false
       }
@@ -556,34 +556,34 @@ window.GRAVORA_PRODUCTS = [
         "id": "mountain_3d",
         "name": "3D Layered Mountain & Deer",
         "priceOffset": 150,
-        "image": "assets/Layered Wooden Mountain Nameplate.png"
+        "image": "assets/layered-wooden-mountain-nameplate.png"
       },
       {
         "id": "walnut_minimal",
         "name": "Solid Walnut Executive",
         "priceOffset": 0,
-        "image": "assets/Aarav Designer Walnut Nameplate.png"
+        "image": "assets/aarav-designer-walnut-nameplate.png"
       },
       {
         "id": "two_tone_beveled",
         "name": "Two-Tone Walnut & Inlaid Birch",
         "priceOffset": 50,
-        "image": "assets/Elegant Engraved Wooden Desk Nameplate.png"
+        "image": "assets/elegant-engraved-wooden-desk-nameplate.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Layered Wooden Mountain Nameplate.png",
+        "url": "assets/layered-wooden-mountain-nameplate.png",
         "caption": "3D Layered Mountain & Deer Desk Nameplate",
         "isPrimary": true
       },
       {
-        "url": "assets/Aarav Designer Walnut Nameplate.png",
+        "url": "assets/aarav-designer-walnut-nameplate.png",
         "caption": "Minimalist Solid Walnut Carved Nameplate",
         "isPrimary": false
       },
       {
-        "url": "assets/Elegant Engraved Wooden Desk Nameplate.png",
+        "url": "assets/elegant-engraved-wooden-desk-nameplate.png",
         "caption": "Two-Tone Executive Nameplate with Inlaid Birch Face",
         "isPrimary": false
       }
@@ -654,7 +654,7 @@ window.GRAVORA_PRODUCTS = [
         "id": "mountain_motif",
         "name": "Mountain & Pines Landscape",
         "priceOffset": 0,
-        "image": "assets/Engraved Birchwood Desk Organizer Stand-1.png"
+        "image": "assets/engraved-birchwood-desk-organizer.png"
       },
       {
         "id": "geometric_lines",
@@ -677,7 +677,7 @@ window.GRAVORA_PRODUCTS = [
     ],
     "images": [
       {
-        "url": "assets/Engraved Birchwood Desk Organizer Stand-1.png",
+        "url": "assets/engraved-birchwood-desk-organizer.png",
         "caption": "Desk Caddy with Phone Dock & Sticky Note Tray",
         "isPrimary": true
       },
@@ -776,7 +776,7 @@ window.GRAVORA_PRODUCTS = [
         "id": "black_acrylic",
         "name": "Matte Black Acrylic Tent Stand",
         "priceOffset": 50,
-        "image": "assets/Gravora Thank You Display Stand-4.png"
+        "image": "assets/gravora-thank-you-display-stand.png"
       },
       {
         "id": "birch_wood_stand",
@@ -787,7 +787,7 @@ window.GRAVORA_PRODUCTS = [
     ],
     "images": [
       {
-        "url": "assets/Gravora Thank You Display Stand-4.png",
+        "url": "assets/gravora-thank-you-display-stand.png",
         "caption": "Matte Black Acrylic QR Display Stand",
         "isPrimary": true
       },
@@ -867,12 +867,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "black_anodized",
         "name": "Brushed Matte Black Aluminium",
         "priceOffset": 0,
-        "image": "assets/Engraved Gravora Black Metal Card.png"
+        "image": "assets/engraved-gravora-black-metal-card.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Gravora Black Metal Card.png",
+        "url": "assets/engraved-gravora-black-metal-card.png",
         "caption": "Engraved Anodized Black Metal Card with Silver Relief",
         "isPrimary": true
       }
@@ -941,12 +941,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "mountain_brass",
         "name": "Alpine Mountain with Brass Ring",
         "priceOffset": 0,
-        "image": "assets/Engraved Mountain Landscape Keychain.png"
+        "image": "assets/engraved-mountain-landscape-keychain.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Mountain Landscape Keychain.png",
+        "url": "assets/engraved-mountain-landscape-keychain.png",
         "caption": "Leather Loop & Wood Mountain Landscape Keychain",
         "isPrimary": true
       }
@@ -1022,12 +1022,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "walnut_natural",
         "name": "Rich American Walnut",
         "priceOffset": 0,
-        "image": "assets/Engraved Walnut Keychain on Linen.png"
+        "image": "assets/engraved-walnut-keychain-on-linen.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Walnut Keychain on Linen.png",
+        "url": "assets/engraved-walnut-keychain-on-linen.png",
         "caption": "Solid Walnut Initial Monogram Keychain",
         "isPrimary": true
       }
@@ -1103,12 +1103,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "dog_puppy",
         "name": "Golden Pup with Buddy Tag",
         "priceOffset": 0,
-        "image": "assets/Personalized Puppy Keychain with Buddy Tag.png"
+        "image": "assets/personalized-puppy-keychain-buddy-tag.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Personalized Puppy Keychain with Buddy Tag.png",
+        "url": "assets/personalized-puppy-keychain-buddy-tag.png",
         "caption": "Puppy Silhouette Charm with Buddy Tag",
         "isPrimary": true
       }
@@ -1177,18 +1177,18 @@ window.GRAVORA_PRODUCTS = [
         "id": "botanical_set",
         "name": "Botanical Foliage Set of 4 + Bookmark",
         "priceOffset": 0,
-        "image": "assets/Gravora Cork Coaster and Bookmark Set-5.png"
+        "image": "assets/gravora-cork-coaster-bookmark-set.png"
       },
       {
         "id": "coasters_only",
         "name": "Set of 4 Coasters Only (-₹50)",
         "priceOffset": -50,
-        "image": "assets/Gravora Cork Coaster and Bookmark Set-5.png"
+        "image": "assets/gravora-cork-coaster-bookmark-set.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Gravora Cork Coaster and Bookmark Set-5.png",
+        "url": "assets/gravora-cork-coaster-bookmark-set.png",
         "caption": "Gravora Cork Coasters & Bookmark Set in Gift Box",
         "isPrimary": true
       }
@@ -1222,7 +1222,7 @@ window.GRAVORA_PRODUCTS = [
   },
   {
     "id": "GRV-014",
-    "name": "Artisan Engraved Wooden Coaster Set of 4 with Holder",
+    "name": "Artisan engraved-wooden-coaster-set of 4 with Holder",
     "slug": "artisan-engraved-wooden-coasters",
     "category": "Coasters",
     "categories": [
@@ -1258,34 +1258,34 @@ window.GRAVORA_PRODUCTS = [
         "id": "mandala_nature",
         "name": "Sacred Mandala, Sakura & Mountain Set (Round)",
         "priceOffset": 0,
-        "image": "assets/Engraved Wooden Coaster Set.png"
+        "image": "assets/engraved-wooden-coaster-set.png"
       },
       {
         "id": "monogram_walnut",
         "name": "Monogram & Botanical Walnut Set (Square)",
         "priceOffset": 100,
-        "image": "assets/Engraved Coasters.png"
+        "image": "assets/engraved-coasters.png"
       },
       {
         "id": "gravora_branded",
         "name": "Gravora Signature Walnut Set (Square)",
         "priceOffset": 100,
-        "image": "assets/Walnut Coaster Set with Engraved Branding.png"
+        "image": "assets/walnut-coaster-set-engraved-branding.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Wooden Coaster Set.png",
+        "url": "assets/engraved-wooden-coaster-set.png",
         "caption": "Round Wooden Coasters with Mandala & Nature Engravings",
         "isPrimary": true
       },
       {
-        "url": "assets/Engraved Coasters.png",
+        "url": "assets/engraved-coasters.png",
         "caption": "Square Walnut Personalized Monogram Coasters with Caddy",
         "isPrimary": false
       },
       {
-        "url": "assets/Walnut Coaster Set with Engraved Branding.png",
+        "url": "assets/walnut-coaster-set-engraved-branding.png",
         "caption": "Walnut Coasters with Gravora Signature Laser Brand",
         "isPrimary": false
       }
@@ -1355,12 +1355,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "mountain_dawn",
         "name": "Alpine Sunrise Natural Wood",
         "priceOffset": 0,
-        "image": "assets/Laser-Cut Wooden Mountain Clock.png"
+        "image": "assets/laser-cut-wooden-mountain-clock.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Laser-Cut Wooden Mountain Clock.png",
+        "url": "assets/laser-cut-wooden-mountain-clock.png",
         "caption": "Multi-Layer Wooden Mountain Desk Clock on Stand",
         "isPrimary": true
       }
@@ -1430,7 +1430,7 @@ window.GRAVORA_PRODUCTS = [
         "id": "home_cottage",
         "name": "Sweet Home Cottage (4 Metal Hooks)",
         "priceOffset": 0,
-        "image": "assets/Rustic Wooden HOME Key Holder-2.png"
+        "image": "assets/rustic-wooden-home-key-holder.png"
       },
       {
         "id": "cabin_pines",
@@ -1447,7 +1447,7 @@ window.GRAVORA_PRODUCTS = [
     ],
     "images": [
       {
-        "url": "assets/Rustic Wooden HOME Key Holder-2.png",
+        "url": "assets/rustic-wooden-home-key-holder.png",
         "caption": "Sweet Home Cottage Wooden Key Holder with 4 Hooks",
         "isPrimary": true
       },
@@ -1608,12 +1608,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "memories_floral",
         "name": "Classic Floral Memories Box",
         "priceOffset": 0,
-        "image": "assets/Engraved Memories Wooden Keepsake Box-6.png"
+        "image": "assets/engraved-memories-wooden-keepsake-box.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Memories Wooden Keepsake Box-6.png",
+        "url": "assets/engraved-memories-wooden-keepsake-box.png",
         "caption": "Engraved Memories Keepsake Box with Brass Clasp",
         "isPrimary": true
       }
@@ -1687,12 +1687,12 @@ window.GRAVORA_PRODUCTS = [
         "id": "oak_base_mount",
         "name": "Plaque with Solid Wood Pedestal Base",
         "priceOffset": 0,
-        "image": "assets/Romantic Engraved Couple Portrait Plaque.png"
+        "image": "assets/romantic-engraved-couple-portrait-plaque.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Romantic Engraved Couple Portrait Plaque.png",
+        "url": "assets/romantic-engraved-couple-portrait-plaque.png",
         "caption": "Engraved Couple Portrait Wood Plaque on Base",
         "isPrimary": true
       }
@@ -1761,23 +1761,23 @@ window.GRAVORA_PRODUCTS = [
         "id": "easel_stand",
         "name": "Artist Mini Easel Stand Display",
         "priceOffset": 0,
-        "image": "assets/Engraved Cricket Legend Desk Plaque.png"
+        "image": "assets/engraved-cricket-legend-desk-plaque.png"
       },
       {
         "id": "block_base",
         "name": "Solid Wood Block Mount Base",
         "priceOffset": 0,
-        "image": "assets/Engraved Cricket Legacy Plaque.png"
+        "image": "assets/engraved-cricket-legacy-plaque.png"
       }
     ],
     "images": [
       {
-        "url": "assets/Engraved Cricket Legend Desk Plaque.png",
+        "url": "assets/engraved-cricket-legend-desk-plaque.png",
         "caption": "Cricket Legend Tribute Plaque on Artist Easel Stand",
         "isPrimary": true
       },
       {
-        "url": "assets/Engraved Cricket Legacy Plaque.png",
+        "url": "assets/engraved-cricket-legacy-plaque.png",
         "caption": "Cricket Plaque on Solid Wooden Block Base",
         "isPrimary": false
       }

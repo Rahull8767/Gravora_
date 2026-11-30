@@ -1414,7 +1414,7 @@
                 ratingWrap.innerHTML = `★ <span class="rating-val">${avg}</span> <span class="rating-count">(${count})</span>`;
               }
             } else if (ratingWrap) {
-              ratingWrap.innerHTML = `<span class="rating-empty">★ No reviews yet (Be the first to review)</span>`;
+              ratingWrap.innerHTML = `<span class="rating-empty">★ No reviews yet</span>`;
             }
           });
         }

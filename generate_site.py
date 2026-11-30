@@ -229,10 +229,10 @@ def generate_homepage():
           </a>
         </div>
         <div class="signature-preview-grid">
-          <img src="assets/ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png" alt="3D Wooden Roadster">
-          <img src="assets/Intricate Wooden Mandir with Om Detail-2.png" alt="Intricate Wooden Mandir">
-          <img src="assets/ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png" alt="3D Wooden Motorcycle">
-          <img src="assets/Laser-Cut Wooden Mountain Clock.png" alt="Wooden Mountain Clock">
+          <img src="assets/wooden-vintage-roadster.png" alt="3D Wooden Roadster">
+          <img src="assets/intricate-wooden-mandir-om-detail.png" alt="Intricate Wooden Mandir">
+          <img src="assets/wooden-classic-motorcycle.png" alt="3D Wooden Motorcycle">
+          <img src="assets/laser-cut-wooden-mountain-clock.png" alt="Wooden Mountain Clock">
         </div>
       </div>
     </section>
@@ -283,7 +283,7 @@ def generate_homepage():
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/Engraved Mountain Landscape Keychain.png" alt="Leather material">
+            <img class="material-img" src="assets/engraved-mountain-landscape-keychain.png" alt="Leather material">
             <div class="material-info">
               <div class="material-title">Genuine Leather</div>
               <div class="material-subtitle">Key Loops & Tags</div>
@@ -297,21 +297,21 @@ def generate_homepage():
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/Gravora Cork Coaster and Bookmark Set-5.png" alt="Cork material">
+            <img class="material-img" src="assets/gravora-cork-coaster-bookmark-set.png" alt="Cork material">
             <div class="material-info">
               <div class="material-title">Renewable Cork</div>
               <div class="material-subtitle">Coasters & Bookmarks</div>
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/Gravora Thank You Display Stand-4.png" alt="Acrylic material">
+            <img class="material-img" src="assets/gravora-thank-you-display-stand.png" alt="Acrylic material">
             <div class="material-info">
               <div class="material-title">Cast Acrylic</div>
               <div class="material-subtitle">QR Signs & Plaques</div>
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/Engraved Gravora Black Metal Card.png" alt="Metal material">
+            <img class="material-img" src="assets/engraved-gravora-black-metal-card.png" alt="Metal material">
             <div class="material-info">
               <div class="material-title">Coated Metal</div>
               <div class="material-subtitle">Anodized Aluminium</div>
@@ -344,7 +344,7 @@ def generate_homepage():
             </button>
           </div>
           <div class="story-img-wrap">
-            <img src="assets/Gravora Thank You Display Stand-4.png" alt="Gravora Corporate Display Stand">
+            <img src="assets/gravora-thank-you-display-stand.png" alt="Gravora Corporate Display Stand">
           </div>
         </div>
       </div>
@@ -355,7 +355,7 @@ def generate_homepage():
       <div class="wrap">
         <div class="story-grid" style="grid-template-columns: 1fr 1.1fr;">
           <div class="story-img-wrap">
-            <img src="assets/Warm Wooden Craft Collection-4.png" alt="Gravora Handcrafted Studio Collection">
+            <img src="assets/warm-wooden-craft-collection.png" alt="Gravora Handcrafted Studio Collection">
           </div>
           <div class="story-content">
             <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;">Our Story & Workshop</span>

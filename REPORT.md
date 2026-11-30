@@ -70,22 +70,22 @@ Using the Pillow-powered WebP multi-tier pipeline:
 
 | Asset Name | Original PNG/JPG | Optimized 768w WebP | Reduction |
 | :--- | :---: | :---: | :---: |
-| `Engraved Wooden Coaster Set.png` | 3,253.9 KB | 217.8 KB | **93.3%** |
-| `Personalized Puppy Keychain with Buddy Tag.png` | 3,188.0 KB | 203.0 KB | **93.6%** |
-| `Gravora Cork Coaster and Bookmark Set-5.png` | 2,835.8 KB | 132.4 KB | **95.3%** |
-| `Engraved Cricket Legacy Plaque.png` | 2,743.7 KB | 197.3 KB | **92.8%** |
-| `Engraved Mountain Landscape Keychain.png` | 2,669.0 KB | 116.0 KB | **95.7%** |
-| `Engraved Cricket Legend Desk Plaque.png` | 2,652.5 KB | 161.3 KB | **93.9%** |
-| `Walnut Coaster Set with Engraved Branding.png` | 2,617.6 KB | 107.5 KB | **95.9%** |
-| `Artisanal Laser-Cut Wood Collection-3.png` | 2,597.4 KB | 165.5 KB | **93.6%** |
-| `Engraved Walnut Keychain on Linen.png` | 2,550.5 KB | 157.7 KB | **93.8%** |
-| `Romantic Engraved Couple Portrait Plaque.png` | 2,494.0 KB | 158.0 KB | **93.7%** |
-| `Engraved Memories Wooden Keepsake Box-6.png` | 2,483.7 KB | 80.5 KB | **96.8%** |
-| `ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png` | 2,451.4 KB | 109.7 KB | **95.5%** |
-| `Layered Wooden Mountain Nameplate.png` | 2,398.9 KB | 82.5 KB | **96.6%** |
-| `ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png` | 2,329.9 KB | 91.2 KB | **96.1%** |
-| `Intricate Wooden Mandir with Om Detail-2.png` | 2,078.4 KB | 67.3 KB | **96.8%** |
-| `Gravora Thank You Display Stand-4.png` | 1,724.1 KB | 39.3 KB | **97.7%** |
+| `engraved-wooden-coaster-set.png` | 3,253.9 KB | 217.8 KB | **93.3%** |
+| `personalized-puppy-keychain-buddy-tag.png` | 3,188.0 KB | 203.0 KB | **93.6%** |
+| `gravora-cork-coaster-bookmark-set.png` | 2,835.8 KB | 132.4 KB | **95.3%** |
+| `engraved-cricket-legacy-plaque.png` | 2,743.7 KB | 197.3 KB | **92.8%** |
+| `engraved-mountain-landscape-keychain.png` | 2,669.0 KB | 116.0 KB | **95.7%** |
+| `engraved-cricket-legend-desk-plaque.png` | 2,652.5 KB | 161.3 KB | **93.9%** |
+| `walnut-coaster-set-engraved-branding.png` | 2,617.6 KB | 107.5 KB | **95.9%** |
+| `artisanal-laser-cut-wood-collection.png` | 2,597.4 KB | 165.5 KB | **93.6%** |
+| `engraved-walnut-keychain-on-linen.png` | 2,550.5 KB | 157.7 KB | **93.8%** |
+| `romantic-engraved-couple-portrait-plaque.png` | 2,494.0 KB | 158.0 KB | **93.7%** |
+| `engraved-memories-wooden-keepsake-box.png` | 2,483.7 KB | 80.5 KB | **96.8%** |
+| `wooden-classic-motorcycle.png` | 2,451.4 KB | 109.7 KB | **95.5%** |
+| `layered-wooden-mountain-nameplate.png` | 2,398.9 KB | 82.5 KB | **96.6%** |
+| `wooden-vintage-roadster.png` | 2,329.9 KB | 91.2 KB | **96.1%** |
+| `intricate-wooden-mandir-om-detail.png` | 2,078.4 KB | 67.3 KB | **96.8%** |
+| `gravora-thank-you-display-stand.png` | 1,724.1 KB | 39.3 KB | **97.7%** |
 | `hero-multi-material.jpg` | 138.6 KB | 74.7 KB | **46.1%** |
 
 ---
