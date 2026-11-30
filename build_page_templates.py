@@ -451,7 +451,6 @@ def get_shared_footer(base_path=''):
             <ul>
               <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/917447444973" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 74474 44973</a></li>
               <li style="color: #c9b9a8;">Email: <a href="mailto:tembharerahul28@gmail.com">tembharerahul28@gmail.com</a></li>
-              <li style="color: #c9b9a8;">Founders: Rahul & Mohit</li>
               <li style="color: #c9b9a8;">Craft Studio: Maharashtra, India</li>
               <li style="margin-top: 10px;">
                 <a class="btn btn-whatsapp btn-sm" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">Chat with us on WhatsApp ↗</a>

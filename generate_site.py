@@ -141,17 +141,17 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261130_v9">
-  <link rel="stylesheet" href="css/responsive.css?v=20261130_v9">
+  <link rel="stylesheet" href="css/styles.css?v=20261130_v10">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v10">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261130_v9"></script>
-  <script src="js/cart.js?v=20261130_v9"></script>
-  <script src="js/wishlist.js?v=20261130_v9"></script>
-  <script src="js/delivery.js?v=20261130_v9"></script>
-  <script src="js/app.js?v=20261130_v9"></script>
+  <script src="data/products.js?v=20261130_v10"></script>
+  <script src="js/cart.js?v=20261130_v10"></script>
+  <script src="js/wishlist.js?v=20261130_v10"></script>
+  <script src="js/delivery.js?v=20261130_v10"></script>
+  <script src="js/app.js?v=20261130_v10"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261130_v9"></script>
-  <script src="js/reviews.js?v=20261130_v9"></script>
+  <script src="js/supabase-config.js?v=20261130_v10"></script>
+  <script src="js/reviews.js?v=20261130_v10"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -356,7 +356,7 @@ def generate_homepage():
       </div>
     </section>
 
-    <!-- FOUNDERS STORY: RAHUL & MOHIT -->
+    <!-- OUR STORY -->
     <section class="section-padding section-white" id="about">
       <div class="wrap">
         <div class="story-grid" style="grid-template-columns: 1fr 1.1fr;">
@@ -367,7 +367,7 @@ def generate_homepage():
             <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em;">Our Story & Workshop</span>
             <h2>Objects Become Meaningful When They're Personal.</h2>
             <p>
-              Gravora was founded in India by <strong>Rahul</strong> and <strong>Mohit</strong> with a singular creative obsession: transforming raw natural materials into timeless, personal keepsakes that leave a genuine mark.
+              Gravora was founded in India with a singular creative obsession: transforming raw natural materials into timeless, personal keepsakes that leave a genuine mark.
             </p>
             <p>
               Operating with an in-house <strong>Creality Falcon A1C (10W blue diode laser)</strong> with a precise ~150 × 150 mm laser bed, every product is cut, raster-etched, hand-sanded, and inspected in our workshop.
@@ -401,7 +401,7 @@ def generate_homepage():
           <div class="trust-item">
             <div class="trust-icon">💬</div>
             <div class="trust-title">Personal Attention</div>
-            <div class="trust-desc">Direct conversation with founders Rahul & Mohit to verify every customization.</div>
+            <div class="trust-desc">Direct conversation on WhatsApp to verify every customization.</div>
           </div>
         </div>
       </div>
@@ -486,17 +486,17 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261130_v9">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261130_v9">
+  <link rel="stylesheet" href="../css/styles.css?v=20261130_v10">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261130_v10">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261130_v9"></script>
-  <script src="../js/cart.js?v=20261130_v9"></script>
-  <script src="../js/wishlist.js?v=20261130_v9"></script>
-  <script src="../js/delivery.js?v=20261130_v9"></script>
-  <script src="../js/app.js?v=20261130_v9"></script>
+  <script src="../data/products.js?v=20261130_v10"></script>
+  <script src="../js/cart.js?v=20261130_v10"></script>
+  <script src="../js/wishlist.js?v=20261130_v10"></script>
+  <script src="../js/delivery.js?v=20261130_v10"></script>
+  <script src="../js/app.js?v=20261130_v10"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261130_v9"></script>
-  <script src="../js/reviews.js?v=20261130_v9"></script>
+  <script src="../js/supabase-config.js?v=20261130_v10"></script>
+  <script src="../js/reviews.js?v=20261130_v10"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1009,17 +1009,17 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261130_v9">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261130_v9">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261130_v10">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261130_v10">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261130_v9"></script>
-  <script src="../../js/cart.js?v=20261130_v9"></script>
-  <script src="../../js/wishlist.js?v=20261130_v9"></script>
-  <script src="../../js/delivery.js?v=20261130_v9"></script>
-  <script src="../../js/app.js?v=20261130_v9"></script>
+  <script src="../../data/products.js?v=20261130_v10"></script>
+  <script src="../../js/cart.js?v=20261130_v10"></script>
+  <script src="../../js/wishlist.js?v=20261130_v10"></script>
+  <script src="../../js/delivery.js?v=20261130_v10"></script>
+  <script src="../../js/app.js?v=20261130_v10"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261130_v9"></script>
-  <script src="../../js/reviews.js?v=20261130_v9"></script>
+  <script src="../../js/supabase-config.js?v=20261130_v10"></script>
+  <script src="../../js/reviews.js?v=20261130_v10"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1169,7 +1169,7 @@ def generate_product_pages():
 
         <!-- Order Box Trust Badges -->
         <div class="order-box-trust">
-          <span>✔ Direct WhatsApp confirmation with founders</span>
+          <span>✔ Direct WhatsApp order confirmation</span>
           <span>✔ Safe pan-India padded courier dispatch</span>
           <span>✔ No upfront website credit card payment</span>
         </div>
@@ -1390,9 +1390,9 @@ def generate_404_page():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
-  <link rel="stylesheet" href="css/responsive.css?v=20261130_v9">
-  <script src="data/products.js"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261130_v10">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v10">
+  <script src="data/products.js?v=20261130_v10"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
     // redirect to the canonical path

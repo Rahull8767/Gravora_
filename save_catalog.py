@@ -37,7 +37,6 @@ def save_and_rebuild_catalog(products_list):
         f.write('  "tagline": "CRAFTED TO LEAVE A MARK.",\n')
         f.write('  "whatsappNumber": "917447444973",\n')
         f.write('  "email": "tembharerahul28@gmail.com",\n')
-        f.write('  "founders": ["Rahul", "Mohit"],\n')
         f.write('  "currency": "₹",\n')
         f.write('  "equipment": "Creality Falcon A1C (10W Blue Diode Laser, ~150×150 mm Working Area)",\n')
         f.write('  "githubRepo": "https://github.com/Rahull8767/Gravora_"\n')

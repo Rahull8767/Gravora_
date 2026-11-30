@@ -169,7 +169,7 @@ REVIEWS_MAP = {
                 "verified": True,
                 "variant": "Gold Foil Highlight Accent",
                 "title": "Peaceful, sacred, and emotionally moving",
-                "comment": "Ordered with our family name inscribed at the base. Looks breathtaking when placed with a small warm LED light behind it. The WhatsApp order updates from Rahul & Mohit were prompt and warm.",
+                "comment": "Ordered with our family name inscribed at the base. Looks breathtaking when placed with a small warm LED light behind it. The WhatsApp order updates from the team were prompt and warm.",
                 "helpful": 15
             }
         ]
@@ -550,7 +550,6 @@ with open('data/products.js', 'w', encoding='utf-8') as f:
     f.write('  "tagline": "CRAFTED TO LEAVE A MARK.",\n')
     f.write('  "whatsappNumber": "917447444973",\n')
     f.write('  "email": "tembharerahul28@gmail.com",\n')
-    f.write('  "founders": ["Rahul", "Mohit"],\n')
     f.write('  "currency": "₹",\n')
     f.write('  "equipment": "Creality Falcon A1C (10W Blue Diode Laser, ~150×150 mm Working Area)",\n')
     f.write('  "githubRepo": "https://github.com/Rahull8767/Gravora_"\n')
