@@ -1,0 +1,764 @@
+/* ==========================================================================
+   GRAVORA — RESPONSIVE MOBILE OPTIMIZATION STYLESHEET
+   Covers: 320px | 360px | 375px | 390px | 414px | 480px | 768px | 1024px
+   Added: hero, corporate gifting, our story, product cards, admin panel,
+          image placeholders, floating WhatsApp FAB, footer, misc layout fixes.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. IMAGE SKELETON / PLACEHOLDER — Prevents blank beige holes before load
+   -------------------------------------------------------------------------- */
+.card-media,
+.hero-image-wrap,
+.story-img-wrap,
+.gallery-main-view,
+.gallery-thumb-item,
+.signature-preview-grid img {
+  background-color: var(--sand-soft);
+  position: relative;
+}
+
+/* Shimmer skeleton animation for lazy images */
+@keyframes grv-shimmer {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+
+.grv-skeleton {
+  background: linear-gradient(90deg,
+    var(--sand-soft) 25%,
+    #ede5d8 50%,
+    var(--sand-soft) 75%);
+  background-size: 800px 100%;
+  animation: grv-shimmer 1.6s infinite linear;
+}
+
+/* Applied by JS before image loads; removed once loaded */
+.card-media img.loading,
+.gallery-main-view img.loading,
+.story-img-wrap img.loading {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.card-media img.loaded,
+.gallery-main-view img.loaded,
+.story-img-wrap img.loaded {
+  opacity: 1;
+}
+
+/* Reserve consistent aspect-ratio for card images → prevents CLS */
+.card-media {
+  aspect-ratio: 4 / 3;
+  height: unset !important; /* override any hardcoded heights at desktop */
+}
+.card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Hero image dimensions prevent CLS */
+.hero-main-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   2. STORY / CORPORATE-GIFTING SECTION — stack on mobile
+   -------------------------------------------------------------------------- */
+.story-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.story-img-wrap img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   3. HERO SECTION — clamp typography, reduce spacing
+   -------------------------------------------------------------------------- */
+.hero-title {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  line-height: 1.1;
+}
+
+.hero-desc {
+  font-size: clamp(0.9375rem, 2vw, 1.125rem);
+}
+
+.hero-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hero-badge-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(0.75rem, 1.5vw, 0.875rem);
+}
+
+/* --------------------------------------------------------------------------
+   4. PRODUCT GRID — Global fix so desktop stays 4-col, tablet 2-3
+   -------------------------------------------------------------------------- */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1200px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  /* NOTE: main styles.css already sets 2-col at 820px; keep in sync */
+  .card-media {
+    aspect-ratio: 4 / 3;
+    height: unset !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. TABLET (≤ 1024px) — moderate adjustments
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .hero-grid {
+    gap: 24px;
+  }
+  .hero-section {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .story-grid {
+    gap: 32px;
+  }
+  /* Hero floating card — clamp to avoid overflow */
+  .hero-floating-card {
+    max-width: 240px;
+    font-size: 0.8125rem;
+    padding: 10px 14px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. TABLET PORTRAIT (≤ 768px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  /* Hero */
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hero-image-wrap {
+    order: -1; /* image first on tablet portrait */
+  }
+  .hero-main-img {
+    height: 280px;
+    aspect-ratio: unset;
+  }
+  .hero-floating-card {
+    display: none; /* hide floating card on small tablets to avoid overlap */
+  }
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .hero-actions .btn {
+    flex: 1;
+    min-width: 140px;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Corporate gifting — single column */
+  .story-grid,
+  #business .story-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px;
+  }
+  /* Image goes below text on mobile */
+  #business .story-img-wrap {
+    order: 2;
+  }
+  #business .story-grid > div:first-child {
+    order: 1;
+  }
+  /* Corporate gifting checklist — single column on mobile */
+  #business ul[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+
+  /* Our story — single column */
+  #about .story-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px;
+  }
+  #about .story-img-wrap {
+    order: 2;
+  }
+  #about .story-content {
+    order: 1;
+  }
+  #about .story-grid h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+  #about .story-grid p {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+
+  /* Signature banner */
+  .signature-banner {
+    grid-template-columns: 1fr !important;
+  }
+  .signature-preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .signature-preview-grid img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+
+  /* Category grid */
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  /* Materials strip */
+  .materials-strip {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  /* Section headers */
+  .section-header h2 {
+    font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  }
+  .section-padding {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  /* Footer */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. MOBILE (≤ 480px) — refined mobile layout
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  /* Hero */
+  .hero-section {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  .hero-grid {
+    gap: 16px;
+  }
+  .hero-title {
+    font-size: clamp(1.75rem, 7vw, 2.25rem);
+  }
+  .hero-desc {
+    font-size: 0.9rem;
+    margin-top: 10px;
+  }
+  .hero-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    padding: 11px 20px;
+  }
+  .hero-badges-row {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .hero-badge-item {
+    font-size: 0.75rem;
+  }
+  .hero-main-img {
+    height: 220px;
+    border-radius: var(--radius-lg);
+  }
+
+  /* Corporate gifting */
+  #business h2 {
+    font-size: clamp(1.4rem, 5.5vw, 1.75rem) !important;
+    margin: 8px 0 12px !important;
+  }
+  #business p {
+    font-size: 0.9rem !important;
+  }
+  .btn-whatsapp,
+  #business .btn-whatsapp {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    padding: 11px 16px;
+  }
+
+  /* Story */
+  #about h2 {
+    font-size: clamp(1.3rem, 5vw, 1.625rem);
+  }
+
+  /* Category cards — 2-col still but tighter */
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .category-card {
+    padding: 14px 10px;
+  }
+  .category-icon {
+    font-size: 1.5rem;
+  }
+  .category-name {
+    font-size: 0.8125rem;
+  }
+  .category-count {
+    display: none; /* hide descriptions on very small screens */
+  }
+
+  /* Section spacing */
+  .section-padding {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .section-header {
+    margin-bottom: 20px;
+  }
+  .section-header h2 {
+    font-size: clamp(1.4rem, 5.5vw, 1.75rem);
+  }
+  .section-header p {
+    font-size: 0.875rem;
+  }
+
+  /* Footer — single column */
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .site-footer {
+    padding: 36px 0 20px;
+  }
+
+  /* Materials strip — single column on very small */
+  .materials-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Trust grid */
+  .trust-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .trust-item {
+    padding: 14px 12px;
+  }
+  .trust-icon {
+    font-size: 1.5rem;
+  }
+  .trust-title {
+    font-size: 0.875rem;
+  }
+  .trust-desc {
+    font-size: 0.75rem;
+  }
+
+  /* Gift tabs — scrollable row */
+  .gift-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .gift-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .gift-tab {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+  }
+
+  /* PDP — sticky bar buttons */
+  .mobile-sticky-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .sticky-price {
+    font-size: 1.25rem;
+  }
+  .sticky-wa-btn,
+  .sticky-cart-btn {
+    padding: 10px 14px;
+    font-size: 0.8125rem;
+  }
+
+  /* Floating WhatsApp — safe-area aware */
+  .floating-wa-pill {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px) !important;
+    right: calc(env(safe-area-inset-right, 0px) + 12px) !important;
+  }
+  /* When PDP sticky bar is visible, raise FAB further */
+  .has-pdp-sticky-bar .floating-wa-pill {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. SMALL PHONES (≤ 390px) — further compression
+   -------------------------------------------------------------------------- */
+@media (max-width: 390px) {
+  .hero-title {
+    font-size: clamp(1.5rem, 7.5vw, 1.875rem);
+  }
+  .hero-main-img {
+    height: 200px;
+  }
+  .categories-grid {
+    gap: 6px;
+  }
+  .category-card {
+    padding: 12px 8px;
+  }
+  .materials-strip {
+    gap: 8px;
+  }
+  .trust-features-grid {
+    gap: 8px;
+  }
+  .signature-preview-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .section-padding {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. VERY SMALL (≤ 320px) — maximum compression
+   -------------------------------------------------------------------------- */
+@media (max-width: 320px) {
+  .wrap {
+    padding: 0 10px;
+  }
+  .hero-title {
+    font-size: 1.5rem;
+  }
+  .hero-actions .btn {
+    font-size: 0.8125rem;
+    padding: 10px 14px;
+  }
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+  .materials-strip {
+    grid-template-columns: 1fr;
+  }
+  .trust-features-grid {
+    grid-template-columns: 1fr;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .product-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .card-media {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. HORIZONTAL OVERFLOW GUARD — only after real fixes, not hiding overflow
+   -------------------------------------------------------------------------- */
+html, body {
+  max-width: 100%;
+}
+/* Only suppress actual overflow, not layout problems */
+.site-header,
+.category-nav-bar,
+main,
+.site-footer {
+  overflow-x: clip;
+}
+
+/* --------------------------------------------------------------------------
+   11. ADMIN PANEL — FULL MOBILE RESPONSIVENESS
+   -------------------------------------------------------------------------- */
+
+/* Admin nav header */
+@media (max-width: 768px) {
+  .admin-topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .admin-logo-area {
+    flex: 1;
+  }
+  .admin-topbar-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-topbar-btn {
+    font-size: 0.75rem;
+    padding: 6px 12px;
+  }
+
+  /* Stats cards row — stack on mobile */
+  .admin-stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .stat-card {
+    padding: 14px 12px;
+  }
+  .stat-value {
+    font-size: 1.5rem;
+  }
+
+  /* Product catalog cards */
+  .catalog-product-row-card {
+    grid-template-columns: 100px 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+  .prod-row-thumbnail {
+    width: 100px;
+    height: 100px;
+  }
+  .prod-row-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .prod-row-actions button,
+  .prod-row-actions a {
+    flex: 1;
+    min-width: 100px;
+    font-size: 0.75rem;
+    padding: 7px 10px;
+    text-align: center;
+  }
+
+  /* Admin modal — full-height on mobile */
+  .admin-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .admin-modal-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh;
+    border-radius: var(--admin-radius) var(--admin-radius) 0 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .admin-modal-body {
+    overflow-y: auto !important;
+    padding: 16px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .admin-modal-header {
+    padding: 14px 16px;
+  }
+  .admin-modal-title {
+    font-size: 1.0625rem;
+  }
+  .admin-modal-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .admin-modal-footer button {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  /* Form grids collapse on mobile */
+  .admin-form-grid-2,
+  .admin-form-grid-3 {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  /* Variants table — horizontal scroll on mobile */
+  .variants-admin-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .variants-admin-table {
+    min-width: 420px;
+  }
+
+  /* Photo thumbs smaller on mobile */
+  .edit-photo-thumb-card,
+  .edit-photos-strip > * {
+    width: 70px;
+    height: 70px;
+  }
+
+  /* Review cards */
+  .review-card-admin {
+    padding: 14px;
+  }
+  .review-card-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .review-card-actions button {
+    flex: 1;
+    min-width: 90px;
+    font-size: 0.75rem;
+    padding: 6px 10px;
+  }
+
+  /* Section tabs */
+  .admin-section-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+  .admin-section-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .admin-tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    padding: 8px 14px;
+  }
+
+  /* Add product form */
+  #addProductModal .admin-modal-box,
+  #editProductModal .admin-modal-box {
+    max-height: 95vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .catalog-product-row-card {
+    grid-template-columns: 80px 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+  .prod-row-thumbnail {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+  }
+  .prod-row-title {
+    font-size: 0.875rem;
+  }
+  .prod-row-meta {
+    font-size: 0.6875rem;
+  }
+  .prod-row-price {
+    font-size: 1rem;
+  }
+  .admin-topbar {
+    gap: 8px;
+  }
+  .admin-topbar-brand {
+    font-size: 0.9375rem;
+  }
+
+  /* Login card — tighter padding */
+  .login-card {
+    padding: 28px 20px;
+  }
+  .login-title {
+    font-size: 1.375rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. DRAWER (CART / WISHLIST) — safe-area insets
+   -------------------------------------------------------------------------- */
+.drawer-panel {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+/* Wishlist / Cart "Saved Items (X)" heading fix — prevent line-break */
+.drawer-header-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.drawer-count-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--bronze-gold);
+  color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   13. GENERAL PRINT / OVERFLOW RESET
+   -------------------------------------------------------------------------- */
+table {
+  max-width: 100%;
+}
+
+img, video, iframe, embed, object {
+  max-width: 100%;
+}
+
+pre, code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}

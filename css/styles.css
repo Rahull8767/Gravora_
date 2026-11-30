@@ -619,10 +619,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .hero-main-img {
   width: 100%;
-  height: 440px;
+  height: auto;
+  max-height: 480px;
+  aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+  display: block;
 }
 
 .hero-floating-card {
@@ -1076,10 +1079,12 @@ h1, h2, h3, h4, h5, h6 {
 
 .story-img-wrap img {
   width: 100%;
-  height: 380px;
+  height: auto;
+  max-height: 420px;
   object-fit: cover;
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
+  display: block;
 }
 
 .story-content h2 {

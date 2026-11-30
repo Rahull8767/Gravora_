@@ -136,6 +136,7 @@ def generate_homepage():
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="css/styles.css?v=20261130_v6">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v7">
   <script>window.GRAVORA_BASE_PATH = '';</script>
   <script src="data/products.js?v=20261130_v6"></script>
   <script src="js/cart.js?v=20261130_v6"></script>
@@ -480,6 +481,7 @@ def generate_catalog_page():
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="../css/styles.css?v=20261130_v6">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261130_v7">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="../data/products.js?v=20261130_v6"></script>
   <script src="../js/cart.js?v=20261130_v6"></script>
@@ -1002,6 +1004,7 @@ def generate_product_pages():
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="../../css/styles.css?v=20261130_v6">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261130_v7">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
   <script src="../../data/products.js?v=20261130_v6"></script>
   <script src="../../js/cart.js?v=20261130_v6"></script>
@@ -1323,6 +1326,7 @@ def generate_404_page():
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
   <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v7">
   <script src="data/products.js"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock

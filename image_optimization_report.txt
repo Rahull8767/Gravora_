@@ -1,0 +1,44 @@
+GRAVORA IMAGE OPTIMIZATION REPORT
+============================================================
+
+File                                           Orig (KB)  WebP (KB)    Saved
+---------------------------------------------------------------------------
+Engraved Wooden Coaster Set.png                   3253.9      217.8    93.3%
+Personalized Puppy Keychain with Buddy Tag.p      3188.0      203.0    93.6%
+Gravora Cork Coaster and Bookmark Set-5.png       2835.8      132.4    95.3%
+Engraved Cricket Legacy Plaque.png                2743.7      197.3    92.8%
+Engraved Mountain Landscape Keychain.png          2669.0      116.0    95.7%
+Engraved Cricket Legend Desk Plaque.png           2652.5      161.3    93.9%
+Walnut Coaster Set with Engraved Branding.pn      2617.6      107.5    95.9%
+Artisanal Laser-Cut Wood Collection-3.png         2597.4      165.5    93.6%
+Engraved Walnut Keychain on Linen.png             2550.5      157.7    93.8%
+Romantic Engraved Couple Portrait Plaque.png      2494.0      158.0    93.7%
+Engraved Memories Wooden Keepsake Box-6.png       2483.7       80.5    96.8%
+ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.pn      2451.4      109.7    95.5%
+Laser-Cut Wooden Home Organizers-1.png            2416.4      102.9    95.7%
+Layered Wooden Mountain Nameplate.png             2398.9       82.5    96.6%
+ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.pn      2366.6       99.8    95.8%
+ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.pn      2329.9       91.2    96.1%
+ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.pn      2273.4       84.9    96.3%
+Laser-Cut Wooden Decor Collection-2.png           2273.2      105.1    95.4%
+Rustic Wooden HOME Key Holder-2.png               2253.2       52.2    97.7%
+Laser-Cut Wooden Mountain Clock.png               2241.5       70.2    96.9%
+Warm Wooden Craft Collection-4.png                2239.2      123.1    94.5%
+Aarav Designer Walnut Nameplate.png               2216.3       82.3    96.3%
+Engraved Gravora Black Metal Card.png             2212.9       76.9    96.5%
+Laser-Cut Wooden Temple Model-1.png               2095.6       75.0    96.4%
+Intricate Wooden Mandir with Om Detail-2.png      2078.4       67.3    96.8%
+Engraved Birchwood Desk Organizer Stand-1.pn      2066.8       45.8    97.8%
+Elegant Engraved Wooden Desk Nameplate.png        2063.6       53.8    97.4%
+Laser-Cut Wooden Temple Model Display-3.png       2049.6       71.8    96.5%
+Gravora Thank You Display Stand-4.png             1724.1       39.3    97.7%
+Engraved Coasters.png                             1267.7       83.6    93.4%
+hero-multi-material.jpg                            138.6       74.7    46.1%
+stone.jpg                                           67.9       35.8    47.3%
+wood.jpg                                            65.3       33.1    49.3%
+---------------------------------------------------------------------------
+TOTAL                                            71376.6     3358.0    95.3%
+
+Total storage saved: 68018.6 KB (66.42 MB)
+
+Total images processed: 33
