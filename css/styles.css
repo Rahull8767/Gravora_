@@ -2957,16 +2957,19 @@ h1, h2, h3, h4, h5, h6 {
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 15, 12, 0.6);
+  background: rgba(20, 15, 12, 0.65);
   backdrop-filter: blur(4px);
-  z-index: 200;
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 900;
   opacity: 0;
   visibility: hidden;
-  transition: all var(--transition-normal);
+  pointer-events: none;
+  transition: opacity var(--transition-normal), visibility var(--transition-normal);
 }
 .drawer-backdrop.active {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .slide-drawer {
@@ -2975,16 +2978,38 @@ h1, h2, h3, h4, h5, h6 {
   right: 0;
   bottom: 0;
   width: min(420px, 100%);
+  height: 100vh;
+  height: 100dvh;
   background: #ffffff;
   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
-  z-index: 210;
+  z-index: 910;
   transform: translateX(100%);
-  transition: transform var(--transition-smooth);
+  transition: transform var(--transition-smooth), visibility var(--transition-smooth);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 .slide-drawer.active {
   transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Left-side Slide Drawer (Mobile Navigation) */
+.slide-drawer-left {
+  right: auto !important;
+  left: 0 !important;
+  width: min(340px, 85vw) !important;
+  max-width: 340px !important;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25) !important;
+  transform: translateX(-100%) !important;
+}
+.slide-drawer-left.active {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 
 .drawer-header {

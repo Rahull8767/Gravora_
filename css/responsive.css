@@ -719,10 +719,30 @@ main,
 }
 
 /* --------------------------------------------------------------------------
-   12. DRAWER (CART / WISHLIST) — safe-area insets
+   12. DRAWER (CART / WISHLIST / MOBILE NAV) — safe-area insets & left drawer
    -------------------------------------------------------------------------- */
 .drawer-panel {
   padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+/* Mobile Navigation Left Drawer */
+#mobileNavDrawer.slide-drawer-left {
+  right: auto !important;
+  left: 0 !important;
+  width: min(340px, 85vw) !important;
+  max-width: 340px !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  transform: translateX(-100%) !important;
+  transition: transform var(--transition-smooth), visibility var(--transition-smooth) !important;
+  z-index: 910 !important;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25) !important;
+  background: #ffffff !important;
+}
+#mobileNavDrawer.slide-drawer-left.active {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
 }
 
 /* Wishlist / Cart "Saved Items" & "Shopping Cart" heading fix — prevent line-break on all mobile screens */

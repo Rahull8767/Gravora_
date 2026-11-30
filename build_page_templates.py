@@ -45,7 +45,7 @@ def get_shared_header(base_path=''):
     <!-- Main Sticky Navigation -->
     <header class="main-header">
       <div class="nav-container">
-        <button class="mobile-menu-toggle" aria-label="Open mobile menu" onclick="document.getElementById('mobileNavDrawer').classList.add('active'); document.getElementById('drawerBackdrop').classList.add('active');">
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open mobile navigation menu" aria-expanded="false" aria-controls="mobileNavDrawer" onclick="GravoraApp.toggleMobileMenu(); return false;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -164,10 +164,12 @@ def get_shared_drawers_and_modals(base_path=''):
     </aside>
 
     <!-- Mobile Navigation Drawer -->
-    <aside class="slide-drawer" id="mobileNavDrawer" style="right: auto; left: 0; transform: translateX(-100%);">
+    <aside class="slide-drawer slide-drawer-left" id="mobileNavDrawer" aria-label="Mobile Navigation">
       <div class="drawer-header">
-        <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA" style="height: 38px;">
-        <button class="drawer-close" onclick="document.getElementById('mobileNavDrawer').classList.remove('active'); document.getElementById('drawerBackdrop').classList.remove('active');">✕</button>
+        <a href="{base_path}index.html" aria-label="Gravora Home" style="display: flex; align-items: center;">
+          <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA" style="height: 38px;">
+        </a>
+        <button class="drawer-close" onclick="GravoraApp.closeMobileMenu()" aria-label="Close mobile navigation menu">✕</button>
       </div>
       <div class="drawer-body">
         <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Shop Categories</h4>
@@ -188,10 +190,10 @@ def get_shared_drawers_and_modals(base_path=''):
         <hr style="border: 0; border-top: 1px solid var(--sand-soft); margin: 20px 0;">
         <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Customer Care</h4>
         <ul style="display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--gray-brown-muted);">
-          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Policy</a></li>
-          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
-          <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Order Guidelines</a></li>
-          <li><a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 74474 44973</a></li>
+          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Policy</a></li>
+          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
+          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Custom Order Guidelines</a></li>
+          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 74474 44973</a></li>
         </ul>
       </div>
     </aside>

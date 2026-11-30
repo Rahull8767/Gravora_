@@ -198,14 +198,76 @@ window.GravoraApp = {
     this.showToast('Product link copied to clipboard!');
   },
 
-  // Mobile Menu
+  // Mobile Navigation Drawer Controller
+  _menuDebounceTimer: 0,
+
+  openMobileMenu: function() {
+    const menu = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const toggle = document.querySelector('.mobile-menu-toggle');
+    if (!menu) return;
+
+    // Close any other open drawers or modals first to prevent conflicts
+    window.GravoraCart?.closeDrawer();
+    window.GravoraWishlist?.closeDrawer();
+    this.closeAllModals();
+
+    menu.classList.add('active');
+    if (backdrop) backdrop.classList.add('active');
+    if (toggle) toggle.setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+  },
+
+  closeMobileMenu: function() {
+    const menu = document.getElementById('mobileNavDrawer');
+    const backdrop = document.getElementById('drawerBackdrop');
+    const toggle = document.querySelector('.mobile-menu-toggle');
+    if (!menu) return;
+
+    menu.classList.remove('active');
+    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+
+    // Only remove backdrop and unlock scroll if other drawers are not open
+    const cartOpen = document.getElementById('cartDrawer')?.classList.contains('active');
+    const wishlistOpen = document.getElementById('wishlistDrawer')?.classList.contains('active');
+    const filterOpen = document.getElementById('filtersSidebar')?.classList.contains('active');
+    if (!cartOpen && !wishlistOpen && !filterOpen) {
+      if (backdrop) backdrop.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+  },
+
+  toggleMobileMenu: function() {
+    const now = Date.now();
+    if (now - this._menuDebounceTimer < 250) return;
+    this._menuDebounceTimer = now;
+
+    const menu = document.getElementById('mobileNavDrawer');
+    if (menu && menu.classList.contains('active')) {
+      this.closeMobileMenu();
+    } else {
+      this.openMobileMenu();
+    }
+  },
+
   setupMobileMenu: function() {
     const toggle = document.querySelector('.mobile-menu-toggle');
     const menu = document.getElementById('mobileNavDrawer');
-    if (toggle && menu) {
-      toggle.addEventListener('click', () => {
-        menu.classList.toggle('active');
-        document.getElementById('drawerBackdrop')?.classList.toggle('active');
+
+    if (toggle && !toggle._hasMenuListener) {
+      toggle._hasMenuListener = true;
+      toggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.toggleMobileMenu();
+      });
+    }
+
+    // Auto-close drawer when clicking any link inside the navigation drawer
+    if (menu) {
+      menu.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          this.closeMobileMenu();
+        });
       });
     }
   },
@@ -213,11 +275,12 @@ window.GravoraApp = {
   // Backdrop click to close drawers
   setupBackdrop: function() {
     const backdrop = document.getElementById('drawerBackdrop');
-    if (backdrop) {
+    if (backdrop && !backdrop._hasBackdropListener) {
+      backdrop._hasBackdropListener = true;
       backdrop.addEventListener('click', () => {
+        this.closeMobileMenu();
         window.GravoraCart?.closeDrawer();
         window.GravoraWishlist?.closeDrawer();
-        document.getElementById('mobileNavDrawer')?.classList.remove('active');
         document.getElementById('filtersSidebar')?.classList.remove('active');
         this.closeAllModals();
         backdrop.classList.remove('active');
@@ -294,6 +357,7 @@ window.GravoraApp = {
   setupKeyboardNav: function() {
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        this.closeMobileMenu();
         window.GravoraCart?.closeDrawer();
         window.GravoraWishlist?.closeDrawer();
         this.closeAllModals();

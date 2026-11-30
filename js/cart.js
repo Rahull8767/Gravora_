@@ -385,6 +385,10 @@ window.GravoraCart = {
   },
 
   openDrawer: function() {
+    if (typeof window.GravoraApp?.closeMobileMenu === 'function') {
+      window.GravoraApp.closeMobileMenu();
+    }
+    window.GravoraWishlist?.closeDrawer();
     const drawer = document.getElementById('cartDrawer');
     const backdrop = document.getElementById('drawerBackdrop');
     if (drawer && backdrop) {
@@ -400,8 +404,12 @@ window.GravoraCart = {
     const backdrop = document.getElementById('drawerBackdrop');
     if (drawer && backdrop) {
       drawer.classList.remove('active');
-      backdrop.classList.remove('active');
-      document.body.style.overflow = '';
+      const mobileNavOpen = document.getElementById('mobileNavDrawer')?.classList.contains('active');
+      const wishlistOpen = document.getElementById('wishlistDrawer')?.classList.contains('active');
+      if (!mobileNavOpen && !wishlistOpen) {
+        backdrop.classList.remove('active');
+        document.body.style.overflow = '';
+      }
     }
   }
 };
