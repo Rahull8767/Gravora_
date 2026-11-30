@@ -8,6 +8,7 @@ window.GravoraApp = {
     this.setupSearch();
     this.setupMobileMenu();
     this.setupBackdrop();
+    this.setupModals();
     this.setupToasts();
     this.setupYear();
     this.setupKeyboardNav();
@@ -344,6 +345,16 @@ window.GravoraApp = {
   closeAllModals: function() {
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
     document.body.style.overflow = '';
+  },
+
+  setupModals: function() {
+    document.querySelectorAll('.modal-overlay').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          this.closeAllModals();
+        }
+      });
+    });
   },
 
   // Footer Year

@@ -512,15 +512,23 @@
       // Setup dropzone listeners
       this.setupDropzone();
 
+      // Close modal when clicking outside modal-box
+      if (!modal.dataset.backdropCloseAttached) {
+        modal.dataset.backdropCloseAttached = 'true';
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            this.closeModal();
+          }
+        });
+      }
+
       modal.classList.add('active');
-      document.getElementById('drawerBackdrop')?.classList.add('active');
       document.body.style.overflow = 'hidden';
     },
 
     closeModal: function() {
       const modal = document.getElementById('writeReviewModal');
       if (modal) modal.classList.remove('active');
-      document.getElementById('drawerBackdrop')?.classList.remove('active');
       document.body.style.overflow = '';
 
       // Clean preview object URLs
