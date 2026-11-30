@@ -73,9 +73,10 @@ def swap_images(html_path: Path, webp_map: dict):
         is_hero = 'hero-main-img' in attrs_before or 'hero-main-img' in attrs_after
         
         # Build srcset
+        numeric_widths = [int(w) for w in sizes_map.keys() if w.isdigit()]
         srcset_parts = []
-        for width in sorted(int(w) for w in sizes_map.keys()):
-            webp_path = sizes_map[str(width)] if str(width) in sizes_map else sizes_map.get(width, '')
+        for width in sorted(numeric_widths):
+            webp_path = sizes_map.get(str(width), '')
             if not webp_path:
                 continue
             href = prefix + webp_path
@@ -93,7 +94,7 @@ def swap_images(html_path: Path, webp_map: dict):
             sizes_attr = '(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw'
         
         # Fallback src: use 768w webp
-        sizes_map_int = {int(k): v for k, v in sizes_map.items()}
+        sizes_map_int = {int(k): v for k, v in sizes_map.items() if k.isdigit()}
         fallback_width = 768 if 768 in sizes_map_int else max(sizes_map_int.keys())
         fallback_webp = prefix + sizes_map_int[fallback_width]
         

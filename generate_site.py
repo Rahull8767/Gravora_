@@ -3,6 +3,13 @@ import os
 import html
 from build_page_templates import get_shared_header, get_shared_footer, get_shared_drawers_and_modals
 
+def load_webp_map():
+    map_path = os.path.join(os.path.dirname(__file__), 'data', 'image-webp-map.json')
+    if os.path.exists(map_path):
+        with open(map_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
 with open('data/products.json', 'r', encoding='utf-8') as f:
     db = json.load(f)
 
@@ -29,9 +36,8 @@ def render_product_card(p, base_path=''):
 
     review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
     rating_html = f"""
-    <a href="{review_href}" class="card-rating" data-product-id="{p['id']}" aria-label="No reviews yet" title="Be the first to review this product">
+    <a href="{review_href}" class="card-rating" data-product-id="{p['id']}" aria-label="No reviews yet" title="No reviews yet">
       <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-      <span class="rating-count" style="font-size: 0.6875rem; color: var(--gray-brown-muted);">(Be the first to review)</span>
     </a>
     """
 
@@ -135,17 +141,17 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261130_v6">
-  <link rel="stylesheet" href="css/responsive.css?v=20261130_v7">
+  <link rel="stylesheet" href="css/styles.css?v=20261130_v8">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v8">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261130_v6"></script>
-  <script src="js/cart.js?v=20261130_v6"></script>
-  <script src="js/wishlist.js?v=20261130_v6"></script>
-  <script src="js/delivery.js?v=20261130_v6"></script>
-  <script src="js/app.js?v=20261130_v6"></script>
+  <script src="data/products.js?v=20261130_v8"></script>
+  <script src="js/cart.js?v=20261130_v8"></script>
+  <script src="js/wishlist.js?v=20261130_v8"></script>
+  <script src="js/delivery.js?v=20261130_v8"></script>
+  <script src="js/app.js?v=20261130_v8"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261130_v6"></script>
-  <script src="js/reviews.js?v=20261130_v6"></script>
+  <script src="js/supabase-config.js?v=20261130_v8"></script>
+  <script src="js/reviews.js?v=20261130_v8"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -480,17 +486,17 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261130_v6">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261130_v7">
+  <link rel="stylesheet" href="../css/styles.css?v=20261130_v8">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261130_v8">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261130_v6"></script>
-  <script src="../js/cart.js?v=20261130_v6"></script>
-  <script src="../js/wishlist.js?v=20261130_v6"></script>
-  <script src="../js/delivery.js?v=20261130_v6"></script>
-  <script src="../js/app.js?v=20261130_v6"></script>
+  <script src="../data/products.js?v=20261130_v8"></script>
+  <script src="../js/cart.js?v=20261130_v8"></script>
+  <script src="../js/wishlist.js?v=20261130_v8"></script>
+  <script src="../js/delivery.js?v=20261130_v8"></script>
+  <script src="../js/app.js?v=20261130_v8"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261130_v6"></script>
-  <script src="../js/reviews.js?v=20261130_v6"></script>
+  <script src="../js/supabase-config.js?v=20261130_v8"></script>
+  <script src="../js/reviews.js?v=20261130_v8"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1003,17 +1009,17 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261130_v6">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261130_v7">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261130_v8">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261130_v8">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261130_v6"></script>
-  <script src="../../js/cart.js?v=20261130_v6"></script>
-  <script src="../../js/wishlist.js?v=20261130_v6"></script>
-  <script src="../../js/delivery.js?v=20261130_v6"></script>
-  <script src="../../js/app.js?v=20261130_v6"></script>
+  <script src="../../data/products.js?v=20261130_v8"></script>
+  <script src="../../js/cart.js?v=20261130_v8"></script>
+  <script src="../../js/wishlist.js?v=20261130_v8"></script>
+  <script src="../../js/delivery.js?v=20261130_v8"></script>
+  <script src="../../js/app.js?v=20261130_v8"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261130_v6"></script>
-  <script src="../../js/reviews.js?v=20261130_v6"></script>
+  <script src="../../js/supabase-config.js?v=20261130_v8"></script>
+  <script src="../../js/reviews.js?v=20261130_v8"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1203,6 +1209,7 @@ def generate_product_pages():
   {get_shared_drawers_and_modals('../../')}
 
   <script>
+    window.GRAVORA_IMAGE_MAP = {json.dumps(load_webp_map(), ensure_ascii=False)};
     const currentProduct = (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}')) || {json.dumps(p, ensure_ascii=False)};
     const compiledBasePrice = {p['price']};
     if (typeof compiledBasePrice === 'number' && compiledBasePrice > 0) {{
@@ -1222,16 +1229,53 @@ def generate_product_pages():
       }}
     }});
 
+    function updatePdpMainImage(rawUrl) {{
+      const imgEl = document.getElementById('pdpMainImage');
+      if (!imgEl) return;
+
+      const cleanKey = rawUrl.replace(/^(\\.\\.\\/)+/, '').replace(/^\\.\\//, '').replace(/^\\//, '');
+      const filename = cleanKey.split('/').pop();
+
+      // Check if WebP picture source is present
+      const pictureEl = imgEl.closest('picture');
+      const sourceEl = pictureEl ? pictureEl.querySelector('source') : null;
+
+      // Check if image map has responsive WebP variants
+      const webpData = window.GRAVORA_IMAGE_MAP && (window.GRAVORA_IMAGE_MAP[cleanKey] || window.GRAVORA_IMAGE_MAP[filename]);
+
+      if (webpData && sourceEl) {{
+        // Build responsive srcset
+        const widths = Object.keys(webpData).filter(k => k !== 'full').sort((a,b) => parseInt(a,10) - parseInt(b,10));
+        if (widths.length > 0) {{
+          const srcsetParts = widths.map(w => `../../${{webpData[w]}} ${{w}}w`);
+          sourceEl.srcset = srcsetParts.join(', ');
+          const bestFallback = webpData['768'] || webpData[widths[widths.length - 1]] || webpData['full'];
+          imgEl.src = `../../${{bestFallback}}`;
+        }} else {{
+          sourceEl.srcset = `../../${{webpData['full'] || rawUrl}}`;
+          imgEl.src = `../../${{webpData['full'] || rawUrl}}`;
+        }}
+      }} else {{
+        if (sourceEl) {{
+          sourceEl.srcset = rawUrl;
+        }}
+        imgEl.src = rawUrl;
+      }}
+    }}
+
     function switchPdpImage(url, thumbEl) {{
-      document.getElementById('pdpMainImage').src = url;
+      updatePdpMainImage(url);
       document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
       if (thumbEl) thumbEl.classList.add('active');
     }}
 
     function openPdpImageViewer() {{
-      const mainSrc = document.getElementById('pdpMainImage').src;
-      document.getElementById('imageViewerImg').src = mainSrc;
-      document.getElementById('imageViewerModal').classList.add('active');
+      const imgEl = document.getElementById('pdpMainImage');
+      const mainSrc = imgEl ? (imgEl.currentSrc || imgEl.src) : '';
+      const viewerImg = document.getElementById('imageViewerImg');
+      if (viewerImg) viewerImg.src = mainSrc;
+      const modal = document.getElementById('imageViewerModal');
+      if (modal) modal.classList.add('active');
     }}
 
     function selectProductVariant(chipEl) {{
@@ -1244,8 +1288,29 @@ def generate_product_pages():
       const labelEl = document.getElementById('selectedVariantLabel');
       if (labelEl && selectedVariant) labelEl.textContent = selectedVariant.name;
 
-      if (chipEl.dataset.img && chipEl.dataset.img.trim()) {{
-        document.getElementById('pdpMainImage').src = chipEl.dataset.img;
+      // Update Main Product Image and corresponding Gallery Thumbnail
+      const targetImg = chipEl.dataset.img || (selectedVariant && selectedVariant.image ? `../../${{selectedVariant.image}}` : '');
+      if (targetImg && targetImg.trim()) {{
+        updatePdpMainImage(targetImg.trim());
+
+        // Highlight matching thumbnail if exists
+        const cleanTarget = targetImg.trim().replace(/^(\\.\\.\\/)+/, '');
+        document.querySelectorAll('.gallery-thumb').forEach(t => {{
+          const tImg = t.querySelector('img');
+          const tSrc = (tImg?.getAttribute('src') || '').replace(/^(\\.\\.\\/)+/, '');
+          if (tSrc && cleanTarget.includes(tSrc.split('/').pop().replace(/\\.webp|\\.png|\\.jpg/, ''))) {{
+            document.querySelectorAll('.gallery-thumb').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+          }}
+        }});
+      }}
+
+      // Update specs if variant has specific specifications
+      if (selectedVariant && selectedVariant.specifications) {{
+        for (const [sKey, sVal] of Object.entries(selectedVariant.specifications)) {{
+          const rowEl = document.querySelector(`.pdp-specs-table tr[data-spec="${{sKey}}"] td`);
+          if (rowEl) rowEl.textContent = sVal;
+        }}
       }}
 
       updatePdpPrice();
@@ -1326,7 +1391,7 @@ def generate_404_page():
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
   <link rel="stylesheet" href="css/styles.css?v=20261125_mobile_v2">
-  <link rel="stylesheet" href="css/responsive.css?v=20261130_v7">
+  <link rel="stylesheet" href="css/responsive.css?v=20261130_v8">
   <script src="data/products.js"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock

@@ -1701,6 +1701,124 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--danger-color);
 }
 
+/* Gravora Dynamic Delivery Status Card */
+.delivery-status-card {
+  margin-top: 10px;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-subtle);
+  animation: fadeIn 0.25s ease-in-out;
+}
+.delivery-status-card.delivery-badge-local {
+  border-color: #a7f3d0;
+  background: #f0fdf4;
+}
+.delivery-status-card.delivery-badge-pan-india {
+  border-color: #fde68a;
+  background: #fffbeb;
+}
+.delivery-status-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.delivery-truck-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.delivery-status-titles {
+  display: flex;
+  flex-direction: column;
+}
+.delivery-headline {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--charcoal-ink);
+}
+.delivery-date-highlight {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #15803d;
+}
+.delivery-badge-pan-india .delivery-date-highlight {
+  color: #b45309;
+}
+.delivery-destination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--gray-brown-muted);
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+  padding-top: 6px;
+}
+.btn-change-pin {
+  background: none;
+  border: none;
+  color: var(--bronze-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+.delivery-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  width: fit-content;
+}
+.delivery-badge-tag.delivery-badge-local {
+  background: #dcfce7;
+  color: #166534;
+}
+.delivery-badge-tag.delivery-badge-pan-india {
+  background: #fef3c7;
+  color: #92400e;
+}
+.delivery-note-text {
+  font-size: 0.6875rem;
+  color: var(--gray-brown-muted);
+  line-height: 1.35;
+  margin: 0;
+}
+.pin-error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  margin-top: 6px;
+}
+.pin-checking-box {
+  color: var(--gray-brown-muted);
+  font-size: 0.75rem;
+  font-style: italic;
+  margin-top: 6px;
+}
+.pin-spinner {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .order-box-trust {
   display: flex;
   flex-direction: column;
@@ -2879,15 +2997,17 @@ h1, h2, h3, h4, h5, h6 {
 }
 .drawer-header h3,
 .drawer-header .drawer-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  display: flex !important;
+  align-items: center !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
   font-family: 'Playfair Display', serif;
   font-size: 1.25rem;
   color: var(--chocolate-dark);
   margin: 0;
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: nowrap !important;
 }
 .drawer-header .cart-count-badge,
 .drawer-header .wishlist-count-badge {

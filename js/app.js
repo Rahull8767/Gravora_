@@ -46,11 +46,15 @@ window.GravoraApp = {
     lines.push(`Listed unit price: ₹${unitPrice}`);
     lines.push(`Estimated merchandise total: ₹${estimatedTotal}`);
 
-    if (pincode && pincode.trim().length > 0) {
-      lines.push(`Delivery PIN: ${pincode.trim()}`);
-    } else {
-      const savedPin = sessionStorage.getItem('gravora_last_pin');
-      if (savedPin) lines.push(`Delivery PIN: ${savedPin}`);
+    const activePin = (pincode && pincode.trim().length > 0) ? pincode.trim() : (window.GravoraDelivery?.getSavedPin() || sessionStorage.getItem('gravora_last_pin') || '');
+    const savedEstimate = window.GravoraDelivery?.getSavedEstimate();
+
+    if (activePin) {
+      lines.push(`Delivery PIN: ${activePin}`);
+      if (savedEstimate && savedEstimate.location) {
+        lines.push(`Destination: ${savedEstimate.location}`);
+        lines.push(`Estimated Delivery Timeline: ${savedEstimate.headline} (${savedEstimate.dateDisplay})`);
+      }
     }
 
     lines.push('');

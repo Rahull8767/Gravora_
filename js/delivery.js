@@ -1,84 +1,384 @@
 /**
- * GRAVORA — DELIVERY & PIN CODE SYSTEM
- * Validates Indian 6-digit PIN codes with honest, transparent messaging.
- * Note: Gravora is a static storefront; no fake live courier dates are fabricated.
+ * GRAVORA — LOCATION-BASED INDIAN PIN CODE DELIVERY ENGINE
+ * Calculates real-world dynamic delivery timelines based on Asia/Kolkata timezone.
+ *
+ * Rules:
+ *  - Nagpur City Delivery: 1 day ("Delivery by Tomorrow" + Green Truck Icon + "Fast Local Delivery Available")
+ *  - Rest of India: 5–7 Working Days (Excluding Weekends & Configurable Holidays + "Pan-India Delivery Available")
+ *  - Exact 6 numeric digits validation
+ *  - Postal PIN dataset / api.postalpincode.in integration with fallback & memory/localStorage cache
+ *  - Synchronized across PDP, Cart Drawer, and WhatsApp Checkout
  */
 
-window.GravoraDelivery = {
-  isValidIndianPin: function(pin) {
-    if (!pin) return false;
-    const cleanPin = pin.toString().trim();
-    return /^[1-9][0-9]{5}$/.test(cleanPin);
-  },
+(function(window) {
+  'use strict';
 
-  checkPin: function(pin, isMadeToOrder) {
-    const cleanPin = pin ? pin.toString().trim() : '';
+  // Configurable Nagpur City PIN codes list (covers 440001 - 440037 + key Nagpur urban sub-offices)
+  const NAGPUR_CITY_PINS = new Set([
+    '440001', '440002', '440003', '440004', '440005', '440006', '440007', '440008', '440009', '440010',
+    '440011', '440012', '440013', '440014', '440015', '440016', '440017', '440018', '440019', '440020',
+    '440021', '440022', '440023', '440024', '440025', '440026', '440027', '440028', '440029', '440030',
+    '440031', '440032', '440033', '440034', '440035', '440036', '440037',
+    '441108', '441110', '441111', '441104', '441202', '441204', '441501'
+  ]);
 
-    if (!cleanPin) {
-      return {
-        valid: false,
-        message: 'Please enter a 6-digit Indian PIN code.'
-      };
-    }
+  // Known Major Indian Hubs Cache for fast offline / fallback lookups
+  const KNOWN_PIN_DATABASE = {
+    '110001': { city: 'New Delhi', state: 'Delhi' },
+    '400001': { city: 'Mumbai', state: 'Maharashtra' },
+    '411001': { city: 'Pune', state: 'Maharashtra' },
+    '560001': { city: 'Bengaluru', state: 'Karnataka' },
+    '600001': { city: 'Chennai', state: 'Tamil Nadu' },
+    '700001': { city: 'Kolkata', state: 'West Bengal' },
+    '500001': { city: 'Hyderabad', state: 'Telangana' },
+    '380001': { city: 'Ahmedabad', state: 'Gujarat' },
+    '302001': { city: 'Jaipur', state: 'Rajasthan' },
+    '226001': { city: 'Lucknow', state: 'Uttar Pradesh' },
+    '452001': { city: 'Indore', state: 'Madhya Pradesh' },
+    '462001': { city: 'Bhopal', state: 'Madhya Pradesh' }
+  };
 
-    if (!this.isValidIndianPin(cleanPin)) {
-      return {
-        valid: false,
-        message: 'Invalid PIN code. Please enter a valid 6-digit Indian postal code.'
-      };
-    }
+  // Configurable National / Courier Holidays (YYYY-MM-DD format)
+  const NATIONAL_HOLIDAYS = [
+    '2026-01-26', // Republic Day
+    '2026-08-15', // Independence Day
+    '2026-10-02', // Gandhi Jayanti
+    '2026-11-08', // Diwali / Deepavali
+    '2026-12-25'  // Christmas
+  ];
 
-    // Honest delivery estimation based on handcrafted manufacturing reality
-    if (isMadeToOrder) {
-      return {
-        valid: true,
-        pin: cleanPin,
-        message: `PIN ${cleanPin} checked! Made-to-order item — preparation takes 2–4 working days. Delivery availability, transit time & exact courier charges will be verified upon your WhatsApp order request.`
-      };
-    } else {
-      return {
-        valid: true,
-        pin: cleanPin,
-        message: `PIN ${cleanPin} checked! Standard dispatch within 1–2 working days. Estimated delivery charges and courier timelines will be confirmed on WhatsApp.`
-      };
-    }
-  },
+  const STORAGE_KEY_PIN = 'gravora_delivery_pin';
+  const STORAGE_KEY_INFO = 'gravora_delivery_info';
+  const CACHE_KEY_PREFIX = 'gravora_pin_cache_';
 
-  attachPinChecker: function(inputId, buttonId, resultId, isMadeToOrder) {
-    const input = document.getElementById(inputId);
-    const button = document.getElementById(buttonId);
-    const result = document.getElementById(resultId);
-
-    if (!input || !button || !result) return;
-
-    const performCheck = () => {
-      const pin = input.value;
-      const res = this.checkPin(pin, isMadeToOrder);
-      
-      result.textContent = res.message;
-      result.className = 'pin-result-msg ' + (res.valid ? 'success' : 'error');
-      
-      if (res.valid) {
-        sessionStorage.setItem('gravora_last_pin', res.pin);
-      }
-    };
-
-    button.addEventListener('click', (e) => {
-      e.preventDefault();
-      performCheck();
-    });
-
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        performCheck();
-      }
-    });
-
-    // Restore last tested pin if present
-    const savedPin = sessionStorage.getItem('gravora_last_pin');
-    if (savedPin && !input.value) {
-      input.value = savedPin;
-    }
+  // Helper: Get Date in Asia/Kolkata timezone
+  function getKolkataDate() {
+    const now = new Date();
+    const istString = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+    return new Date(istString);
   }
-};
+
+  // Helper: Format Date like "Friday, 4 Dec" or "4 Dec"
+  function formatDate(d, includeDay) {
+    if (includeDay === undefined) includeDay = true;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const dayName = days[d.getDay()];
+    const dateNum = d.getDate();
+    const monthName = months[d.getMonth()];
+    return includeDay ? `${dayName}, ${dateNum} ${monthName}` : `${dateNum} ${monthName}`;
+  }
+
+  // Calculate working days forward from today, skipping weekends & holidays
+  function addWorkingDays(startDate, workingDays) {
+    let count = 0;
+    let current = new Date(startDate.getTime());
+
+    while (count < workingDays) {
+      current.setDate(current.getDate() + 1);
+      const dayOfWeek = current.getDay(); // 0 = Sun, 6 = Sat
+      const dateStr = current.toISOString().slice(0, 10);
+
+      // Skip Sunday (0) and Saturday (6) and Holidays
+      if (dayOfWeek !== 0 && dayOfWeek !== 6 && !NATIONAL_HOLIDAYS.includes(dateStr)) {
+        count++;
+      }
+    }
+    return current;
+  }
+
+  const GravoraDelivery = {
+    isValidIndianPin: function(pin) {
+      if (!pin) return false;
+      const clean = pin.toString().trim();
+      return /^[1-9][0-9]{5}$/.test(clean);
+    },
+
+    isNagpurPin: function(pin, district) {
+      const clean = (pin || '').trim();
+      if (NAGPUR_CITY_PINS.has(clean)) return true;
+      if (district && district.toLowerCase().includes('nagpur')) {
+        return clean.startsWith('440') || clean.startsWith('441');
+      }
+      return false;
+    },
+
+    // Lookup Indian postal details with cache & failover
+    lookupPostalPin: async function(pin) {
+      const clean = (pin || '').toString().trim();
+      if (!this.isValidIndianPin(clean)) {
+        return { valid: false, error: 'Invalid PIN code. Please enter a valid 6-digit Indian PIN code.' };
+      }
+
+      // Check localStorage cache
+      const cached = localStorage.getItem(CACHE_KEY_PREFIX + clean);
+      if (cached) {
+        try {
+          return JSON.parse(cached);
+        } catch (e) {}
+      }
+
+      // Check embedded Nagpur or Major Hub database
+      if (NAGPUR_CITY_PINS.has(clean)) {
+        const res = { valid: true, pin: clean, city: 'Nagpur', state: 'Maharashtra', isNagpur: true };
+        this.cacheResult(clean, res);
+        return res;
+      }
+
+      if (KNOWN_PIN_DATABASE[clean]) {
+        const kn = KNOWN_PIN_DATABASE[clean];
+        const res = { valid: true, pin: clean, city: kn.city, state: kn.state, isNagpur: false };
+        this.cacheResult(clean, res);
+        return res;
+      }
+
+      // Live Postal PIN API lookup
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+        const response = await fetch(`https://api.postalpincode.in/pincode/${clean}`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data) && data[0] && data[0].Status === 'Success' && data[0].PostOffice && data[0].PostOffice.length > 0) {
+            const po = data[0].PostOffice[0];
+            const city = po.District || po.Name || 'India';
+            const state = po.State || '';
+            const isNagpur = this.isNagpurPin(clean, city);
+
+            const res = {
+              valid: true,
+              pin: clean,
+              city: city,
+              state: state,
+              isNagpur: isNagpur
+            };
+            this.cacheResult(clean, res);
+            return res;
+          } else {
+            return {
+              valid: false,
+              error: `PIN code ${clean} not found in postal network. Please check the digits.`
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('[GravoraDelivery] Postal PIN API failed or timed out:', err);
+      }
+
+      // Graceful offline fallback if API is unreachable
+      const isNagpur = this.isNagpurPin(clean);
+      const fallback = {
+        valid: true,
+        pin: clean,
+        city: isNagpur ? 'Nagpur' : 'India',
+        state: isNagpur ? 'Maharashtra' : '',
+        isNagpur: isNagpur,
+        offlineFallback: true
+      };
+      this.cacheResult(clean, fallback);
+      return fallback;
+    },
+
+    cacheResult: function(pin, data) {
+      try {
+        localStorage.setItem(CACHE_KEY_PREFIX + pin, JSON.stringify(data));
+      } catch (e) {}
+    },
+
+    // Calculate delivery date ranges and messaging
+    calculateDeliveryEstimate: function(pinDetails, isMadeToOrder) {
+      if (isMadeToOrder === undefined) isMadeToOrder = false;
+      const today = getKolkataDate();
+
+      if (pinDetails.isNagpur) {
+        // Nagpur Local Delivery: 1 Day ("Delivery by Tomorrow")
+        const tomorrow = new Date(today.getTime());
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const dateStr = formatDate(tomorrow, true);
+
+        return {
+          type: 'nagpur',
+          badgeText: 'Fast Local Delivery Available',
+          badgeClass: 'delivery-badge-local',
+          headline: 'Delivery by Tomorrow',
+          dateDisplay: dateStr,
+          timeline: '1 Day Delivery',
+          location: `${pinDetails.city || 'Nagpur'}, ${pinDetails.state || 'Maharashtra'}`,
+          note: isMadeToOrder
+            ? 'Personalized creation hand-crafted in our Nagpur workshop; ready for local delivery tomorrow.'
+            : 'Dispatches directly from our Nagpur workshop via fast local delivery.'
+        };
+      } else {
+        // Rest of India: 5–7 Working Days (Excluding Weekends)
+        const buffer = isMadeToOrder ? 1 : 0;
+        const minDate = addWorkingDays(today, 5 + buffer);
+        const maxDate = addWorkingDays(today, 7 + buffer);
+
+        const rangeStr = `${formatDate(minDate, false)} – ${formatDate(maxDate, true)}`;
+
+        return {
+          type: 'national',
+          badgeText: 'Pan-India Delivery Available',
+          badgeClass: 'delivery-badge-pan-india',
+          headline: 'Estimated Delivery in 5–7 Working Days',
+          dateDisplay: rangeStr,
+          timeline: '5–7 Working Days',
+          location: `${pinDetails.city}${pinDetails.state ? ', ' + pinDetails.state : ''}`,
+          note: 'Secure pan-India courier with tracking. Exact delivery date & charges confirmed upon WhatsApp order request.'
+        };
+      }
+    },
+
+    saveVerifiedPin: function(pin, estimate) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PIN, pin);
+        localStorage.setItem(STORAGE_KEY_INFO, JSON.stringify(estimate));
+      } catch (e) {}
+    },
+
+    getSavedPin: function() {
+      return localStorage.getItem(STORAGE_KEY_PIN) || '';
+    },
+
+    getSavedEstimate: function() {
+      try {
+        const val = localStorage.getItem(STORAGE_KEY_INFO);
+        return val ? JSON.parse(val) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    checkPin: function(pin) {
+      const cleanPin = (pin || '').toString().trim();
+      if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+        return { valid: false, message: 'Please enter a valid 6-digit Indian PIN code.' };
+      }
+      const isNagpur = NAGPUR_CITY_PINS.has(cleanPin);
+      const estimate = this.calculateDeliveryEstimate({ isNagpur: isNagpur, city: isNagpur ? 'Nagpur' : 'India', state: isNagpur ? 'Maharashtra' : '' }, false);
+      return {
+        valid: true,
+        isNagpur: isNagpur,
+        message: `PIN ${cleanPin} checked! ${estimate.headline} (${estimate.dateDisplay})`,
+        estimate: estimate
+      };
+    },
+
+    // Attach full UI checker to PDP
+    attachPinChecker: function(inputId, buttonId, resultId, isMadeToOrder) {
+      const input = document.getElementById(inputId);
+      const button = document.getElementById(buttonId);
+      const result = document.getElementById(resultId);
+
+      if (!input || !button || !result) return;
+
+      const renderEstimateUI = (estimate, pin) => {
+        const isNagpur = estimate.type === 'nagpur';
+        const truckIcon = isNagpur ? '⚡🚚' : '📦🚚';
+
+        result.innerHTML = `
+          <div class="delivery-status-card ${estimate.badgeClass}">
+            <div class="delivery-status-header">
+              <span class="delivery-truck-icon">${truckIcon}</span>
+              <div class="delivery-status-titles">
+                <span class="delivery-headline">${estimate.headline}</span>
+                <span class="delivery-date-highlight">${estimate.dateDisplay}</span>
+              </div>
+            </div>
+            <div class="delivery-destination">
+              <span>📍 Deliver to: <strong>${estimate.location} (${pin})</strong></span>
+              <button type="button" class="btn-change-pin" onclick="GravoraDelivery.resetPinInput('${inputId}', '${resultId}')">Change</button>
+            </div>
+            <div class="delivery-badge-tag ${estimate.badgeClass}">
+              <span>${estimate.badgeText}</span>
+            </div>
+            <p class="delivery-note-text">${estimate.note}</p>
+          </div>
+        `;
+        result.className = 'pin-result-msg success active';
+      };
+
+      const executeCheck = async () => {
+        const pinVal = input.value.trim();
+
+        if (!pinVal) {
+          result.innerHTML = '<div class="pin-error-box">Please enter your 6-digit Indian PIN code.</div>';
+          result.className = 'pin-result-msg error active';
+          return;
+        }
+
+        if (!GravoraDelivery.isValidIndianPin(pinVal)) {
+          result.innerHTML = '<div class="pin-error-box">Invalid PIN code. Please enter exactly 6 numeric digits.</div>';
+          result.className = 'pin-result-msg error active';
+          return;
+        }
+
+        // Show loading state
+        button.disabled = true;
+        button.innerHTML = '<span class="pin-spinner"></span> Checking...';
+        result.innerHTML = '<div class="pin-checking-box">Verifying delivery availability with postal network...</div>';
+        result.className = 'pin-result-msg loading active';
+
+        const lookup = await GravoraDelivery.lookupPostalPin(pinVal);
+        button.disabled = false;
+        button.innerHTML = 'Check';
+
+        if (lookup.valid) {
+          const estimate = GravoraDelivery.calculateDeliveryEstimate(lookup, isMadeToOrder);
+          GravoraDelivery.saveVerifiedPin(pinVal, estimate);
+          renderEstimateUI(estimate, pinVal);
+        } else {
+          result.innerHTML = `<div class="pin-error-box">${lookup.error || 'Delivery not available for this PIN code.'}</div>`;
+          result.className = 'pin-result-msg error active';
+        }
+      };
+
+      button.onclick = (e) => {
+        e.preventDefault();
+        executeCheck();
+      };
+
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeCheck();
+        }
+      };
+
+      // Auto-load saved verified PIN if available
+      const savedPin = this.getSavedPin();
+      const savedEstimate = this.getSavedEstimate();
+      if (savedPin) {
+        input.value = savedPin;
+        if (savedEstimate) {
+          renderEstimateUI(savedEstimate, savedPin);
+        } else {
+          executeCheck();
+        }
+      }
+    },
+
+    resetPinInput: function(inputId, resultId) {
+      const input = document.getElementById(inputId);
+      const result = document.getElementById(resultId);
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      if (result) {
+        result.innerHTML = '';
+        result.className = 'pin-result-msg';
+      }
+      localStorage.removeItem(STORAGE_KEY_PIN);
+      localStorage.removeItem(STORAGE_KEY_INFO);
+    }
+  };
+
+  window.GravoraDelivery = GravoraDelivery;
+})(window);

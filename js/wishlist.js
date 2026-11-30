@@ -21,11 +21,12 @@ window.GravoraWishlist = {
 
   resolveImage: function(imgUrl) {
     const base = this.getBasePath();
-    if (!imgUrl) return base + 'assets/hero-multi-material.jpg';
+    if (!imgUrl) return base + 'assets/wooden-vintage-roadster.png';
     if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://') || imgUrl.startsWith('data:')) {
       return imgUrl;
     }
-    const clean = imgUrl.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
+    const normalized = (typeof window.gravoraNormalizeImage === 'function') ? window.gravoraNormalizeImage(imgUrl) : imgUrl;
+    const clean = normalized.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
     return base + clean;
   },
 
@@ -44,7 +45,9 @@ window.GravoraWishlist = {
       localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(slugs));
       this.updateBadges();
       this.updateToggles();
-      window.dispatchEvent(new CustomEvent('gravora:wishlist-updated', { detail: { slugs } }));
+      if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('gravora:wishlist-updated', { detail: { slugs } }));
+      }
     } catch (e) {
       console.error('Error saving wishlist', e);
     }
@@ -78,14 +81,27 @@ window.GravoraWishlist = {
 
   updateBadges: function() {
     const count = this.getItemCount();
-    document.querySelectorAll('.wishlist-count-badge').forEach(el => {
-      el.textContent = count;
-      el.style.display = count > 0 ? 'inline-flex' : 'none';
-    });
-    const drawerCountEl = document.getElementById('wishlistDrawerCount');
-    if (drawerCountEl) {
-      drawerCountEl.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
-      drawerCountEl.style.display = count > 0 ? 'inline-flex' : 'none';
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('.wishlist-count-badge').forEach(el => {
+        el.textContent = count;
+        el.style.display = count > 0 ? 'inline-flex' : 'none';
+      });
+    }
+    let drawerTitleEl = null;
+    if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+      drawerTitleEl = document.querySelector('#wishlistDrawer .drawer-title, #wishlistDrawer .drawer-header h3');
+      if (drawerTitleEl) {
+        drawerTitleEl.innerHTML = `Saved Items <span class="drawer-count-pill" id="wishlistDrawerCount">${count} ${count === 1 ? 'item' : 'items'}</span>`;
+        const pill = drawerTitleEl.querySelector('.drawer-count-pill');
+        if (pill) pill.style.display = count > 0 ? 'inline-flex' : 'none';
+      }
+    }
+    if (typeof document !== 'undefined' && typeof document.getElementById === 'function') {
+      const drawerCountEl = document.getElementById('wishlistDrawerCount');
+      if (drawerCountEl && !drawerTitleEl) {
+        drawerCountEl.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+        drawerCountEl.style.display = count > 0 ? 'inline-flex' : 'none';
+      }
     }
   },
 
@@ -127,9 +143,11 @@ window.GravoraWishlist = {
     const allProducts = window.GRAVORA_PRODUCTS || [];
     const wishlistProducts = allProducts.filter(p => slugs.includes(p.slug));
 
+    const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";
+
     container.innerHTML = wishlistProducts.map(p => `
       <div class="drawer-item">
-        <img class="drawer-item-img" src="${this.resolveImage(p.images[0]?.url)}" alt="${p.name}" onerror="this.onerror=null; this.src='${this.resolveImage('assets/hero-multi-material.jpg')}';">
+        <img class="drawer-item-img" src="${this.resolveImage(p.images[0]?.url)}" alt="${p.name}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
         <div class="drawer-item-info">
           <h4><a href="${this.getBasePath()}products/${p.slug}/">${p.name}</a></h4>
           <div class="drawer-item-variant">${p.material}</div>
@@ -165,8 +183,10 @@ window.GravoraWishlist = {
   }
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-  GravoraWishlist.updateBadges();
-  GravoraWishlist.updateToggles();
-  GravoraWishlist.renderDrawer();
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    GravoraWishlist.updateBadges();
+    GravoraWishlist.updateToggles();
+    GravoraWishlist.renderDrawer();
+  });
+}

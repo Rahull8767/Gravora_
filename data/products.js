@@ -1810,13 +1810,68 @@ window.GRAVORA_PRODUCTS = [
   }
 ];
 
+window.GRAVORA_LEGACY_IMAGE_MAP = {
+  "Aarav Designer Walnut Nameplate.png": "aarav-designer-walnut-nameplate.png",
+  "Artisanal Laser-Cut Wood Collection-3.png": "artisanal-laser-cut-wood-collection.png",
+  "Elegant Engraved Wooden Desk Nameplate.png": "elegant-engraved-wooden-desk-nameplate.png",
+  "Engraved Birchwood Desk Organizer Stand-1.png": "engraved-birchwood-desk-organizer.png",
+  "Engraved Coasters.png": "engraved-coasters.png",
+  "Engraved Cricket Legacy Plaque.png": "engraved-cricket-legacy-plaque.png",
+  "Engraved Cricket Legend Desk Plaque.png": "engraved-cricket-legend-desk-plaque.png",
+  "Engraved Gravora Black Metal Card.png": "engraved-gravora-black-metal-card.png",
+  "Engraved Memories Wooden Keepsake Box-6.png": "engraved-memories-wooden-keepsake-box.png",
+  "Engraved Mountain Landscape Keychain.png": "engraved-mountain-landscape-keychain.png",
+  "Engraved Walnut Keychain on Linen.png": "engraved-walnut-keychain-on-linen.png",
+  "Engraved Wooden Coaster Set.png": "engraved-wooden-coaster-set.png",
+  "Gravora Cork Coaster and Bookmark Set-5.png": "gravora-cork-coaster-bookmark-set.png",
+  "Gravora Thank You Display Stand-4.png": "gravora-thank-you-display-stand.png",
+  "Intricate Wooden Mandir with Om Detail-2.png": "intricate-wooden-mandir-om-detail.png",
+  "Laser-Cut Wooden Decor Collection-2.png": "laser-cut-wooden-decor-collection.png",
+  "Laser-Cut Wooden Home Organizers-1.png": "laser-cut-wooden-home-organizers.png",
+  "Laser-Cut Wooden Mountain Clock.png": "laser-cut-wooden-mountain-clock.png",
+  "Laser-Cut Wooden Temple Model Display-3.png": "laser-cut-wooden-temple-model-display.png",
+  "Laser-Cut Wooden Temple Model-1.png": "laser-cut-wooden-temple-model.png",
+  "Layered Wooden Mountain Nameplate.png": "layered-wooden-mountain-nameplate.png",
+  "Personalized Puppy Keychain with Buddy Tag.png": "personalized-puppy-keychain-buddy-tag.png",
+  "Romantic Engraved Couple Portrait Plaque.png": "romantic-engraved-couple-portrait-plaque.png",
+  "Rustic Wooden HOME Key Holder-2.png": "rustic-wooden-home-key-holder.png",
+  "Walnut Coaster Set with Engraved Branding.png": "walnut-coaster-set-engraved-branding.png",
+  "Warm Wooden Craft Collection-4.png": "warm-wooden-craft-collection.png",
+  "ChatGPT Image Nov 25, 2026, 08_20_49 PM-2.png": "wooden-classic-motorcycle.png",
+  "ChatGPT Image Nov 25, 2026, 08_20_50 PM-3.png": "wooden-dinosaur-skeleton.png",
+  "ChatGPT Image Nov 25, 2026, 08_20_52 PM-4.png": "wooden-majestic-stag.png",
+  "ChatGPT Image Nov 25, 2026, 08_20_46 PM-1.png": "wooden-vintage-roadster.png"
+};
+
+window.gravoraNormalizeImage = function(url) {
+  if (!url || typeof url !== "string") return "assets/wooden-vintage-roadster.png";
+  if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) return url;
+  var clean = url.replace(/^(\.\.\/)+/, "").replace(/^\.\//, "").replace(/^\//, "");
+  var filename = clean.replace(/^assets\//, "");
+  if (window.GRAVORA_LEGACY_IMAGE_MAP && window.GRAVORA_LEGACY_IMAGE_MAP[filename]) {
+    return "assets/" + window.GRAVORA_LEGACY_IMAGE_MAP[filename];
+  }
+  if (clean.includes("2026") || clean.includes("ChatGPT")) {
+    if (clean.includes("08_20_46")) return "assets/wooden-vintage-roadster.png";
+    if (clean.includes("08_20_49")) return "assets/wooden-classic-motorcycle.png";
+    if (clean.includes("08_20_50")) return "assets/wooden-dinosaur-skeleton.png";
+    if (clean.includes("08_20_52")) return "assets/wooden-majestic-stag.png";
+  }
+  return clean.startsWith("assets/") ? clean : "assets/" + clean;
+};
+
 // Synchronize with custom catalog in localStorage if present
 try {
   if (typeof window !== "undefined" && window.localStorage) {
     var custom = window.localStorage.getItem("gravora_custom_catalog");
     if (custom) {
       var parsed = JSON.parse(custom);
-      if (Array.isArray(parsed) && parsed.length > 0) window.GRAVORA_PRODUCTS = parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        parsed.forEach(function(p) {
+          if (p.images && p.images[0]) p.images[0].url = window.gravoraNormalizeImage(p.images[0].url);
+        });
+        window.GRAVORA_PRODUCTS = parsed;
+      }
     }
   }
 } catch(e) {}
