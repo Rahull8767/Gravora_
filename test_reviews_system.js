@@ -8,12 +8,17 @@ console.log('=== TEST SUITE: GRAVORA REVIEWS & ADMIN MODERATION HUB ===');
 assert(fs.existsSync('supabase/schema.sql'), 'supabase/schema.sql must exist');
 const sqlContent = fs.readFileSync('supabase/schema.sql', 'utf8');
 assert(sqlContent.includes('CREATE TABLE IF NOT EXISTS public.reviews'), 'reviews table creation missing');
-assert(sqlContent.includes("status IN ('pending', 'approved', 'rejected')"), 'status check constraint missing');
-assert(sqlContent.includes('is_verified_purchase BOOLEAN NOT NULL DEFAULT FALSE'), 'is_verified_purchase missing');
-assert(sqlContent.includes('photo_urls TEXT[]'), 'photo_urls array missing');
-assert(sqlContent.includes('admin_reply TEXT'), 'admin_reply field missing');
+assert(/status IN \('pending', 'approved', 'rejected'\)/i.test(sqlContent), 'status check constraint missing');
+assert(/is_verified_purchase boolean NOT NULL DEFAULT false/i.test(sqlContent), 'is_verified_purchase missing');
+assert(/photo_urls text\[\]/i.test(sqlContent), 'photo_urls array missing');
+assert(/admin_reply text/i.test(sqlContent), 'admin_reply field missing');
 assert(sqlContent.includes('ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY'), 'RLS must be enabled');
 assert(sqlContent.includes('review-photos'), 'Storage bucket review-photos missing');
+assert(sqlContent.includes('private.gravora_reviews_backup_20261202'), 'Review backup table missing');
+assert(sqlContent.includes('private.is_gravora_admin()'), 'Backend admin authorization missing');
+assert(sqlContent.includes("USING (status = 'approved')"), 'Public review reads must be approved-only');
+assert(sqlContent.includes("public = false"), 'Customer review photo bucket must be private');
+assert(!sqlContent.includes('gravora@2026'), 'Exposed default passkey must be removed');
 console.log('✔ Supabase PostgreSQL Schema & RLS policies verified.');
 
 // 2. Verify Supabase Client Configuration
@@ -22,7 +27,10 @@ const cfgContent = fs.readFileSync('js/supabase-config.js', 'utf8');
 assert(cfgContent.includes('GRAVORA_SUPABASE_CONFIG'), 'GRAVORA_SUPABASE_CONFIG missing');
 assert(cfgContent.includes('GravoraSupabase'), 'GravoraSupabase helper missing');
 assert(cfgContent.includes('review-photos'), 'review-photos bucket configured');
-console.log('✔ Supabase client configuration & fallback verified.');
+assert(cfgContent.includes('sb_publishable_'), 'Browser client must use a publishable key');
+assert(cfgContent.includes('persistSession: false'), 'Supabase Auth credentials must not persist to browser storage');
+assert(!cfgContent.includes('sessionStorage') && !cfgContent.includes('localStorage'), 'Supabase Auth must not persist browser-local credentials');
+console.log('✔ Supabase client configuration and browser-safe Auth verified.');
 
 // 3. Verify Admin Dashboard Files
 assert(fs.existsSync('admin/index.html'), 'admin/index.html must exist');
@@ -35,16 +43,22 @@ assert(adminHtml.includes('loginSection'), 'Login gateway section missing');
 assert(adminHtml.includes('dashboardSection'), 'Dashboard section missing');
 assert(adminHtml.includes('statPendingCount'), 'Pending counter missing');
 assert(adminHtml.includes('statApprovedCount'), 'Approved counter missing');
+assert(adminHtml.includes('adminEmailInput'), 'Supabase Auth email input missing');
+assert(adminHtml.includes('No ratings yet'), 'Empty store rating state missing');
 assert(adminHtml.includes('adminZoomModal'), 'Photo zoom lightbox modal missing');
-assert(adminHtml.includes('adminSettingsModal'), 'Cloud settings modal missing');
-console.log('✔ Admin dashboard HTML structure & modals verified.');
+assert(!adminHtml.includes('master_passkey'), 'Admin page must not expose a passkey');
+assert(!fs.readFileSync('admin/reviews.html', 'utf8').includes('password'), 'Legacy review page must not duplicate authentication UI');
+console.log('✔ Admin dashboard HTML and secure sign-in structure verified.');
 
 const adminJs = fs.readFileSync('admin/admin-reviews.js', 'utf8');
 assert(adminJs.includes('updateReviewStatus'), 'updateReviewStatus missing');
 assert(adminJs.includes('toggleVerifiedBuyer'), 'toggleVerifiedBuyer missing');
 assert(adminJs.includes('saveAdminReply'), 'saveAdminReply missing');
 assert(adminJs.includes('deleteReview'), 'deleteReview missing');
-console.log('✔ Admin moderation controller logic verified.');
+assert(adminJs.includes('Supabase did not return the requested review status'), 'Review updates must validate the database response');
+assert(!adminJs.includes('gravora_admin_passkey'), 'Admin controller must not use browser passkeys');
+assert(!adminJs.includes('localStorage'), 'Admin review state must not use localStorage');
+console.log('✔ Admin moderation controller persistence and authorization checks verified.');
 
 // 4. Test Rating Metrics Calculation with Edge Cases (0 reviews, rating-only, photos)
 const localStorageMock = (function () {

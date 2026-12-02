@@ -26,11 +26,20 @@
       .replace(/'/g, '&#39;');
   }
 
-  function formatPriceNote(rawNote) {
-    if (!rawNote) return 'From';
-    if (rawNote.includes('Starting') || rawNote.includes('Kit')) return 'From';
-    return rawNote;
+  function getStartingPrice(product) {
+    const basePrice = Number(product?.price) || 0;
+    const variantPrices = (Array.isArray(product?.variants) ? product.variants : [])
+      .map(variant => basePrice + (Number(variant.priceOffset) || 0))
+      .filter(price => price > 0);
+    return variantPrices.length ? Math.min(...variantPrices) : basePrice;
   }
+
+  function getPriceLabel(product) {
+    const price = getStartingPrice(product);
+    return price > 0 ? `From ₹${new Intl.NumberFormat('en-IN').format(price)}` : 'Price on request';
+  }
+
+  window.GravoraPricing = { getStartingPrice, getPriceLabel };
 
   function buildProductCardHtml(p, basePath) {
     const primaryImg = (p.images && p.images[0]) ? resolveImgUrl(p.images[0].url, basePath) : `${basePath}assets/hero-multi-material.jpg`;
@@ -54,7 +63,7 @@
           </h3>
           <a href="${productHref}#customerReviewsSection" class="card-rating" data-product-id="${escapeHtml(p.id)}" style="display: none;"></a>
           <div class="card-price-row">
-            <span class="card-price">₹${p.price}</span>
+            <span class="card-price">${escapeHtml(getPriceLabel(p))}</span>
           </div>
           <div class="card-actions">
             <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(p.id)}'))">
@@ -95,11 +104,8 @@
       const descEl = card.querySelector('.card-desc');
       if (descEl && p.shortDescription) descEl.textContent = p.shortDescription;
 
-      const priceLabelEl = card.querySelector('.card-price-label');
-      if (priceLabelEl) priceLabelEl.textContent = `${formatPriceNote(p.priceNote)}:`;
-
       const priceEl = card.querySelector('.card-price');
-      if (priceEl) priceEl.textContent = `₹${p.price}`;
+      if (priceEl) priceEl.textContent = getPriceLabel(p);
 
       // Update primary image if changed (e.g. cloud upload or re-ordered primary photo)
       if (p.images && p.images[0] && p.images[0].url) {
@@ -165,10 +171,6 @@
     }
 
     window.GRAVORA_PRODUCTS = products;
-    try {
-      localStorage.setItem('gravora_custom_catalog', JSON.stringify(products));
-    } catch (e) {}
-
     syncProductCardsDom(products);
 
     if (typeof window.syncPdpFromCatalog === 'function') {
@@ -185,9 +187,12 @@
   }
 
   async function initCatalogSync() {
-    // 1. Immediately sync DOM with any localStorage-backed GRAVORA_PRODUCTS
+    // Render the bundled catalog immediately; Supabase remains the live source of truth.
     if (Array.isArray(window.GRAVORA_PRODUCTS) && window.GRAVORA_PRODUCTS.length > 0) {
       syncProductCardsDom(window.GRAVORA_PRODUCTS);
+      if (typeof window.syncPdpFromCatalog === 'function') {
+        window.syncPdpFromCatalog(window.GRAVORA_PRODUCTS);
+      }
     }
 
     // 2. Fetch latest live catalog from Supabase Cloud

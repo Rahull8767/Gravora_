@@ -97,6 +97,7 @@ const sandbox = {
       { id: 'GRV-005', name: 'Intricate Wooden Mandir Model', slug: 'intricate-wooden-mandir-model', variants: [{ id: 'v2', name: 'North Indian Shikhara' }] }
     ],
     GravoraSupabase: {
+      signStoragePaths: async (_bucket, paths) => paths,
       getClient: () => ({
         from: () => ({
           select: () => ({

@@ -21,9 +21,9 @@
   // Temporary container for editing images and variants
   let editingImages = [];
   let editingVariants = [];
+  let catalogReady = false;
 
   function initProductsManager() {
-    loadCatalogData();
     setupProductEventListeners();
   }
 
@@ -31,64 +31,40 @@
   // 1. DATA LOADING & INITIALIZATION
   // =========================================================================
   async function loadCatalogData() {
-    let loaded = false;
-
-    // 1. Try to load live catalog from Supabase Cloud first
     const supabase = window.GravoraSupabase?.getClient();
-    if (supabase) {
-      try {
-        const { data, error } = await supabase
-          .from('catalog_state')
-          .select('products')
-          .eq('id', 'main')
-          .maybeSingle();
-
-        if (!error && data && Array.isArray(data.products) && data.products.length > 0) {
-          currentProducts = data.products;
-          loaded = true;
-          try {
-            localStorage.setItem('gravora_custom_catalog', JSON.stringify(currentProducts));
-          } catch (e) {}
-        }
-      } catch (e) {
-        console.warn('[Gravora Admin] Cloud catalog fetch skipped:', e);
-      }
+    if (!supabase) {
+      catalogReady = false;
+      showProductToast('Supabase is unavailable. Catalog changes are disabled.');
+      return false;
     }
-
-    // 2. Try to load from localStorage (for local edits)
-    if (!loaded) {
-      let localCatalog = null;
-      try {
-        const raw = localStorage.getItem('gravora_custom_catalog');
-        if (raw) localCatalog = JSON.parse(raw);
-      } catch (e) {
-        console.warn('Could not read custom catalog from localStorage', e);
-      }
-
-      if (localCatalog && Array.isArray(localCatalog) && localCatalog.length > 0) {
-        currentProducts = localCatalog;
-      } else if (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.length > 0) {
-        currentProducts = JSON.parse(JSON.stringify(window.GRAVORA_PRODUCTS));
-      } else {
-        // Fetch data/products.json directly
-        try {
-          const res = await fetch('../data/products.json');
-          if (res.ok) {
-            const db = await res.json();
-            currentProducts = db.products || [];
-          }
-        } catch (err) {
-          console.error('Failed to fetch data/products.json', err);
-        }
-      }
+    try {
+      const { data, error } = await supabase
+        .from('catalog_state')
+        .select('products')
+        .eq('id', 'main')
+        .maybeSingle();
+      if (error) throw error;
+      const bundled = window.GRAVORA_PRODUCTS || [];
+      currentProducts = data?.products && Array.isArray(data.products)
+        ? data.products
+        : JSON.parse(JSON.stringify(bundled));
+      currentProducts.forEach(product => { delete product.priceNote; });
+      catalogReady = true;
+      window.GRAVORA_PRODUCTS = currentProducts;
+      populateCatalogFilterDropdowns();
+      updateCatalogKpiStats();
+      renderProductsList();
+      return true;
+    } catch (error) {
+      catalogReady = false;
+      const banner = document.getElementById('supabaseSetupBanner');
+      const reason = document.getElementById('supabaseSetupReason');
+      if (banner) banner.style.display = 'block';
+      if (reason) reason.textContent = `Catalog data could not be loaded from Supabase (${error.message || 'database request failed'}). No browser-local catalog copy was used.`;
+      showProductToast('Catalog load failed. Changes are disabled until Supabase access is restored.');
+      console.error('[Gravora Admin] Cloud catalog fetch failed:', error);
+      return false;
     }
-
-    // Keep window.GRAVORA_PRODUCTS synchronized
-    window.GRAVORA_PRODUCTS = currentProducts;
-
-    populateCatalogFilterDropdowns();
-    updateCatalogKpiStats();
-    renderProductsList();
   }
 
   function setupProductEventListeners() {
@@ -136,6 +112,16 @@
     if (createForm) {
       createForm.addEventListener('submit', handleCreateNewProduct);
     }
+
+    document.getElementById('editProdPrice')?.addEventListener('input', refreshEditPriceLabel);
+    document.getElementById('newProdPrice')?.addEventListener('input', (event) => {
+      setInputValue('newProdPriceNote', window.GravoraPricing?.getPriceLabel({ price: event.target.value, variants: [] }) || 'Price on request');
+    });
+  }
+
+  function refreshEditPriceLabel() {
+    const price = document.getElementById('editProdPrice')?.value;
+    setInputValue('editProdPriceNote', window.GravoraPricing?.getPriceLabel({ price, variants: editingVariants }) || 'Price on request');
   }
 
   // =========================================================================
@@ -260,7 +246,7 @@
 
             <div class="prod-row-price-block">
               <span class="prod-row-price">₹${p.price}</span>
-              <span class="prod-row-price-note">${escapeHtml(p.priceNote || '')}</span>
+              <span class="prod-row-price-note">${escapeHtml(window.GravoraPricing?.getPriceLabel(p) || 'Price on request')}</span>
             </div>
 
             <!-- Designs / Variants Pills -->
@@ -324,7 +310,7 @@
     setInputValue('editProdMaterialCategory', p.materialCategory || 'wood');
     setInputValue('editProdMaterialDetails', p.material || '');
     setInputValue('editProdPrice', p.price);
-    setInputValue('editProdPriceNote', p.priceNote || `Starting at ₹${p.price}`);
+    setInputValue('editProdPriceNote', window.GravoraPricing?.getPriceLabel(p) || 'Price on request');
     setInputValue('editProdDimensions', p.dimensions || '');
     setInputValue('editProdStatus', p.status || 'Ready to Ship');
     setInputValue('editProdShortDesc', p.shortDescription || '');
@@ -459,6 +445,7 @@
 
   function updateVariantPrice(idx, val) {
     if (editingVariants[idx]) editingVariants[idx].priceOffset = parseInt(val, 10) || 0;
+    refreshEditPriceLabel();
   }
 
   function updateVariantImage(idx, val) {
@@ -468,6 +455,7 @@
   function deleteVariantRow(idx) {
     editingVariants.splice(idx, 1);
     renderEditingVariantsTable();
+    refreshEditPriceLabel();
   }
 
   function addEmptyVariantRow() {
@@ -479,6 +467,7 @@
       image: editingImages[0] ? editingImages[0].url : ''
     });
     renderEditingVariantsTable();
+    refreshEditPriceLabel();
   }
 
   // =========================================================================
@@ -497,7 +486,6 @@
     const newMatCat = document.getElementById('editProdMaterialCategory').value.trim();
     const newMatDetails = document.getElementById('editProdMaterialDetails').value.trim();
     const newPrice = parseInt(document.getElementById('editProdPrice').value, 10) || p.price;
-    const newPriceNote = document.getElementById('editProdPriceNote').value.trim();
     const newDims = document.getElementById('editProdDimensions').value.trim();
     const newStatus = document.getElementById('editProdStatus').value.trim();
     const newShortDesc = document.getElementById('editProdShortDesc').value.trim();
@@ -511,7 +499,7 @@
     p.materialCategory = newMatCat;
     p.material = newMatDetails;
     p.price = newPrice;
-    p.priceNote = newPriceNote;
+    delete p.priceNote;
     p.dimensions = newDims;
     p.status = newStatus;
     p.shortDescription = newShortDesc;
@@ -521,7 +509,7 @@
     p.variants = editingVariants;
 
     // Save and recompile
-    await saveCatalogChanges();
+    if (!await saveCatalogChanges()) return;
     closeEditModal();
     updateCatalogKpiStats();
     renderProductsList();
@@ -590,7 +578,7 @@
 
     p.variants.push(newVariant);
 
-    await saveCatalogChanges();
+    if (!await saveCatalogChanges()) return;
     closeQuickVariantModal();
     updateCatalogKpiStats();
     renderProductsList();
@@ -629,7 +617,7 @@
     const materialCategory = document.getElementById('newProdMaterialCategory').value.trim();
     const material = document.getElementById('newProdMaterialDetails').value.trim() || 'Natural Handcrafted Wood & Laser Engraved';
     const price = parseInt(document.getElementById('newProdPrice').value, 10) || 299;
-    const priceNote = document.getElementById('newProdPriceNote').value.trim() || `Starting at ₹${price}`;
+
     const status = document.getElementById('newProdStatus').value.trim() || 'Ready to Ship';
     const shortDescription = document.getElementById('newProdShortDesc').value.trim();
     const description = document.getElementById('newProdDescription').value.trim();
@@ -681,7 +669,6 @@
       description: description || `Experience premium personalized gifting with Gravora's ${name}. Cut, finished, and hand-inspected in our workshop.`,
       price: price,
       currency: "INR",
-      priceNote: priceNote,
       dimensions: "Approx. 120 × 50 × 6 mm",
       laserDetails: "Precision laser cut & engraved on Falcon A1C 10W Diode Laser.",
       status: status || "Available to Order",
@@ -703,7 +690,7 @@
 
     currentProducts.unshift(newProduct);
 
-    await saveCatalogChanges();
+    if (!await saveCatalogChanges()) return;
     closeCreateProductModal();
     updateCatalogKpiStats();
     renderProductsList();
@@ -720,7 +707,7 @@
     }
 
     currentProducts = currentProducts.filter(x => x.id !== productId);
-    await saveCatalogChanges();
+    if (!await saveCatalogChanges()) return;
     updateCatalogKpiStats();
     renderProductsList();
     showProductToast(`Product "${p.name}" deleted.`);
@@ -730,114 +717,61 @@
   // 9. PERSISTENCE ENGINE (Server API + LocalStorage Sync)
   // =========================================================================
   async function uploadProductPhoto(compressed, cleanFilename) {
-    let finalUrl = compressed.dataUrl;
+    const supabase = await window.GravoraAdminSecurity?.assert();
+    if (!supabase) throw new Error('Administrator authorization is required to upload catalog images.');
+    const response = await fetch(compressed.dataUrl);
+    const blob = await response.blob();
+    const bucketName = window.GRAVORA_SUPABASE_CONFIG?.catalogBucket || 'catalog-images';
+    const safeName = cleanFilename.replace(/[^A-Za-z0-9_-]/g, '_').replace(/\.[^.]+$/, '');
+    const storagePath = `catalog/${safeName}.jpg`;
+    const { data, error } = await supabase.storage.from(bucketName).upload(storagePath, blob, {
+      contentType: 'image/jpeg', cacheControl: '3600', upsert: true
+    });
+    if (error || !data) throw new Error(error?.message || 'Catalog image upload was not confirmed.');
+    return supabase.storage.from(bucketName).getPublicUrl(storagePath).data.publicUrl;
+  }
 
-    // 1. Try local dev server API first (if running locally)
-    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isLocalHost) {
-      try {
-        const uploadRes = await fetch('/api/upload-photo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filename: cleanFilename,
-            data: compressed.dataUrl
-          })
-        });
-        if (uploadRes.ok) {
-          const upJson = await uploadRes.json();
-          if (upJson.success && upJson.url) {
-            return upJson.url;
-          }
-        }
-      } catch (e) {}
+  function stableCatalogValue(value) {
+    if (Array.isArray(value)) return value.map(stableCatalogValue);
+    if (value && typeof value === 'object') {
+      return Object.keys(value).sort().reduce((sorted, key) => {
+        sorted[key] = stableCatalogValue(value[key]);
+        return sorted;
+      }, {});
     }
-
-    // 2. Upload to Supabase Storage so images work across all devices on live site
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase) {
-      try {
-        const res = await fetch(compressed.dataUrl);
-        const blob = await res.blob();
-        const bucketName = window.GRAVORA_SUPABASE_CONFIG?.storageBucket || 'review-photos';
-        const storagePath = `catalog/${cleanFilename.replace(/\.[^.]+$/, '')}.jpg`;
-
-        const { data: uploadData, error: uploadError } = await supabase.storage
-          .from(bucketName)
-          .upload(storagePath, blob, {
-            contentType: 'image/jpeg',
-            cacheControl: '3600',
-            upsert: true
-          });
-
-        if (!uploadError && uploadData) {
-          const { data: pubData } = supabase.storage.from(bucketName).getPublicUrl(storagePath);
-          if (pubData && pubData.publicUrl) {
-            return pubData.publicUrl;
-          }
-        }
-      } catch (storageErr) {
-        console.warn('[Gravora Admin] Supabase storage upload fallback:', storageErr);
-      }
-    }
-
-    return finalUrl;
+    return value;
   }
 
   async function saveCatalogChanges() {
-    window.GRAVORA_PRODUCTS = currentProducts;
-
-    // 1. Save optimistic copy in localStorage
+    if (!catalogReady) {
+      showProductToast('Catalog data was not loaded from Supabase. Nothing was saved.');
+      return false;
+    }
     try {
-      localStorage.setItem('gravora_custom_catalog', JSON.stringify(currentProducts));
-    } catch (e) {
-      console.warn('Could not save custom catalog to localStorage', e);
-    }
-
-    // 2. Save to Supabase Cloud (so live GitHub Pages storefront updates immediately for ALL visitors!)
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase) {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        const { error } = await supabase.rpc('admin_save_catalog', {
-          p_passkey: passkey,
-          p_products: currentProducts
-        });
-        if (error) {
-          console.warn('[Gravora Admin] Supabase catalog sync error:', error);
-          const code = error.code || '';
-          const msg = error.message || '';
-          if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || msg.includes('Could not find')) {
-            const setupBanner = document.getElementById('supabaseSetupBanner');
-            if (setupBanner) setupBanner.style.display = 'block';
-            showProductToast('⚠ Saved locally only — run supabase/schema.sql in Supabase to sync live site!');
-          } else {
-            showProductToast('⚠ Cloud sync error: ' + msg);
-          }
-        } else {
-          console.log('[Gravora Admin] Catalog synced to Supabase Cloud!');
-        }
-      } catch (cloudErr) {
-        console.warn('[Gravora Admin] Cloud catalog save exception:', cloudErr);
+      const supabase = await window.GravoraAdminSecurity?.assert();
+      if (!supabase) throw new Error('Administrator authorization is required.');
+      currentProducts.forEach(product => { delete product.priceNote; });
+      const { data, error } = await supabase
+        .from('catalog_state')
+        .upsert({ id: 'main', products: currentProducts, updated_at: new Date().toISOString() }, { onConflict: 'id' })
+        .select('products, updated_at')
+        .single();
+      if (error) throw error;
+      if (!Array.isArray(data?.products)
+        || JSON.stringify(stableCatalogValue(data.products)) !== JSON.stringify(stableCatalogValue(currentProducts))) {
+        throw new Error('Supabase did not return the saved catalog values.');
       }
-    }
-
-    // 3. Try POST /api/save-catalog if running on local dev_server.py
-    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (isLocalHost) {
-      try {
-        const res = await fetch('/api/save-catalog', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ products: currentProducts })
-        });
-        if (res.ok) {
-          const json = await res.json();
-          console.log('[Gravora] Saved to disk & regenerated:', json);
-        }
-      } catch (err) {
-        console.warn('[Gravora] Dev server API not available.');
-      }
+      currentProducts = data.products;
+      window.GRAVORA_PRODUCTS = currentProducts;
+      window.GravoraCatalogSync?.applyLiveCatalog(currentProducts);
+      catalogReady = true;
+      return true;
+    } catch (error) {
+      catalogReady = false;
+      showProductToast(`Catalog save failed: ${error.message || 'Supabase did not confirm the update.'}`);
+      await loadCatalogData();
+      console.error('[Gravora Admin] Supabase catalog save failed:', error);
+      return false;
     }
   }
 
@@ -848,12 +782,15 @@
       btn.innerHTML = 'Rebuilding Storefront... ⏳';
     }
 
-    await saveCatalogChanges();
-    showProductToast('✔ Storefront catalog saved and rebuilt cleanly!');
-
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = '💾 Save &amp; Rebuild Storefront';
+    try {
+      if (await saveCatalogChanges()) {
+        showProductToast('✔ Storefront catalog saved and synchronized with Supabase.');
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '💾 Save &amp; Rebuild Storefront';
+      }
     }
   };
 
@@ -955,6 +892,7 @@
   // Public exports for HTML button hooks
   window.GravoraAdminProducts = {
     init: initProductsManager,
+    loadCatalogData: loadCatalogData,
     renderProductsList: renderProductsList,
     openEditModal: openEditModal,
     closeEditModal: closeEditModal,

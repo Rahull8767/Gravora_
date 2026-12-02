@@ -1,90 +1,76 @@
 /**
- * GRAVORA — SUPABASE CLOUD BACKEND & STORAGE CONFIGURATION
- * Connects Gravora storefront and Admin Review Dashboard to Supabase.
- * Supports live PostgreSQL + Storage or automatic graceful local storage fallback.
+ * Gravora's public Supabase client configuration.
+ * The URL and publishable key are intended for browser use; never place a
+ * Supabase secret/service-role key in this file or any storefront bundle.
  */
-
 (function() {
   'use strict';
 
-  // Check if custom config was saved via Admin Dashboard
-  let savedCustomConfig = null;
-  try {
-    const raw = localStorage.getItem('gravora_supabase_custom_config');
-    if (raw) savedCustomConfig = JSON.parse(raw);
-  } catch (e) {
-    console.warn('Could not read custom Supabase config from storage', e);
-  }
-
-  window.GRAVORA_SUPABASE_CONFIG = {
-    // Replace these with your Supabase Project settings (or enter them in the Admin Settings panel)
-    supabaseUrl: (savedCustomConfig && savedCustomConfig.supabaseUrl) || "https://ahwksfanhoobmhmxrvqq.supabase.co",
-    supabaseAnonKey: (savedCustomConfig && savedCustomConfig.supabaseAnonKey) || "sb_publishable_SKgansaC1KGFXgyIf3FlrA_BWdfqj_G",
-    storageBucket: "review-photos",
-    adminPasskey: (savedCustomConfig && savedCustomConfig.adminPasskey) || "gravora@2026",
-
-    // Check if real live credentials have been configured
+  const config = {
+    supabaseUrl: 'https://ahwksfanhoobmhmxrvqq.supabase.co',
+    supabaseAnonKey: 'sb_publishable_SKgansaC1KGFXgyIf3FlrA_BWdfqj_G',
+    storageBucket: 'review-photos',
+    catalogBucket: 'catalog-images',
     isConfigured: function() {
-      return this.supabaseUrl && 
-             this.supabaseUrl.indexOf('your-project-id') === -1 && 
-             this.supabaseAnonKey && 
-             this.supabaseAnonKey.indexOf('your-anon-public-key') === -1;
-    },
-
-    saveConfig: function(url, anonKey, passkey) {
-      this.supabaseUrl = (url || '').trim();
-      this.supabaseAnonKey = (anonKey || '').trim();
-      if (passkey) this.adminPasskey = passkey.trim();
-
-      try {
-        localStorage.setItem('gravora_supabase_custom_config', JSON.stringify({
-          supabaseUrl: this.supabaseUrl,
-          supabaseAnonKey: this.supabaseAnonKey,
-          adminPasskey: this.adminPasskey
-        }));
-      } catch (e) {
-        console.error('Failed to save Supabase config', e);
-      }
-      this.client = null; // reset client to re-initialize
+      return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(this.supabaseUrl)
+        && /^sb_publishable_[A-Za-z0-9_-]+$/.test(this.supabaseAnonKey);
     }
   };
 
-  // Supabase Client Wrapper
+  window.GRAVORA_SUPABASE_CONFIG = config;
+  window.GravoraPricing = window.GravoraPricing || {
+    getStartingPrice: function(product) {
+      const basePrice = Number(product?.price) || 0;
+      const variantPrices = (Array.isArray(product?.variants) ? product.variants : [])
+        .map(variant => basePrice + (Number(variant?.priceOffset) || 0))
+        .filter(price => price > 0);
+      return variantPrices.length ? Math.min(...variantPrices) : basePrice;
+    },
+    getPriceLabel: function(product) {
+      const price = this.getStartingPrice(product);
+      return price > 0 ? `From ₹${new Intl.NumberFormat('en-IN').format(price)}` : 'Price on request';
+    }
+  };
   window.GravoraSupabase = {
     client: null,
 
     getClient: function() {
       if (this.client) return this.client;
+      if (!window.supabase || !config.isConfigured()) return null;
 
-      const cfg = window.GRAVORA_SUPABASE_CONFIG;
-      if (window.supabase && cfg.isConfigured()) {
-        try {
-          this.client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-          return this.client;
-        } catch (err) {
-          console.error('[Gravora] Supabase initialization failed:', err);
-        }
+      try {
+        this.client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+          auth: {
+            persistSession: false,
+            autoRefreshToken: true,
+            detectSessionInUrl: false
+          }
+        });
+      } catch (error) {
+        console.error('[Gravora] Supabase initialization failed:', error);
       }
-      return null;
+      return this.client;
     },
 
-    // Check if cloud mode is active
     isCloudActive: function() {
       return !!this.getClient();
     },
 
-    getAdminPasskey: function() {
-      try {
-        const sessPass = sessionStorage.getItem('gravora_admin_passkey');
-        if (sessPass) return sessPass;
-      } catch (e) {}
-      return window.GRAVORA_SUPABASE_CONFIG?.adminPasskey || 'gravora@2026';
-    },
-
-    setAdminPasskey: function(passkey) {
-      try {
-        if (passkey) sessionStorage.setItem('gravora_admin_passkey', passkey);
-      } catch (e) {}
+    signStoragePaths: async function(bucket, paths, expiresIn = 900) {
+      const supabase = this.getClient();
+      if (!supabase || !Array.isArray(paths)) return [];
+      return Promise.all(paths.map(async (path) => {
+        if (!path) return null;
+        if (/^(https?:|data:)/i.test(path)) return path;
+        try {
+          const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, expiresIn);
+          if (error) return null;
+          return data?.signedUrl || null;
+        } catch (error) {
+          console.warn('[Gravora] Could not sign a private storage path:', error);
+          return null;
+        }
+      }));
     }
   };
 })();

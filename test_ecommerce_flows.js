@@ -153,7 +153,7 @@ assert(roadsterReviews.length === 0, 'Catalog should have 0 demo reviews');
 const metricsBefore = GravoraReviews.getMetrics('GRV-001');
 assert(metricsBefore.count === 0, 'Total count should be 0 before reviews');
 
-// Test submitting a new user review via localStorage
+// Review data must not be sourced from browser-local storage.
 const testUserReview = {
   id: 'test_user_rev_1',
   author: 'Kavita Deshmukh',
@@ -167,11 +167,10 @@ const testUserReview = {
 };
 localStorageMock.setItem('gravora_user_reviews_GRV-001', JSON.stringify([testUserReview]));
 const updatedReviews = GravoraReviews.getProductReviews('GRV-001');
-assert(updatedReviews.length === 1, 'Should include newly submitted user review');
-assert(updatedReviews[0].author === 'Kavita Deshmukh', 'User review should be prepended');
+assert(updatedReviews.length === 0, 'Browser-local review data must not be treated as submitted feedback');
 const metricsAfter = GravoraReviews.getMetrics('GRV-001');
-assert(metricsAfter.count === 1, 'Total count should be 1');
-assert(metricsAfter.average === 5, 'Average rating should be 5.0');
-console.log('✔ Customer Ratings & Reviews honest 0-demo policy and dynamic user submission verified.');
+assert(metricsAfter.count === 0, 'Unpersisted browser-local reviews must not affect metrics');
+assert(!fs.readFileSync('js/reviews.js', 'utf8').includes('gravora_user_reviews_'), 'Review controller must not load local review records');
+console.log('✔ Customer review state ignores browser-local records and stays cloud-backed.');
 
 console.log('\n=== ALL E-COMMERCE USER JOURNEY TESTS COMPLETED SUCCESSFULLY! ===');

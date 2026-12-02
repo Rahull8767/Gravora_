@@ -136,7 +136,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Bring vintage automotive elegance to your desk with this intricate 3D laser-cut roadster convertible. Designed with precision snap-fit joinery, this model requires no glue for assembly. Engineered for our Falcon A1C 10W laser cutter, every contour, spoke wheel, and chassis slat is rendered with clean charred-edge accents that celebrate authentic woodworking.",
     "price": 1200,
     "currency": "INR",
-    "priceNote": "Kit Starting at ₹1200",
     "dimensions": "Approx. 145 × 62 × 55 mm (Fully Assembled)",
     "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150×150 mm working panels. 3mm premium birch plywood.",
     "status": "Available to Order",
@@ -196,14 +195,7 @@ window.GRAVORA_PRODUCTS = [
       "3d-wooden-motorcycle-kit",
       "3d-wooden-dinosaur-kit",
       "3d-wooden-stag-sculpture"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 1,
-      "4": 3,
-      "5": 34
-    }
+    ]
   },
   {
     "id": "GRV-002",
@@ -219,7 +211,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "A tribute to iconic cafe racers and retro cruisers. This interlocking wooden motorcycle model features an intricately layered cooling fin engine block, curved teardrop fuel tank, spoked tires, and a functioning kickstand. Precision cut with our 10W blue diode laser for clean assembly and timeless shelf presence.",
     "price": 500,
     "currency": "INR",
-    "priceNote": "Kit Starting at ₹300",
     "dimensions": "Approx. 140 × 48 × 78 mm (Fully Assembled)",
     "laserDetails": "Precision cut on Creality Falcon A1C 10W Diode Laser within 150×150 mm panels.",
     "status": "Available to Order",
@@ -272,14 +263,7 @@ window.GRAVORA_PRODUCTS = [
       "3d-wooden-vintage-roadster-kit",
       "3d-wooden-stag-sculpture",
       "custom-wooden-desk-nameplate"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 1,
-      "4": 2,
-      "5": 28
-    }
+    ]
   },
   {
     "id": "GRV-003",
@@ -297,7 +281,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "A prehistoric marvel captured in natural birchwood. This 3D T-Rex puzzle kit slots together like an anatomical museum exhibit, showing the spinal column, serrated jaw, rib structure, and muscular leg proportions. Delightful to assemble for kids, teens, and collectors alike.",
     "price": 499,
     "currency": "INR",
-    "priceNote": "Starting at ₹499",
     "dimensions": "Approx. 150 × 60 × 120 mm",
     "laserDetails": "Crafted with Creality Falcon A1C 10W diode laser. Individual bone segments precision nested within 150×150 mm bounds.",
     "status": "Available to Order",
@@ -337,14 +320,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "3d-wooden-stag-sculpture",
       "3d-wooden-vintage-roadster-kit"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 1,
-      "4": 3,
-      "5": 22
-    }
+    ]
   },
   {
     "id": "GRV-004",
@@ -362,7 +338,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Grace and quiet strength embodied in organic timber. This interlocking stag figurine features multi-tiered branch antlers and contoured rib joints that snap together cleanly. Beautiful as a standalone mantle accent, desk companion, or mindful weekend build project.",
     "price": 449,
     "currency": "INR",
-    "priceNote": "Starting at ₹449",
     "dimensions": "Approx. 135 × 55 × 148 mm",
     "laserDetails": "Precision cut on Creality Falcon A1C 10W laser cutter from select birch blanks.",
     "status": "Available to Order",
@@ -401,14 +376,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "3d-wooden-dinosaur-kit",
       "laser-cut-wooden-mountain-clock"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 26
-    }
+    ]
   },
   {
     "id": "GRV-005",
@@ -427,7 +395,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "A sacred architectural marvel miniaturized with reverence and laser craftsmanship. Gravora's Miniature Wooden Temple features tiered shikhara roofs, sanctum archways, engraved Om details, and carved balustrades. Available in North Indian Shikhara, Traditional Mandap, and South Indian Gopuram architectural designs.",
     "price": 899,
     "currency": "INR",
-    "priceNote": "Starting at ₹899",
     "dimensions": "Approx. 145 × 140 × 150 mm (Compact Falcon A1C envelope)",
     "laserDetails": "Multi-layer modular cut on Falcon A1C 10W laser cutter. Assembled in tiered stages.",
     "status": "Available to Order",
@@ -500,14 +467,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "rustic-wooden-home-key-holder",
       "custom-wooden-desk-nameplate"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 1,
-      "5": 41
-    }
+    ]
   },
   {
     "id": "GRV-006",
@@ -525,7 +485,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.",
     "price": 449,
     "currency": "INR",
-    "priceNote": "Starting at ₹449",
     "dimensions": "Approx. 210 × 60 × 45 mm",
     "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.",
     "status": "Available to Order",
@@ -606,14 +565,7 @@ window.GRAVORA_PRODUCTS = [
       "wooden-desk-organizer-phone-stand",
       "engraved-black-metal-card",
       "laser-cut-wooden-mountain-clock"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 24
-    }
+    ]
   },
   {
     "id": "GRV-007",
@@ -631,7 +583,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Clear desktop clutter with a thoughtfully designed organizer. Featuring a precision angled smartphone dock with charging cable pass-through, paired with an integrated stationery cup that easily holds 8+ pens, markers, and sticky notes. Precision cut with finger-joint reinforcement and your choice of decorative laser-engraved motifs.",
     "price": 599,
     "currency": "INR",
-    "priceNote": "Listed at ₹599",
     "dimensions": "Approx. 150 × 100 × 90 mm (Falcon A1C compatible footprint)",
     "laserDetails": "Falcon A1C 10W diode laser cut with finger-joint assembly tabs and decorative surface engraving.",
     "status": "Available to Order",
@@ -714,14 +665,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "custom-wooden-desk-nameplate",
       "laser-cut-wooden-mountain-clock"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 0,
-      "5": 35
-    }
+    ]
   },
   {
     "id": "GRV-008",
@@ -738,7 +682,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Cast Acrylic tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
     "price": 399,
     "currency": "INR",
-    "priceNote": "Starting at ₹399",
     "dimensions": "Approx. 120 × 85 mm (Tabletop Display)",
     "laserDetails": "High-resolution vector surface marking on Falcon A1C 10W laser (acrylic surface mark / wood engrave).",
     "status": "Available to Order",
@@ -814,14 +757,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-black-metal-card",
       "artisan-engraved-wooden-coasters"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 1,
-      "4": 2,
-      "5": 30
-    }
+    ]
   },
   {
     "id": "GRV-009",
@@ -838,7 +774,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Leave an unforgettable impression with an ultra-sleek anodized black aluminium card. Our blue diode laser vaporizes the black surface anodization to reveal crisp, shimmering silver substrate typography and logos underneath. Waterproof, unbendable in normal use, and distinctly luxurious.",
     "price": 249,
     "currency": "INR",
-    "priceNote": "Individual Card at ₹249 (Bulk packs on request)",
     "dimensions": "86 × 54 × 0.45 mm (Standard Credit Card Size)",
     "laserDetails": "Precision surface ablation on Falcon A1C 10W blue diode laser. Does not pierce bare steel.",
     "status": "Available to Order",
@@ -893,14 +828,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "qr-code-display-stand",
       "mountain-leather-loop-keychain"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 33
-    }
+    ]
   },
   {
     "id": "GRV-010",
@@ -918,7 +846,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Designed for the wanderer at heart. This tactile keychain pairs a premium supple leather strap folded with a solid antique brass screw rivet, securing a circular hardwood medallion laser-etched with majestic snow-capped peaks, pine forests, soaring birds, and radiant sun.",
     "price": 199,
     "currency": "INR",
-    "priceNote": "Listed at ₹199",
     "dimensions": "Approx. 95 × 38 mm total length (Medallion 38mm dia)",
     "laserDetails": "Deep relief engraving on hardwood disc; leather blank laser edge-finished.",
     "status": "Available to Order",
@@ -968,14 +895,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "personalized-walnut-initial-keychain",
       "personalized-pet-keychain-tag"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 2,
-      "5": 52
-    }
+    ]
   },
   {
     "id": "GRV-011",
@@ -992,7 +912,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "A clean, tactile daily companion. Precision milled and hand-beveled from solid walnut timber, each piece reveals rich chocolate grain tones. Customized with your chosen serif initials, wedding monograms, or initials on front with a phone number or date on back.",
     "price": 149,
     "currency": "INR",
-    "priceNote": "Listed at ₹149",
     "dimensions": "60 × 26 × 5 mm",
     "laserDetails": "Deep laser relief cut and engraved on Creality Falcon A1C 10W laser.",
     "status": "Available to Order",
@@ -1049,14 +968,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "mountain-leather-loop-keychain",
       "personalized-pet-keychain-tag"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 1,
-      "5": 43
-    }
+    ]
   },
   {
     "id": "GRV-012",
@@ -1073,7 +985,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Celebrate your four-legged best friend! This dual-charm wooden keychain combines an adorable laser-profiled puppy silhouette with an independent rectangular wood tag engraved with your pet's name and a heart or paw emblem. A heartfelt gift for dog lovers and pet parents.",
     "price": 179,
     "currency": "INR",
-    "priceNote": "Listed at ₹179",
     "dimensions": "Puppy charm: 45 × 38 mm; Name tag: 42 × 16 mm",
     "laserDetails": "Contour cutting and micro-engraving on 10W blue diode laser.",
     "status": "Available to Order",
@@ -1129,14 +1040,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "mountain-leather-loop-keychain",
       "personalized-walnut-initial-keychain"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 36
-    }
+    ]
   },
   {
     "id": "GRV-013",
@@ -1154,7 +1058,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Eco-conscious warmth meets laser precision. Crafted from renewable, absorbent fine-grain natural cork, this set includes four circular coasters engraved with delicate olive branch foliage and double borders, paired with a matching cork reading bookmark finished with a braided cream tassel and natural wood bead. Presented in Gravora's signature kraft gift packaging.",
     "price": 399,
     "currency": "INR",
-    "priceNote": "Set of 4 Coasters + Bookmark at ₹399",
     "dimensions": "Coasters: 95mm dia × 4mm; Bookmark: 140 × 40 × 2mm",
     "laserDetails": "Gentle surface engraving and contour cut on Falcon A1C 10W laser.",
     "status": "Available to Order",
@@ -1210,14 +1113,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "artisan-engraved-wooden-coasters",
       "engraved-memories-wooden-keepsake-box"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 2,
-      "5": 46
-    }
+    ]
   },
   {
     "id": "GRV-014",
@@ -1235,7 +1131,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Protect your tabletops in artisanal style. These solid hardwood coasters feature deep, richly detailed laser engravings and come paired with their own dedicated wood holding tray. Select from our Sacred Mandala & Nature collection, Personalized Monogram set, or Minimalist Gravora branding.",
     "price": 499,
     "currency": "INR",
-    "priceNote": "Set of 4 with Stand Starting at ₹499",
     "dimensions": "Coasters: 90 × 90 × 8 mm; Caddy: 105 × 105 × 40 mm",
     "laserDetails": "Deep relief engraving on Falcon A1C 10W laser cutter with sealed matte finish.",
     "status": "Available to Order",
@@ -1307,14 +1202,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "cork-coaster-bookmark-gift-set",
       "wooden-desk-organizer-phone-stand"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 27
-    }
+    ]
   },
   {
     "id": "GRV-015",
@@ -1332,7 +1220,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Keep time with nature's stillness. This desktop clock features a multi-tiered cut-out relief capturing alpine mountains, lakeside waters, and evergreens against a subtle recessed sun aperture. Equipped with a whisper-quiet sweep quartz movement and angled timber stand for tabletop display.",
     "price": 899,
     "currency": "INR",
-    "priceNote": "Listed at ₹899",
     "dimensions": "142 mm Diameter × 35 mm Depth (Fits Falcon A1C 150×150 mm bed)",
     "laserDetails": "Layered cutting and index marks on Creality Falcon A1C 10W laser cutter.",
     "status": "Available to Order",
@@ -1383,14 +1270,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "custom-wooden-desk-nameplate",
       "rustic-wooden-home-key-holder"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 1,
-      "4": 3,
-      "5": 21
-    }
+    ]
   },
   {
     "id": "GRV-016",
@@ -1407,7 +1287,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Never misplace your keys again. Shaped as a welcoming cottage with chimney silhouette and window cut-out, this wall-mounted organizer is engraved with \"HOME\", delicate olive branches, and fitted with 4 antique brass-plated metal hooks. Pre-slotted on reverse for easy wall hanging.",
     "price": 499,
     "currency": "INR",
-    "priceNote": "Starting at ₹499",
     "dimensions": "Approx. 210 × 125 × 25 mm",
     "laserDetails": "Falcon A1C laser contour cutting and surface engraving.",
     "status": "Available to Order",
@@ -1479,14 +1358,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-memories-wooden-keepsake-box",
       "laser-cut-wooden-mountain-clock"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 1,
-      "5": 40
-    }
+    ]
   },
   {
     "id": "GRV-017",
@@ -1504,7 +1376,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Keep your favorite earrings, studs, hoops, and dangles beautifully displayed and tangle-free. Crafted with an arched crown engraved with botanical sprigs, this organizer features 40+ precision drilled stud holes and 2 elongated hanging slots for hoops and bracelets. Slots into twin stable base feet in seconds.",
     "price": 349,
     "currency": "INR",
-    "priceNote": "Listed at ₹349",
     "dimensions": "Approx. 150 × 130 × 50 mm (Falcon A1C bed optimized)",
     "laserDetails": "Precision array hole cutting and botanical engraving on 10W blue diode laser.",
     "status": "Available to Order",
@@ -1554,14 +1425,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-memories-wooden-keepsake-box",
       "rustic-wooden-home-key-holder"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 29
-    }
+    ]
   },
   {
     "id": "GRV-018",
@@ -1579,7 +1443,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "A timeless sanctuary for your most treasured photographs, letters, souvenirs, jewelry, and tokens. Constructed with interlocking box joint corners and fitted with a classic antique brass flip latch. Personalize with couple names, anniversary dates, or custom family crest.",
     "price": 699,
     "currency": "INR",
-    "priceNote": "Starting at ₹699",
     "dimensions": "Approx. 150 × 110 × 65 mm (Within Falcon A1C 150×150 mm envelope)",
     "laserDetails": "Detailed vector engraving on solid timber lid with Creality Falcon A1C 10W laser.",
     "status": "Available to Order",
@@ -1635,14 +1498,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "romantic-engraved-couple-portrait-plaque",
       "cork-coaster-bookmark-gift-set"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 2,
-      "5": 45
-    }
+    ]
   },
   {
     "id": "GRV-019",
@@ -1659,7 +1515,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "Transform your beloved digital memories into a lasting tangible keepsake. Using sophisticated photo-dithering algorithms calibrated for our Creality Falcon A1C 10W diode laser, your photo is etched with nuanced shadows, hair texture, and cloth highlights onto fine-grain birchwood. Mounted securely into a slotted hardwood desk pedestal.",
     "price": 649,
     "currency": "INR",
-    "priceNote": "Easel / Stand Plaque Starting at ₹649",
     "dimensions": "Approx. 150 × 120 × 12 mm (Plaque 145×115 mm on slotted base)",
     "laserDetails": "Atkinson / Jarvis photo dithering etched at 300 DPI on 10W blue diode laser.",
     "status": "Available to Order",
@@ -1714,14 +1569,7 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "cricket-legend-engraved-desk-plaque",
       "engraved-memories-wooden-keepsake-box"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 1,
-      "5": 36
-    }
+    ]
   },
   {
     "id": "GRV-020",
@@ -1739,7 +1587,6 @@ window.GRAVORA_PRODUCTS = [
     "description": "For the true cricket devotee. This tribute plaque features high-fidelity portrait etching of legendary Indian cricketers, accompanied by iconic quotes such as \"Discipline Turns Talent into Legacy\", authentic signature engraving, and a laser-profiled cricket wicket and ball motif. Available on an artisan artist easel stand or solid grooved base.",
     "price": 549,
     "currency": "INR",
-    "priceNote": "Starting at ₹549",
     "dimensions": "Approx. 135 × 135 × 8 mm",
     "laserDetails": "Precision raster portrait engraving on Falcon A1C 10W blue diode laser.",
     "status": "Available to Order",
@@ -1798,16 +1645,11 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "romantic-engraved-couple-portrait-plaque",
       "custom-wooden-desk-nameplate"
-    ],
-    "ratingBreakdown": {
-      "1": 0,
-      "2": 0,
-      "3": 0,
-      "4": 3,
-      "5": 31
-    }
+    ]
   }
 ];
+
+;
 
 window.GRAVORA_LEGACY_IMAGE_MAP = {
   "Aarav Designer Walnut Nameplate.png": "aarav-designer-walnut-nameplate.png",
@@ -1858,19 +1700,3 @@ window.gravoraNormalizeImage = function(url) {
   }
   return clean.startsWith("assets/") ? clean : "assets/" + clean;
 };
-
-// Synchronize with custom catalog in localStorage if present
-try {
-  if (typeof window !== "undefined" && window.localStorage) {
-    var custom = window.localStorage.getItem("gravora_custom_catalog");
-    if (custom) {
-      var parsed = JSON.parse(custom);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        parsed.forEach(function(p) {
-          if (p.images && p.images[0]) p.images[0].url = window.gravoraNormalizeImage(p.images[0].url);
-        });
-        window.GRAVORA_PRODUCTS = parsed;
-      }
-    }
-  }
-} catch(e) {}

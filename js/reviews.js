@@ -67,62 +67,7 @@
     lightboxPhotos: [],
 
     init: function() {
-      this.migrateLegacyUserReviews();
       this.setupGlobalListeners();
-    },
-
-    // Migrate any legacy unmoderated reviews from older test versions to the pending moderation queue
-    migrateLegacyUserReviews: function() {
-      try {
-        const pendingKey = 'gravora_pending_reviews';
-        let pending = [];
-        const pendingRaw = localStorage.getItem(pendingKey);
-        if (pendingRaw) pending = JSON.parse(pendingRaw);
-
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith('gravora_user_reviews_')) {
-            const productId = k.replace('gravora_user_reviews_', '');
-            const val = localStorage.getItem(k);
-            if (val) {
-              try {
-                const list = JSON.parse(val);
-                if (Array.isArray(list)) {
-                  list.forEach(r => {
-                    if (!pending.some(x => x.id === r.id)) {
-                      pending.push({
-                        id: r.id || ('legacy_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
-                        product_id: productId,
-                        customer_name: r.author || 'Customer',
-                        city: r.location || '',
-                        variant: r.variant || '',
-                        rating: parseInt(r.rating, 10) || 5,
-                        headline: r.title || '',
-                        comment: r.comment || '',
-                        photo_urls: r.photos || [],
-                        status: 'pending', // Place in moderation queue!
-                        is_verified_purchase: false,
-                        helpful_count: r.helpful || 0,
-                        created_at: r.date && r.date !== 'Just now' ? r.date : new Date().toISOString()
-                      });
-                    }
-                  });
-                }
-              } catch (parseErr) {}
-            }
-            keysToRemove.push(k);
-          }
-        }
-
-        keysToRemove.forEach(k => localStorage.removeItem(k));
-        if (keysToRemove.length > 0) {
-          localStorage.setItem(pendingKey, JSON.stringify(pending));
-          console.log(`[GravoraReviews] Moved ${keysToRemove.length} legacy review sets into Pending Moderation queue.`);
-        }
-      } catch (e) {
-        console.warn('[GravoraReviews] Legacy migration check failed:', e);
-      }
     },
 
     setupGlobalListeners: function() {
@@ -163,14 +108,10 @@
         }
       });
 
-      // Auto-sync newly approved reviews when returning to tab or when localStorage updates
+      // Refresh approved reviews after returning to the tab so changes made on
+      // another device appear without relying on browser-local review state.
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          this.refreshActiveReviewSection();
-        }
-      });
-      window.addEventListener('storage', (e) => {
-        if (e.key && e.key.startsWith('gravora_approved_reviews_')) {
           this.refreshActiveReviewSection();
         }
       });
@@ -186,19 +127,9 @@
     },
 
     // =========================================================================
-    // 1. DATA ACCESS & FETCHING (Supabase Cloud + Seeded Fallback)
-    // =========================================================================
-    // Backward-compatibility synchronous helper for tests & legacy callers
+    // 1. DATA ACCESS & FETCHING (Supabase is the only review source)
     getProductReviews: function(productId) {
-      const allProducts = window.GRAVORA_PRODUCTS || [];
-      const prod = allProducts.find(p => p.id === productId);
-      const base = prod && prod.reviews ? [...prod.reviews] : [];
-      let user = [];
-      try {
-        const raw = localStorage.getItem('gravora_user_reviews_' + productId);
-        if (raw) user = JSON.parse(raw);
-      } catch (e) {}
-      return [...user, ...base];
+      return (this.loadedReviews || []).filter(review => review.productId === productId);
     },
 
     getMetrics: function(productId) {
@@ -231,23 +162,23 @@
         }
 
         if (Array.isArray(data)) {
-          reviews = data.map(r => ({
+          reviews = await Promise.all(data.map(async r => ({
             id: r.id,
             productId: r.product_id,
             author: r.customer_name,
             location: r.city || 'India',
-            rating: parseInt(r.rating, 10) || 5,
+            rating: Number(r.rating) || 0,
             date: formatDate(r.created_at),
             verified: !!r.is_verified_purchase,
             variant: r.variant || '',
             title: r.headline || '',
             comment: r.comment || '',
-            photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
+            photos: await window.GravoraSupabase.signStoragePaths('review-photos', Array.isArray(r.photo_urls) ? r.photo_urls : [], 900),
             helpful: r.helpful_count || 0,
             adminReply: r.admin_reply,
             adminReplyAt: formatDate(r.admin_reply_at),
             createdAt: r.created_at
-          }));
+          })));
         }
       } catch (err) {
         this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
@@ -302,23 +233,23 @@
         }
 
         if (Array.isArray(data)) {
-          reviews = data.map(r => ({
+          reviews = await Promise.all(data.map(async r => ({
             id: r.id,
             productId: r.product_id,
             author: r.customer_name,
             location: r.city || 'India',
-            rating: parseInt(r.rating, 10) || 5,
+            rating: Number(r.rating) || 0,
             date: formatDate(r.created_at),
             verified: !!r.is_verified_purchase,
             variant: r.variant || '',
             title: r.headline || '',
             comment: r.comment || '',
-            photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
+            photos: await window.GravoraSupabase.signStoragePaths('review-photos', Array.isArray(r.photo_urls) ? r.photo_urls : [], 900),
             helpful: r.helpful_count || 0,
             adminReply: r.admin_reply,
             adminReplyAt: formatDate(r.admin_reply_at),
             createdAt: r.created_at
-          }));
+          })));
         }
       } catch (err) {
         this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
@@ -348,7 +279,7 @@
       const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
       reviews.forEach(r => {
-        const star = Math.min(5, Math.max(1, parseInt(r.rating, 10) || 5));
+        const star = Math.min(5, Math.max(0, parseInt(r.rating, 10) || 0));
         breakdown[star] = (breakdown[star] || 0) + 1;
         sum += star;
         if (r.comment && r.comment.trim().length > 0) {
@@ -754,7 +685,8 @@
 
       // 3. Client cooldown check (5 seconds lenient for testing)
       const cooldownKey = 'gravora_last_review_ts_' + this.activeProductId;
-      const lastTs = parseInt(localStorage.getItem(cooldownKey) || '0', 10);
+      let lastTs = 0;
+      try { lastTs = parseInt(localStorage.getItem(cooldownKey) || '0', 10); } catch (_) {}
       if (Date.now() - lastTs < 5000) {
         window.GravoraApp?.showToast('Please wait a moment before submitting another review.');
         return;
@@ -808,9 +740,10 @@
         `;
       }
 
+      let supabase = null;
+      const uploadedPhotoPaths = [];
       try {
-        let uploadedPhotoUrls = [];
-        const supabase = window.GravoraSupabase?.getClient();
+        supabase = window.GravoraSupabase?.getClient();
         if (!supabase) {
           throw new Error('Review service is temporarily unavailable. Please try again shortly.');
         }
@@ -821,8 +754,10 @@
 
           for (let i = 0; i < this.selectedPhotos.length; i++) {
             const item = this.selectedPhotos[i];
-            const timestamp = Date.now();
-            const filePath = `${this.activeProductId}/${timestamp}_${i}.jpg`;
+            const nonce = window.crypto?.randomUUID
+              ? window.crypto.randomUUID()
+              : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`;
+            const filePath = `${this.activeProductId}/${nonce}_${i}.jpg`;
 
             const { data: uploadData, error: uploadError } = await supabase.storage
               .from(bucketName)
@@ -836,15 +771,7 @@
               throw new Error(uploadError?.message || 'Failed to upload customer photo to cloud storage.');
             }
 
-            const { data: publicUrlData } = supabase.storage
-              .from(bucketName)
-              .getPublicUrl(filePath);
-
-            if (publicUrlData && publicUrlData.publicUrl) {
-              uploadedPhotoUrls.push(publicUrlData.publicUrl);
-            } else {
-              throw new Error('Could not obtain public URL for uploaded photo.');
-            }
+            uploadedPhotoPaths.push(filePath);
           }
         }
 
@@ -857,22 +784,20 @@
           rating: this.selectedRating,
           headline: title,
           comment: comment,
-          photo_urls: uploadedPhotoUrls,
-          status: 'pending', // Pending moderation queue
-          is_verified_purchase: false,
-          helpful_count: 0
+          photo_urls: uploadedPhotoPaths
         };
 
+        // Pending rows are deliberately unreadable to anonymous users. A plain
+        // INSERT confirms persistence without requesting a RETURNING row that
+        // RLS correctly hides from the customer.
         const { error: insertError } = await supabase
           .from('reviews')
           .insert([reviewPayload]);
 
-        if (insertError) {
-          throw new Error(insertError.message || 'Could not save review to database.');
-        }
+        if (insertError) throw new Error(insertError.message || 'Could not save review to database.');
 
         // Set cooldown timestamp
-        localStorage.setItem(cooldownKey, Date.now().toString());
+        try { localStorage.setItem(cooldownKey, Date.now().toString()); } catch (_) {}
 
         // Close modal and reset
         this.closeModal();
@@ -881,12 +806,16 @@
         window.GravoraApp?.showToast('★ Review submitted! Pending moderation approval.');
 
         setTimeout(() => {
-          alert(`Thank you, ${author}!\n\nYour review${uploadedPhotoUrls.length > 0 ? ' and customer photos have' : ' has'} been submitted for moderation.\n\nOnce approved by our team, it will appear on the website across all devices.`);
+          alert(`Thank you, ${author}!\n\nYour review${uploadedPhotoPaths.length > 0 ? ' and customer photos have' : ' has'} been submitted for moderation.\n\nOnce approved by our team, it will appear on the website across all devices.`);
         }, 300);
 
       } catch (err) {
+        if (supabase && uploadedPhotoPaths.length) {
+          try { await supabase.storage.from(window.GRAVORA_SUPABASE_CONFIG.storageBucket).remove(uploadedPhotoPaths); }
+          catch (cleanupError) { console.warn('[GravoraReviews] Private photo cleanup failed:', cleanupError); }
+        }
         console.error('[GravoraReviews] Submission error:', err);
-        window.GravoraApp?.showToast('Error submitting review. Please try again.');
+        window.GravoraApp?.showToast(`Review submission failed: ${err.message || 'Please try again.'}`);
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;
@@ -1640,7 +1569,7 @@
       if (captionEl) {
         captionEl.innerHTML = `
           <div class="lb-caption-author">${escapeHtml(photo.author || 'Verified Customer')}</div>
-          <div class="lb-caption-rating">${this.renderStarsHtml(photo.rating || 5, 14)}</div>
+          <div class="lb-caption-rating">${this.renderStarsHtml(photo.rating || 0, 14)}</div>
           ${photo.variant ? `<div class="lb-caption-variant">Variant: ${escapeHtml(photo.variant)}</div>` : ''}
         `;
       }
@@ -1654,28 +1583,33 @@
     // =========================================================================
     toggleHelpful: async function(reviewId, btn) {
       const votedKey = 'gravora_voted_' + reviewId;
-      if (localStorage.getItem(votedKey)) {
-        window.GravoraApp?.showToast('You already marked this review as helpful.');
+      const supabase = window.GravoraSupabase?.getClient();
+      if (!supabase || !reviewId || !btn) {
+        window.GravoraApp?.showToast('Review feedback is unavailable right now.');
         return;
       }
-
-      localStorage.setItem(votedKey, 'true');
-      const countEl = btn.querySelector('.vote-count');
-      if (countEl) {
-        const current = parseInt(countEl.textContent, 10) || 0;
-        countEl.textContent = current + 1;
-      }
-      btn.classList.add('voted');
-      window.GravoraApp?.showToast('Thank you for your feedback!');
-
-      // If cloud active, record upvote in Supabase
-      const supabase = window.GravoraSupabase?.getClient();
-      if (supabase && reviewId && !reviewId.startsWith('loc_') && !reviewId.startsWith('rev-')) {
-        try {
-          await supabase.rpc('increment_helpful_count', { r_id: reviewId });
-        } catch (e) {
-          // Gracefully ignore RPC fallback
+      try {
+        if (localStorage.getItem(votedKey)) {
+          window.GravoraApp?.showToast('You already marked this review as helpful.');
+          return;
         }
+      } catch (_) {}
+
+      btn.disabled = true;
+      try {
+        const { data, error } = await supabase.rpc('increment_helpful_count', { r_id: reviewId });
+        if (error) throw error;
+        if (data !== true) throw new Error('Supabase did not confirm the helpful vote.');
+
+        try { localStorage.setItem(votedKey, 'true'); } catch (_) {}
+        const countEl = btn.querySelector('.vote-count');
+        if (countEl) countEl.textContent = (parseInt(countEl.textContent, 10) || 0) + 1;
+        btn.classList.add('voted');
+        window.GravoraApp?.showToast('Thank you for your feedback!');
+      } catch (error) {
+        window.GravoraApp?.showToast(`Your vote could not be saved: ${error.message || 'Please try again.'}`);
+      } finally {
+        btn.disabled = false;
       }
     },
 
@@ -1710,7 +1644,7 @@
             if (!productStats[r.product_id]) {
               productStats[r.product_id] = { sum: 0, count: 0 };
             }
-            productStats[r.product_id].sum += parseInt(r.rating, 10) || 5;
+            productStats[r.product_id].sum += parseInt(r.rating, 10) || 0;
             productStats[r.product_id].count++;
           });
 

@@ -171,8 +171,10 @@ async function runAuditTests() {
 
   // Supabase RLS: Check schema.sql
   const schemaSql = fs.readFileSync('supabase/schema.sql', 'utf8');
-  assert(schemaSql.includes('restrict_review_updates()'), 'Supabase schema contains restrict_review_updates security trigger.');
-  assert(schemaSql.includes('enforce_review_update_security'), 'Security trigger enforce_review_update_security attached BEFORE UPDATE.');
+  assert(schemaSql.includes('private.is_gravora_admin()'), 'Database policies authorize writes through the administrator allowlist.');
+  assert(schemaSql.includes('reviews_admin_update'), 'Admin review update policy is present.');
+  assert(schemaSql.includes('reviews_public_read_approved'), 'Public review access is limited to approved rows.');
+  assert(!schemaSql.includes('CREATE OR REPLACE FUNCTION public.restrict_review_updates'), 'Legacy passkey update trigger is retired.');
 
   // Test Dev Server Upload Photo Security Endpoint
   console.log('\n--- Testing Dev Server /api/upload-photo Endpoint Security ---');

@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const vm = require('vm');
 
 console.log('=== TEST SUITE: GRAVORA PRODUCT CATALOG & VARIANT MANAGER ===');
 
@@ -53,9 +54,9 @@ console.log(`✔ Added new design variant "${newDesignVariant.name}" to "${sampl
 const originalPrice = sampleKeychain.price;
 const updatedPrice = originalPrice + 100;
 sampleKeychain.price = updatedPrice;
-sampleKeychain.priceNote = `Starting at ₹${updatedPrice}`;
 
 assert.strictEqual(sampleKeychain.price, updatedPrice);
+assert(!Object.prototype.hasOwnProperty.call(sampleKeychain, 'priceNote'), 'Catalog must not store an independently hardcoded price note');
 console.log(`✔ Price updated from ₹${originalPrice} to ₹${sampleKeychain.price}.`);
 
 // 4. Test Adding Extra Photos
@@ -72,7 +73,6 @@ console.log(`✔ Added extra photo to "${sampleKeychain.name}". Total photos: ${
 
 // Clean up mutation so test is idempotent
 sampleKeychain.price = originalPrice;
-sampleKeychain.priceNote = `Starting at ₹${originalPrice}`;
 sampleKeychain.variants.pop();
 sampleKeychain.images.pop();
 
@@ -86,6 +86,21 @@ assert(adminHtml.includes('id="productEditModal"'), 'Admin HTML must contain pro
 assert(adminHtml.includes('id="quickVariantModal"'), 'Admin HTML must contain quickVariantModal');
 assert(adminHtml.includes('id="productCreateModal"'), 'Admin HTML must contain productCreateModal');
 assert(adminHtml.includes('admin-products.js'), 'Admin HTML must reference admin-products.js');
+const catalogSync = fs.readFileSync(path.join(__dirname, 'js', 'catalog-sync.js'), 'utf-8');
+assert(catalogSync.includes('function getPriceLabel(product)'), 'Storefront must calculate product price labels dynamically');
+assert(catalogSync.includes('Math.min(...variantPrices)'), 'Starting prices must account for configured variant offsets');
+const priceSandbox = { window: {}, document: { addEventListener() {} } };
+vm.runInNewContext(catalogSync, priceSandbox);
+assert.strictEqual(
+  priceSandbox.window.GravoraPricing.getPriceLabel({ price: 600, variants: [{ priceOffset: 0 }, { priceOffset: 50 }] }),
+  'From ₹600',
+  'Roadster label must use its live configured starting variant price'
+);
+assert.strictEqual(
+  priceSandbox.window.GravoraPricing.getPriceLabel({ price: 499, variants: [{ priceOffset: -50 }, { priceOffset: 0 }] }),
+  'From ₹449',
+  'Starting label must honor negative variant offsets'
+);
 
 console.log('✔ Admin dashboard markup verified for View Switcher, Products View, and all 3 Modals.');
 

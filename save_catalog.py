@@ -14,6 +14,9 @@ def save_and_rebuild_catalog(products_list):
         db = json.load(f)
 
     db['products'] = products_list
+    for product in db['products']:
+        product.pop('priceNote', None)
+        product.pop('ratingBreakdown', None)
 
     # Update category counts
     cat_counts = {'all': len(products_list)}
@@ -92,21 +95,6 @@ def save_and_rebuild_catalog(products_list):
         f.write('  }\n')
         f.write('  return clean.startsWith("assets/") ? clean : "assets/" + clean;\n')
         f.write('};\n\n')
-        f.write('// Synchronize with custom catalog in localStorage if present\n')
-        f.write('try {\n')
-        f.write('  if (typeof window !== "undefined" && window.localStorage) {\n')
-        f.write('    var custom = window.localStorage.getItem("gravora_custom_catalog");\n')
-        f.write('    if (custom) {\n')
-        f.write('      var parsed = JSON.parse(custom);\n')
-        f.write('      if (Array.isArray(parsed) && parsed.length > 0) {\n')
-        f.write('        parsed.forEach(function(p) {\n')
-        f.write('          if (p.images && p.images[0]) p.images[0].url = window.gravoraNormalizeImage(p.images[0].url);\n')
-        f.write('        });\n')
-        f.write('        window.GRAVORA_PRODUCTS = parsed;\n')
-        f.write('      }\n')
-        f.write('    }\n')
-        f.write('  }\n')
-        f.write('} catch(e) {}\n')
 
     print("[Gravora] data/products.json and data/products.js successfully updated.")
 

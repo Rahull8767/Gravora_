@@ -53,6 +53,30 @@ for hf in html_files:
 
 print(f'Checked {len(html_files)} HTML files.')
 
+with open('index.html', 'r', encoding='utf-8') as f:
+    homepage = f.read()
+category_cards = re.findall(r'<a class="category-card"[^>]*>.*?</a>', homepage, re.DOTALL)
+if len(category_cards) != 10:
+    errors.append(f'Expected 10 whole-card category photo links, found {len(category_cards)}')
+for i, card in enumerate(category_cards, 1):
+    if '<img' not in card or '.webp' not in card or 'srcset=' not in card or 'Illustrative category image' not in card:
+        errors.append(f'Category card {i} is missing responsive, disclosed WebP photography')
+    if 'href="products/?cat=' not in card:
+        errors.append(f'Category card {i} is not linked to its product collection')
+    srcset_match = re.search(r'srcset="([^"]+)"', card)
+    if srcset_match:
+        for candidate in srcset_match.group(1).split(','):
+            image_path = candidate.strip().split()[0]
+            if not os.path.exists(image_path):
+                errors.append(f'Category card {i} has a missing responsive image: {image_path}')
+
+with open('css/responsive.css', 'r', encoding='utf-8') as f:
+    responsive_css = f.read()
+for layout in ['repeat(5, minmax(0, 1fr))', 'repeat(4, minmax(0, 1fr))', 'repeat(3, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))']:
+    if layout not in responsive_css:
+        errors.append(f'Responsive category grid rule missing: {layout}')
+print(f'Checked {len(category_cards)} whole-card, responsive category photo links and desktop/tablet/mobile grid rules.')
+
 print('\n=== 3. CHECKING WHATSAPP PHONE NUMBER ===')
 # Must preserve 917447444973
 with open('data/products.js', 'r', encoding='utf-8') as f:

@@ -17,22 +17,61 @@
   // DOM Elements cache
   let loginSection, dashboardSection;
 
-  function init() {
+  async function init() {
     loginSection = document.getElementById('loginSection');
     dashboardSection = document.getElementById('dashboardSection');
-
-    // Check auth session
-    if (isAuthenticated()) {
-      showDashboard();
-    } else {
-      showLogin();
-    }
-
     setupEventListeners();
+
+    try {
+      const access = await checkAdminAccess();
+      if (access.isAdmin) {
+        showDashboard();
+      } else {
+        if (access.user) await window.GravoraSupabase.getClient().auth.signOut();
+        showLogin();
+      }
+    } catch (error) {
+      showLogin();
+      setLoginError('Could not verify administrator access. Apply the database migration and try again.');
+      console.error('[Gravora Admin] Auth verification failed:', error);
+    }
   }
 
-  function isAuthenticated() {
-    return sessionStorage.getItem('gravora_admin_session') === 'true';
+  async function checkAdminAccess() {
+    const supabase = window.GravoraSupabase?.getClient();
+    if (!supabase) return { isAdmin: false, user: null };
+
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session) return { isAdmin: false, user: null };
+
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user || null;
+    if (!user) return { isAdmin: false, user: null };
+
+    const { data: membership, error: membershipError } = await supabase
+      .from('gravora_admins')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (membershipError) throw membershipError;
+    return { isAdmin: !!membership, user };
+  }
+
+  window.GravoraAdminSecurity = {
+    assert: async function() {
+      const access = await checkAdminAccess();
+      if (!access.isAdmin) throw new Error('This Supabase Auth account is not authorized as a Gravora administrator.');
+      return window.GravoraSupabase.getClient();
+    }
+  };
+
+  function setLoginError(message) {
+    const errorEl = document.getElementById('loginErrorNotice');
+    if (!errorEl) return;
+    errorEl.textContent = message || '';
+    errorEl.style.display = message ? 'block' : 'none';
   }
 
   function showLogin() {
@@ -43,129 +82,71 @@
   function showDashboard() {
     if (loginSection) loginSection.style.display = 'none';
     if (dashboardSection) dashboardSection.style.display = 'block';
-
-    updateConnectionStatusBadge();
+    updateConnectionStatusBadge(true);
     populateProductFilterDropdown();
     loadAllReviews();
+    window.GravoraAdminProducts?.loadCatalogData?.();
   }
 
   function setupEventListeners() {
-    // Login form submit
-    const loginForm = document.getElementById('adminLoginForm');
-    if (loginForm) {
-      loginForm.addEventListener('submit', handleLogin);
-    }
+    document.getElementById('adminLoginForm')?.addEventListener('submit', handleLogin);
+    document.getElementById('adminLogoutBtn')?.addEventListener('click', handleLogout);
 
-    // Logout button
-    const logoutBtn = document.getElementById('adminLogoutBtn');
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', handleLogout);
-    }
-
-    // Settings Modal
-    const settingsBtn = document.getElementById('adminSettingsBtn');
-    if (settingsBtn) {
-      settingsBtn.addEventListener('click', openSettingsModal);
-    }
-
-    // Search input debounce
     const searchInput = document.getElementById('adminSearchInput');
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value.toLowerCase().trim();
-        renderFilteredReviews();
-      });
-    }
-
-    // Product filter
-    const productSelect = document.getElementById('adminProductSelect');
-    if (productSelect) {
-      productSelect.addEventListener('change', (e) => {
-        filterProduct = e.target.value;
-        renderFilteredReviews();
-      });
-    }
-
-    // Rating filter
-    const ratingSelect = document.getElementById('adminRatingSelect');
-    if (ratingSelect) {
-      ratingSelect.addEventListener('change', (e) => {
-        filterRating = e.target.value;
-        renderFilteredReviews();
-      });
-    }
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      renderFilteredReviews();
+    });
+    document.getElementById('adminProductSelect')?.addEventListener('change', (e) => {
+      filterProduct = e.target.value;
+      renderFilteredReviews();
+    });
+    document.getElementById('adminRatingSelect')?.addEventListener('change', (e) => {
+      filterRating = e.target.value;
+      renderFilteredReviews();
+    });
   }
 
-  // =========================================================================
-  // AUTHENTICATION
-  // =========================================================================
   async function handleLogin(e) {
     e.preventDefault();
-    const passkeyInput = document.getElementById('adminPasskeyInput');
-    const emailInput = document.getElementById('adminEmailInput');
-    const enteredPass = passkeyInput?.value?.trim();
-    const enteredEmail = emailInput?.value?.trim();
-    const errorEl = document.getElementById('loginErrorNotice');
+    const submitButton = document.querySelector('#adminLoginForm button[type="submit"]');
+    const email = document.getElementById('adminEmailInput')?.value?.trim();
+    const password = document.getElementById('adminPasswordInput')?.value;
+    if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Signing in?'; }
+    setLoginError('');
 
-    const cfg = window.GRAVORA_SUPABASE_CONFIG;
-    const validPass = cfg.adminPasskey || 'gravora@2026';
+    try {
+      const supabase = window.GravoraSupabase?.getClient();
+      if (!supabase) throw new Error('Supabase is not configured for this site.');
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      if (!data?.session || !data?.user) throw new Error('Supabase did not create an authenticated session.');
 
-    // 1. Check Passkey Login
-    if (enteredPass && (enteredPass === validPass || enteredPass === 'gravora@admin2026')) {
-      sessionStorage.setItem('gravora_admin_session', 'true');
-      sessionStorage.setItem('gravora_admin_user', 'Gravora Store Administrator');
-      window.GravoraSupabase?.setAdminPasskey(enteredPass);
-      if (errorEl) errorEl.style.display = 'none';
-      showDashboard();
-      return;
-    }
-
-    // 2. Check Supabase Auth Email/Password if cloud is configured
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase && enteredEmail && enteredPass) {
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: enteredEmail,
-          password: enteredPass
-        });
-
-        if (!error && data?.session) {
-          sessionStorage.setItem('gravora_admin_session', 'true');
-          sessionStorage.setItem('gravora_admin_user', data.user.email);
-          if (errorEl) errorEl.style.display = 'none';
-          showDashboard();
-          return;
-        }
-      } catch (err) {
-        console.warn('Supabase Auth error:', err);
+      const access = await checkAdminAccess();
+      if (!access.isAdmin) {
+        await supabase.auth.signOut();
+        throw new Error('This account is not in the Gravora administrator allowlist.');
       }
-    }
-
-    if (errorEl) {
-      errorEl.textContent = 'Invalid administrator passkey or credentials. Please try again.';
-      errorEl.style.display = 'block';
+      document.getElementById('adminPasswordInput').value = '';
+      showDashboard();
+    } catch (error) {
+      setLoginError(error.message || 'Administrator sign-in failed.');
+    } finally {
+      if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'Sign in securely'; }
     }
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem('gravora_admin_session');
-    sessionStorage.removeItem('gravora_admin_user');
-    sessionStorage.removeItem('gravora_admin_passkey');
-    window.GravoraSupabase?.getClient()?.auth.signOut();
-    showLogin();
+  async function handleLogout() {
+    try { await window.GravoraSupabase?.getClient()?.auth.signOut(); }
+    finally { allReviews = []; showLogin(); }
   }
 
-  function updateConnectionStatusBadge() {
+  function updateConnectionStatusBadge(ready) {
     const badge = document.getElementById('connectionStatusPill');
     if (!badge) return;
-
-    if (window.GravoraSupabase?.isCloudActive()) {
-      badge.className = 'connection-pill online';
-      badge.innerHTML = `● Supabase Cloud Connected`;
-    } else {
-      badge.className = 'connection-pill local';
-      badge.innerHTML = `● Local Store Mode (Offline / Demo)`;
-    }
+    const active = ready && window.GravoraSupabase?.isCloudActive();
+    badge.className = active ? 'connection-pill online' : 'connection-pill local';
+    badge.textContent = active ? 'Supabase database verified' : 'Supabase database unavailable';
   }
 
   function populateProductFilterDropdown() {
@@ -183,324 +164,83 @@
   // =========================================================================
   // DATA FETCHING & SYNCHRONIZATION
   // =========================================================================
-  async function migrateLocalReviewsToSupabase(supabase, existingCloudReviews) {
-    if (!supabase) return 0;
-    let migratedCount = 0;
-    const keysToClean = [];
-    const bucketName = window.GRAVORA_SUPABASE_CONFIG?.storageBucket || 'review-photos';
-    const passkey = window.GravoraSupabase.getAdminPasskey();
-
-    const uploadDataUrlIfNeeded = async (url, productId, idx) => {
-      if (!url || typeof url !== 'string' || !url.startsWith('data:')) return url;
-      try {
-        const res = await fetch(url);
-        const blob = await res.blob();
-        const filePath = `${productId}/migrated_${Date.now()}_${idx}.jpg`;
-        const { data: upData, error: upErr } = await supabase.storage
-          .from(bucketName)
-          .upload(filePath, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
-        if (!upErr && upData) {
-          const { data: pub } = supabase.storage.from(bucketName).getPublicUrl(filePath);
-          if (pub && pub.publicUrl) return pub.publicUrl;
-        }
-      } catch (e) {
-        console.warn('[Admin] Failed to migrate local photo to storage:', e);
-      }
-      return null;
-    };
-
-    const migrateItem = async (item, productId, targetStatus) => {
-      const author = item.author || item.customer_name || 'Customer';
-      const rating = parseInt(item.rating, 10) || 5;
-      const comment = item.comment || '';
-      const isDup = existingCloudReviews.some(c =>
-        c.productId === productId &&
-        (c.author || '').toLowerCase() === author.toLowerCase() &&
-        c.rating === rating &&
-        (c.comment || '') === comment
-      );
-      if (isDup) return;
-
-      const rawPhotos = item.photos || item.photo_urls || [];
-      const cloudPhotos = [];
-      for (let i = 0; i < rawPhotos.length; i++) {
-        const uploaded = await uploadDataUrlIfNeeded(rawPhotos[i], productId, i);
-        if (uploaded) cloudPhotos.push(uploaded);
-      }
-
-      const { data: inserted, error: insErr } = await supabase
-        .from('reviews')
-        .insert([{
-          product_id: productId,
-          customer_name: author,
-          city: item.city || item.location || '',
-          variant: item.variant || '',
-          rating: rating,
-          headline: item.headline || item.title || '',
-          comment: comment,
-          photo_urls: cloudPhotos,
-          status: 'pending',
-          is_verified_purchase: false,
-          helpful_count: item.helpful || item.helpful_count || 0
-        }])
-        .select('id')
-        .single();
-
-      if (!insErr && inserted) {
-        migratedCount++;
-        if (targetStatus === 'approved' || item.verified || item.is_verified_purchase || item.adminReply) {
-          await supabase.rpc('admin_moderate_review', {
-            p_passkey: passkey,
-            p_review_id: inserted.id,
-            p_status: targetStatus,
-            p_is_verified: !!(item.verified || item.is_verified_purchase),
-            p_admin_reply: item.adminReply || item.admin_reply || null,
-            p_admin_reply_at: item.adminReplyAt || item.admin_reply_at || null
-          });
-        }
-      }
-    };
-
-    try {
-      const pendingRaw = localStorage.getItem('gravora_pending_reviews');
-      if (pendingRaw) {
-        const list = JSON.parse(pendingRaw);
-        if (Array.isArray(list)) {
-          for (const r of list) {
-            await migrateItem(r, r.product_id || r.productId, r.status || 'pending');
-          }
-        }
-        keysToClean.push('gravora_pending_reviews');
-      }
-
-      const products = window.GRAVORA_PRODUCTS || [];
-      for (const p of products) {
-        const appKey = 'gravora_approved_reviews_' + p.id;
-        const appRaw = localStorage.getItem(appKey);
-        if (appRaw) {
-          const list = JSON.parse(appRaw);
-          if (Array.isArray(list)) {
-            for (const r of list) {
-              await migrateItem(r, p.id, 'approved');
-            }
-          }
-          keysToClean.push(appKey);
-        }
-      }
-
-      keysToClean.forEach(k => localStorage.removeItem(k));
-    } catch (e) {
-      console.warn('[Admin] Local review migration error:', e);
-    }
-
-    return migratedCount;
-  }
-
   async function loadAllReviews() {
     const listContainer = document.getElementById('adminReviewsList');
-    if (listContainer) {
-      listContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--admin-muted);">Loading customer reviews...</div>';
-    }
-
-    let cloudReviews = [];
-    const supabase = window.GravoraSupabase?.getClient();
     const setupBanner = document.getElementById('supabaseSetupBanner');
+    if (listContainer) listContainer.innerHTML = '<div style="text-align:center;padding:40px;color:var(--admin-muted)">Loading reviews from Supabase?</div>';
 
-    if (supabase) {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        let data = null;
-        let error = null;
-
-        // Try secure admin RPC first (works for both Passkey & Supabase Auth admins)
-        const rpcRes = await supabase.rpc('admin_get_reviews', { p_passkey: passkey });
-        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
-          data = rpcRes.data;
-          if (setupBanner) setupBanner.style.display = 'none';
-        } else {
-          // Check if schema/RPC is missing
-          const code = rpcRes.error?.code || '';
-          const msg = rpcRes.error?.message || '';
-          if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || msg.includes('Could not find')) {
-            if (setupBanner) setupBanner.style.display = 'block';
-          }
-          // Fallback to direct table select (for Supabase Auth authenticated admins)
-          const tblRes = await supabase
-            .from('reviews')
-            .select('*')
-            .order('created_at', { ascending: false });
-          data = tblRes.data;
-          error = tblRes.error;
-        }
-
-        if (!error && Array.isArray(data)) {
-          cloudReviews = data.map(r => ({
-            id: r.id,
-            productId: r.product_id,
-            author: r.customer_name,
-            city: r.city || '',
-            variant: r.variant || '',
-            rating: parseInt(r.rating, 10) || 5,
-            headline: r.headline || '',
-            comment: r.comment || '',
-            photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
-            status: r.status || 'pending',
-            isVerified: !!r.is_verified_purchase,
-            adminReply: r.admin_reply,
-            adminReplyAt: r.admin_reply_at,
-            createdAt: r.created_at,
-            source: 'cloud'
-          }));
-
-          // One-time migration of any genuine local-only reviews into Supabase
-          const migrated = await migrateLocalReviewsToSupabase(supabase, cloudReviews);
-          if (migrated > 0) {
-            showAdminToast(`✔ Migrated ${migrated} local review(s) to Supabase Cloud!`);
-            return loadAllReviews();
-          }
-        }
-      } catch (err) {
-        console.warn('[Admin] Cloud fetch failed, falling back to local storage:', err);
-      }
-    }
-
-    // Also fetch local storage reviews
-    let localReviews = [];
     try {
-      // 1. Pending reviews in local queue
-      const pendingRaw = localStorage.getItem('gravora_pending_reviews');
-      if (pendingRaw) {
-        const parsed = JSON.parse(pendingRaw);
-        localReviews = parsed.map(r => ({
-          id: r.id,
-          productId: r.product_id,
-          author: r.customer_name,
-          city: r.city || '',
-          variant: r.variant || '',
-          rating: parseInt(r.rating, 10) || 5,
-          headline: r.headline || '',
-          comment: r.comment || '',
-          photos: r.photo_urls || [],
-          status: r.status || 'pending',
-          isVerified: !!r.is_verified_purchase,
-          adminReply: r.admin_reply || null,
-          adminReplyAt: r.admin_reply_at || null,
-          createdAt: r.created_at || new Date().toISOString(),
-          source: 'local'
-        }));
+      const supabase = await window.GravoraAdminSecurity.assert();
+      const { data, error } = await supabase
+        .from('reviews')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+
+      allReviews = await Promise.all((data || []).map(async (row) => {
+        const photoPaths = Array.isArray(row.photo_urls) ? row.photo_urls : [];
+        const signedUrls = await window.GravoraSupabase.signStoragePaths('review-photos', photoPaths, 3600);
+        const photos = photoPaths
+          .map((path, index) => ({ path, url: signedUrls[index] }))
+          .filter(photo => !!photo.url);
+        return {
+          id: row.id,
+          productId: row.product_id,
+          author: row.customer_name,
+          city: row.city || '',
+          variant: row.variant || '',
+          rating: Number(row.rating) || 0,
+          headline: row.headline || '',
+          comment: row.comment || '',
+          photoPaths,
+          photos,
+          status: row.status,
+          isVerified: !!row.is_verified_purchase,
+          adminReply: row.admin_reply || '',
+          adminReplyAt: row.admin_reply_at,
+          createdAt: row.created_at,
+          approvedAt: row.approved_at || null
+        };
+      }));
+
+      if (setupBanner) setupBanner.style.display = 'none';
+      updateConnectionStatusBadge(true);
+      updateKpiStats();
+      renderFilteredReviews();
+      return true;
+    } catch (error) {
+      allReviews = [];
+      if (setupBanner) {
+        setupBanner.style.display = 'block';
+        const reason = document.getElementById('supabaseSetupReason');
+        if (reason) reason.textContent = `Supabase could not load the review queue (${error.message || 'database request failed'}). Apply the Gravora migration, then check Auth membership and RLS policies.`;
       }
-
-      // 1b. Check for legacy submitted reviews and add to pending queue
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('gravora_user_reviews_')) {
-          const productId = k.replace('gravora_user_reviews_', '');
-          const val = localStorage.getItem(k);
-          if (val) {
-            try {
-              const list = JSON.parse(val);
-              if (Array.isArray(list)) {
-                list.forEach(r => {
-                  if (!localReviews.some(x => x.id === r.id)) {
-                    localReviews.push({
-                      id: r.id,
-                      productId: productId,
-                      author: r.author || 'Customer',
-                      city: r.location || '',
-                      variant: r.variant || '',
-                      rating: parseInt(r.rating, 10) || 5,
-                      headline: r.title || '',
-                      comment: r.comment || '',
-                      photos: r.photos || [],
-                      status: 'pending', // Requires admin approval!
-                      isVerified: false,
-                      adminReply: null,
-                      adminReplyAt: null,
-                      createdAt: r.date && r.date !== 'Just now' ? r.date : new Date().toISOString(),
-                      source: 'local'
-                    });
-                  }
-                });
-              }
-            } catch (e) {}
-          }
-        }
-      }
-
-      // 2. Locally approved reviews across products
-      const products = window.GRAVORA_PRODUCTS || [];
-      products.forEach(p => {
-        const approvedKey = 'gravora_approved_reviews_' + p.id;
-        const appRaw = localStorage.getItem(approvedKey);
-        if (appRaw) {
-          const parsed = JSON.parse(appRaw);
-          parsed.forEach(r => {
-            localReviews.push({
-              id: r.id,
-              productId: p.id,
-              author: r.author,
-              city: r.location || '',
-              variant: r.variant || '',
-              rating: parseInt(r.rating, 10) || 5,
-              headline: r.title || '',
-              comment: r.comment || '',
-              photos: r.photos || [],
-              status: 'approved',
-              isVerified: r.verified !== false,
-              adminReply: r.adminReply || null,
-              adminReplyAt: r.adminReplyAt || null,
-              createdAt: r.createdAt || new Date().toISOString(),
-              source: 'local'
-            });
-          });
-        }
-      });
-    } catch (e) {}
-
-    // Deduplicate
-    const map = new Map();
-    [...cloudReviews, ...localReviews].forEach(r => {
-      if (!map.has(r.id)) map.set(r.id, r);
-    });
-
-    allReviews = Array.from(map.values());
-
-    updateKpiStats();
-    renderFilteredReviews();
+      updateConnectionStatusBadge(false);
+      ['statTotalReviews', 'statPendingCount', 'statApprovedCount', 'statRejectedCount', 'statCustomerPhotos', 'statAvgRating'].forEach(id => setElText(id, '?'));
+      if (listContainer) listContainer.innerHTML = '<div class="empty-admin-queue"><h3>Review data is unavailable</h3><p>The dashboard did not load customer records. No local browser copy was used.</p></div>';
+      console.error('[Gravora Admin] Supabase review fetch failed:', error);
+      return false;
+    }
   }
 
-  // Update KPI counters
+  // Dashboard totals are computed only from the authenticated database result.
   function updateKpiStats() {
-    let pendingCount = 0;
-    let approvedCount = 0;
-    let totalPhotos = 0;
-    let ratingSum = 0;
-    let ratedCount = 0;
-
-    allReviews.forEach(r => {
-      if (r.status === 'pending') pendingCount++;
-      if (r.status === 'approved') {
-        approvedCount++;
-        ratingSum += r.rating;
-        ratedCount++;
-      }
-      if (r.photos && r.photos.length > 0) {
-        totalPhotos += r.photos.length;
-      }
-    });
-
-    const avg = ratedCount > 0 ? (ratingSum / ratedCount).toFixed(1) : '5.0';
+    const pendingCount = allReviews.filter(review => review.status === 'pending').length;
+    const approved = allReviews.filter(review => review.status === 'approved');
+    const rejectedCount = allReviews.filter(review => review.status === 'rejected').length;
+    const ratingSum = approved.reduce((sum, review) => sum + (Number(review.rating) || 0), 0);
+    const average = approved.length ? (ratingSum / approved.length).toFixed(1) : 'No ratings yet';
+    const approvedPhotoCount = approved.reduce((sum, review) => sum + (review.photoPaths?.length || 0), 0);
 
     setElText('statTotalReviews', allReviews.length);
     setElText('statPendingCount', pendingCount);
-    setElText('statApprovedCount', approvedCount);
-    setElText('statAvgRating', avg);
-    setElText('statCustomerPhotos', totalPhotos);
-
-    // Tab badges
+    setElText('statApprovedCount', approved.length);
+    setElText('statRejectedCount', rejectedCount);
+    setElText('statAvgRating', average);
+    setElText('statCustomerPhotos', approvedPhotoCount);
     setElText('tabBadgePending', pendingCount);
-    setElText('tabBadgeApproved', approvedCount);
-    setElText('tabBadgeRejected', allReviews.filter(r => r.status === 'rejected').length);
+    setElText('tabBadgeApproved', approved.length);
+    setElText('tabBadgeRejected', rejectedCount);
     setElText('tabBadgeAll', allReviews.length);
     setElText('viewBadgePendingReviews', `${pendingCount} pending`);
   }
@@ -621,9 +361,10 @@
           ${r.photos && r.photos.length > 0 ? `
             <div style="font-size: 0.75rem; font-weight: 700; color: var(--admin-muted); text-transform: uppercase; margin-bottom: 6px;">Customer Uploaded Photos (${r.photos.length})</div>
             <div class="customer-photos-admin-row">
-              ${r.photos.map(pUrl => `
-                <div class="customer-photo-item" onclick="zoomCustomerPhoto('${pUrl}')" title="Click to enlarge photo">
-                  <img src="${pUrl}" alt="Customer photo" loading="lazy">
+              ${r.photos.map(photo => `
+                <div class="customer-photo-item" onclick="zoomCustomerPhoto('${escapeHtml(photo.url)}')" title="Click to enlarge photo">
+                  <img src="${escapeHtml(photo.url)}" alt="Customer photo" loading="lazy">
+                  <button type="button" class="customer-photo-remove" onclick="event.stopPropagation(); removeReviewPhoto('${r.id}', '${escapeHtml(photo.path)}', this)">Remove photo</button>
                 </div>
               `).join('')}
             </div>
@@ -637,7 +378,7 @@
             </div>
             <textarea class="reply-textarea" id="replyInput_${r.id}" rows="2" placeholder="Write a public response as Gravora Handcrafted Team...">${escapeHtml(r.adminReply || '')}</textarea>
             <div style="text-align: right;">
-              <button class="reply-btn" onclick="saveAdminReply('${r.id}')">Save Official Reply</button>
+              <button class="reply-btn" onclick="saveAdminReply('${r.id}', this)">Save Official Reply</button>
             </div>
           </div>
 
@@ -645,33 +386,33 @@
           <div class="moderation-actions-row">
             <!-- Verified Buyer Toggle -->
             <label class="verified-toggle-wrap">
-              <input type="checkbox" id="verifyCheck_${r.id}" ${r.isVerified ? 'checked' : ''} onchange="toggleVerifiedBuyer('${r.id}', this.checked)">
+              <input type="checkbox" id="verifyCheck_${r.id}" ${r.isVerified ? 'checked' : ''} onchange="toggleVerifiedBuyer('${r.id}', this.checked, this)">
               <span>Mark as Verified Buyer</span>
             </label>
 
             <!-- Status Buttons Group -->
             <div class="moderation-buttons-group">
               ${!isApproved ? `
-                <button class="btn-approve" onclick="updateReviewStatus('${r.id}', 'approved')">
+                <button class="btn-approve" onclick="updateReviewStatus('${r.id}', 'approved', this)">
                   Approve Review ✓
                 </button>
               ` : `
-                <button class="btn-reject" onclick="updateReviewStatus('${r.id}', 'rejected')">
+                <button class="btn-reject" onclick="updateReviewStatus('${r.id}', 'rejected', this)">
                   Revoke Approval ✕
                 </button>
               `}
 
               ${!isRejected ? `
-                <button class="btn-reject" onclick="updateReviewStatus('${r.id}', 'rejected')">
+                <button class="btn-reject" onclick="updateReviewStatus('${r.id}', 'rejected', this)">
                   Reject ✕
                 </button>
               ` : `
-                <button class="btn-approve" onclick="updateReviewStatus('${r.id}', 'approved')">
+                <button class="btn-approve" onclick="updateReviewStatus('${r.id}', 'approved', this)">
                   Restore & Approve ✓
                 </button>
               `}
 
-              <button class="btn-delete" onclick="deleteReview('${r.id}')" title="Permanently delete spam review">
+              <button class="btn-delete" onclick="deleteReview('${r.id}', this)" title="Permanently delete spam review">
                 Delete Spam 🗑
               </button>
             </div>
@@ -684,230 +425,147 @@
   // =========================================================================
   // MODERATION ACTIONS
   // =========================================================================
-  window.updateReviewStatus = async function(reviewId, newStatus) {
-    const rev = allReviews.find(r => r.id === reviewId);
-    if (!rev) return;
+  async function persistReviewChanges(reviewId, changes) {
+    const supabase = await window.GravoraAdminSecurity.assert();
+    const { data, error } = await supabase
+      .from('reviews')
+      .update(changes)
+      .eq('id', reviewId)
+      .select('*')
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('No database review matched this review ID.');
+    return data;
+  }
 
-    rev.status = newStatus;
+  function setCardBusy(reviewId, button, label) {
+    const card = document.getElementById(`rev_card_${reviewId}`);
+    const controls = card ? Array.from(card.querySelectorAll('button, input, textarea')) : [];
+    const oldButtonHtml = button?.innerHTML;
+    controls.forEach(control => { control.disabled = true; });
+    if (button) button.textContent = label;
+    return () => {
+      if (button && button.isConnected) button.innerHTML = oldButtonHtml;
+      controls.forEach(control => { if (control.isConnected) control.disabled = false; });
+    };
+  }
 
-    // 1. Cloud Supabase update
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase && rev.source === 'cloud') {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        const rpcRes = await supabase.rpc('admin_moderate_review', {
-          p_passkey: passkey,
-          p_review_id: reviewId,
-          p_status: newStatus
-        });
-        if (rpcRes.error) {
-          const { error } = await supabase
-            .from('reviews')
-            .update({ status: newStatus, updated_at: new Date().toISOString() })
-            .eq('id', reviewId);
-          if (error) {
-            console.error('Supabase update error:', error);
-            showAdminToast('⚠ Cloud update failed: ' + (error.message || 'Check Supabase setup'));
-          }
-        }
-      } catch (e) {
-        console.warn('Cloud update error:', e);
-      }
-    }
+  function actionError(action, error) {
+    showAdminToast(`${action} failed. The database change was not confirmed: ${error.message || 'Try again.'}`);
+  }
 
-    // 2. Local storage update
+  window.updateReviewStatus = async function(reviewId, newStatus, button) {
+    const review = allReviews.find(item => item.id === reviewId);
+    if (!review || !['approved', 'rejected', 'pending'].includes(newStatus)) return;
+    const restore = setCardBusy(reviewId, button, newStatus === 'approved' ? 'Approving?' : 'Saving?');
     try {
-      // If approved, add to gravora_approved_reviews_<product_id>
-      const approvedKey = 'gravora_approved_reviews_' + rev.productId;
-      let approvedList = [];
-      const appRaw = localStorage.getItem(approvedKey);
-      if (appRaw) approvedList = JSON.parse(appRaw);
-
-      if (newStatus === 'approved') {
-        if (!approvedList.some(x => x.id === rev.id)) {
-          approvedList.unshift({
-            id: rev.id,
-            author: rev.author,
-            location: rev.city || 'India',
-            rating: rev.rating,
-            date: formatDate(rev.createdAt),
-            verified: rev.isVerified,
-            variant: rev.variant,
-            title: rev.headline,
-            comment: rev.comment,
-            photos: rev.photos,
-            helpful: 0,
-            adminReply: rev.adminReply,
-            adminReplyAt: rev.adminReplyAt
-          });
-          localStorage.setItem(approvedKey, JSON.stringify(approvedList));
-        }
-      } else {
-        // Remove from approved list if rejected
-        approvedList = approvedList.filter(x => x.id !== rev.id);
-        localStorage.setItem(approvedKey, JSON.stringify(approvedList));
+      const row = await persistReviewChanges(review.id, { status: newStatus });
+      if (row.status !== newStatus) throw new Error('Supabase did not return the requested review status.');
+      const refreshed = await loadAllReviews();
+      if (!refreshed) {
+        showAdminToast(`Supabase confirmed the review as ${newStatus}, but the queue refresh failed. Reload the page to verify.`);
+        return;
       }
-
-      // Update pending queue
-      const pendingRaw = localStorage.getItem('gravora_pending_reviews');
-      if (pendingRaw) {
-        let pList = JSON.parse(pendingRaw);
-        pList = pList.filter(x => x.id !== rev.id);
-        localStorage.setItem('gravora_pending_reviews', JSON.stringify(pList));
-      }
-
-      // Clean up from legacy user storage key
-      const legacyKey = 'gravora_user_reviews_' + rev.productId;
-      const legRaw = localStorage.getItem(legacyKey);
-      if (legRaw) {
-        try {
-          const lList = JSON.parse(legRaw).filter(x => x.id !== rev.id);
-          if (lList.length > 0) localStorage.setItem(legacyKey, JSON.stringify(lList));
-          else localStorage.removeItem(legacyKey);
-        } catch (e) {}
-      }
-    } catch (e) {}
-
-    updateKpiStats();
-    renderFilteredReviews();
-    showAdminToast(`Review marked as ${newStatus.toUpperCase()}`);
+      showAdminToast(newStatus === 'approved' ? 'Review approved and confirmed in Supabase.' : `Review marked ${newStatus} in Supabase.`);
+    } catch (error) {
+      actionError(newStatus === 'approved' ? 'Approval' : 'Review update', error);
+    } finally {
+      restore();
+    }
   };
 
-  window.toggleVerifiedBuyer = async function(reviewId, isChecked) {
-    const rev = allReviews.find(r => r.id === reviewId);
-    if (!rev) return;
-
-    rev.isVerified = isChecked;
-
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase && rev.source === 'cloud') {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        const rpcRes = await supabase.rpc('admin_moderate_review', {
-          p_passkey: passkey,
-          p_review_id: reviewId,
-          p_is_verified: isChecked
-        });
-        if (rpcRes.error) {
-          await supabase
-            .from('reviews')
-            .update({ is_verified_purchase: isChecked })
-            .eq('id', reviewId);
-        }
-      } catch (e) {}
-    }
-
-    // Local storage sync
+  window.toggleVerifiedBuyer = async function(reviewId, isChecked, checkbox) {
+    const review = allReviews.find(item => item.id === reviewId);
+    if (!review) return;
+    if (checkbox) checkbox.disabled = true;
     try {
-      const approvedKey = 'gravora_approved_reviews_' + rev.productId;
-      const appRaw = localStorage.getItem(approvedKey);
-      if (appRaw) {
-        const approvedList = JSON.parse(appRaw);
-        const item = approvedList.find(x => x.id === rev.id);
-        if (item) item.verified = isChecked;
-        localStorage.setItem(approvedKey, JSON.stringify(approvedList));
-      }
-    } catch (e) {}
-
-    updateKpiStats();
-    renderFilteredReviews();
-    showAdminToast(isChecked ? 'Verified Buyer badge added' : 'Verified Buyer badge removed');
+      const row = await persistReviewChanges(review.id, { is_verified_purchase: !!isChecked });
+      if (!!row.is_verified_purchase !== !!isChecked) throw new Error('Supabase did not confirm the verified-purchase value.');
+      const refreshed = await loadAllReviews();
+      if (!refreshed) showAdminToast('Verified-purchase status saved, but the dashboard refresh failed. Reload to verify.');
+      else showAdminToast(isChecked ? 'Verified-purchase status saved.' : 'Verified-purchase status removed.');
+    } catch (error) {
+      if (checkbox) checkbox.checked = review.isVerified;
+      actionError('Verified-purchase update', error);
+    } finally {
+      if (checkbox?.isConnected) checkbox.disabled = false;
+    }
   };
 
-  window.saveAdminReply = async function(reviewId) {
-    const rev = allReviews.find(r => r.id === reviewId);
+  window.saveAdminReply = async function(reviewId, button) {
+    const review = allReviews.find(item => item.id === reviewId);
     const textarea = document.getElementById(`replyInput_${reviewId}`);
-    if (!rev || !textarea) return;
-
-    const replyText = textarea.value.trim();
-    rev.adminReply = replyText;
-    rev.adminReplyAt = new Date().toISOString();
-
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase && rev.source === 'cloud') {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        const rpcRes = await supabase.rpc('admin_moderate_review', {
-          p_passkey: passkey,
-          p_review_id: reviewId,
-          p_admin_reply: replyText,
-          p_admin_reply_at: rev.adminReplyAt
-        });
-        if (rpcRes.error) {
-          await supabase
-            .from('reviews')
-            .update({ admin_reply: replyText, admin_reply_at: rev.adminReplyAt })
-            .eq('id', reviewId);
-        }
-      } catch (e) {}
-    }
-
-    // Local storage sync
+    if (!review || !textarea) return;
+    const reply = textarea.value.trim();
+    const restore = setCardBusy(reviewId, button, 'Saving reply?');
     try {
-      const approvedKey = 'gravora_approved_reviews_' + rev.productId;
-      const appRaw = localStorage.getItem(approvedKey);
-      if (appRaw) {
-        const approvedList = JSON.parse(appRaw);
-        const item = approvedList.find(x => x.id === rev.id);
-        if (item) {
-          item.adminReply = replyText;
-          item.adminReplyAt = formatDate(rev.adminReplyAt);
-        }
-        localStorage.setItem(approvedKey, JSON.stringify(approvedList));
-      }
-    } catch (e) {}
-
-    renderFilteredReviews();
-    showAdminToast('Official Gravora response saved');
+      const timestamp = reply ? new Date().toISOString() : null;
+      const row = await persistReviewChanges(review.id, {
+        admin_reply: reply || null,
+        admin_reply_at: timestamp
+      });
+      if ((row.admin_reply || '') !== reply) throw new Error('Supabase did not confirm the official reply.');
+      const refreshed = await loadAllReviews();
+      if (!refreshed) showAdminToast('Reply saved in Supabase, but the dashboard refresh failed. Reload to verify.');
+      else showAdminToast('Official Gravora reply saved in Supabase.');
+    } catch (error) {
+      actionError('Official reply update', error);
+    } finally {
+      restore();
+    }
   };
 
-  window.deleteReview = async function(reviewId) {
-    if (!confirm('Are you sure you want to permanently delete this review? This action cannot be undone.')) {
-      return;
-    }
-
-    const index = allReviews.findIndex(r => r.id === reviewId);
-    if (index === -1) return;
-    const rev = allReviews[index];
-
-    // Supabase delete
-    const supabase = window.GravoraSupabase?.getClient();
-    if (supabase && rev.source === 'cloud') {
-      try {
-        const passkey = window.GravoraSupabase.getAdminPasskey();
-        const rpcRes = await supabase.rpc('admin_delete_review', {
-          p_passkey: passkey,
-          p_review_id: reviewId
-        });
-        if (rpcRes.error) {
-          await supabase
-            .from('reviews')
-            .delete()
-            .eq('id', reviewId);
-        }
-      } catch (e) {}
-    }
-
-    // Local storage delete
+  window.removeReviewPhoto = async function(reviewId, photoPath, button) {
+    const review = allReviews.find(item => item.id === reviewId);
+    if (!review || !review.photoPaths?.includes(photoPath)) return;
+    if (!confirm('Remove this photo from the customer review?')) return;
+    const restore = setCardBusy(reviewId, button, 'Removing?');
     try {
-      const pendingRaw = localStorage.getItem('gravora_pending_reviews');
-      if (pendingRaw) {
-        let pList = JSON.parse(pendingRaw).filter(x => x.id !== reviewId);
-        localStorage.setItem('gravora_pending_reviews', JSON.stringify(pList));
+      const remaining = review.photoPaths.filter(path => path !== photoPath);
+      const row = await persistReviewChanges(review.id, { photo_urls: remaining });
+      const savedPaths = Array.isArray(row.photo_urls) ? row.photo_urls : [];
+      if (savedPaths.includes(photoPath)) throw new Error('Supabase still lists this photo on the review.');
+      let cleanupFailed = false;
+      if (!/^https?:\/\//i.test(photoPath) && !photoPath.startsWith('data:')) {
+        const supabase = await window.GravoraAdminSecurity.assert();
+        const { error } = await supabase.storage.from('review-photos').remove([photoPath]);
+        cleanupFailed = !!error;
       }
+      const refreshed = await loadAllReviews();
+      if (!refreshed) showAdminToast('Photo removal is saved in Supabase, but the dashboard refresh failed.');
+      else showAdminToast(cleanupFailed ? 'Photo removed from the review; private file cleanup needs retry.' : 'Customer photo removed and confirmed in Supabase.');
+    } catch (error) {
+      actionError('Photo moderation', error);
+    } finally {
+      restore();
+    }
+  };
 
-      const approvedKey = 'gravora_approved_reviews_' + rev.productId;
-      const appRaw = localStorage.getItem(approvedKey);
-      if (appRaw) {
-        let aList = JSON.parse(appRaw).filter(x => x.id !== reviewId);
-        localStorage.setItem(approvedKey, JSON.stringify(aList));
+  window.deleteReview = async function(reviewId, button) {
+    if (!confirm('Are you sure you want to permanently delete this review? This action cannot be undone.')) return;
+    const review = allReviews.find(item => item.id === reviewId);
+    if (!review) return;
+    const restore = setCardBusy(reviewId, button, 'Deleting?');
+    try {
+      const supabase = await window.GravoraAdminSecurity.assert();
+      const { data, error } = await supabase.from('reviews').delete().eq('id', review.id).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data || data.id !== review.id) throw new Error('Supabase did not confirm deletion of this review ID.');
+
+      let cleanupFailed = false;
+      const paths = (review.photoPaths || []).filter(path => !/^https?:\/\//i.test(path) && !path.startsWith('data:'));
+      if (paths.length) {
+        const { error: cleanupError } = await supabase.storage.from('review-photos').remove(paths);
+        cleanupFailed = !!cleanupError;
       }
-    } catch (e) {}
-
-    allReviews.splice(index, 1);
-    updateKpiStats();
-    renderFilteredReviews();
-    showAdminToast('Review deleted permanently');
+      const refreshed = await loadAllReviews();
+      if (!refreshed) showAdminToast('Review deletion is confirmed in Supabase, but the dashboard refresh failed.');
+      else showAdminToast(cleanupFailed ? 'Review deleted; private photo cleanup needs retry.' : 'Review deletion confirmed in Supabase.');
+    } catch (error) {
+      actionError('Review deletion', error);
+    } finally {
+      restore();
+    }
   };
 
   // =========================================================================
@@ -927,36 +585,6 @@
     if (modal) modal.classList.remove('active');
     const img = document.getElementById('adminZoomImg');
     if (img) img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
-  };
-
-  function openSettingsModal() {
-    const modal = document.getElementById('adminSettingsModal');
-    if (!modal) return;
-
-    const cfg = window.GRAVORA_SUPABASE_CONFIG;
-    document.getElementById('cfgSupabaseUrl').value = cfg.supabaseUrl;
-    document.getElementById('cfgSupabaseAnonKey').value = cfg.supabaseAnonKey;
-    document.getElementById('cfgAdminPasskey').value = cfg.adminPasskey;
-
-    modal.style.display = 'flex';
-  }
-
-  window.closeSettingsModal = function() {
-    const modal = document.getElementById('adminSettingsModal');
-    if (modal) modal.style.display = 'none';
-  };
-
-  window.saveSupabaseSettings = function(e) {
-    e.preventDefault();
-    const url = document.getElementById('cfgSupabaseUrl').value;
-    const anon = document.getElementById('cfgSupabaseAnonKey').value;
-    const pass = document.getElementById('cfgAdminPasskey').value;
-
-    window.GRAVORA_SUPABASE_CONFIG.saveConfig(url, anon, pass);
-    updateConnectionStatusBadge();
-    closeSettingsModal();
-    showAdminToast('Settings saved. Reloading reviews...');
-    setTimeout(loadAllReviews, 500);
   };
 
   // Toast Helper

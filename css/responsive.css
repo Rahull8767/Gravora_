@@ -776,3 +776,23 @@ pre, code {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Large photographic Shop by Category cards */
+@media (min-width: 1025px) {
+  .categories-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 1024px) {
+  .categories-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 521px) and (max-width: 768px) {
+  .categories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .category-name { font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .category-photo-frame { border-radius: 11px; }
+}
+@media (max-width: 360px) {
+  .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .category-name { font-size: 0.75rem; }
+}
