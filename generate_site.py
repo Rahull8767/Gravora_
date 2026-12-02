@@ -153,19 +153,19 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v20">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v20">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v20"></script>
-  <script src="js/cart.js?v=20261202_v20"></script>
-  <script src="js/wishlist.js?v=20261202_v20"></script>
-  <script src="js/delivery.js?v=20261202_v20"></script>
-  <script src="js/app.js?v=20261202_v20"></script>
-  <script src="js/configurator.js?v=20261202_v20"></script>
+  <script src="data/products.js?v=20261202_v21"></script>
+  <script src="js/cart.js?v=20261202_v21"></script>
+  <script src="js/wishlist.js?v=20261202_v21"></script>
+  <script src="js/delivery.js?v=20261202_v21"></script>
+  <script src="js/app.js?v=20261202_v21"></script>
+  <script src="js/configurator.js?v=20261202_v21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v20"></script>
-  <script src="js/catalog-sync.js?v=20261202_v20"></script>
-  <script src="js/reviews.js?v=20261202_v20"></script>
+  <script src="js/supabase-config.js?v=20261202_v21"></script>
+  <script src="js/catalog-sync.js?v=20261202_v21"></script>
+  <script src="js/reviews.js?v=20261202_v21"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -499,19 +499,20 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v20">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v20">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202_v21">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v21">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v20"></script>
-  <script src="../js/cart.js?v=20261202_v20"></script>
-  <script src="../js/wishlist.js?v=20261202_v20"></script>
-  <script src="../js/delivery.js?v=20261202_v20"></script>
-  <script src="../js/app.js?v=20261202_v20"></script>
-  <script src="../js/configurator.js?v=20261202_v20"></script>
+  <script src="../data/products.js?v=20261202_v21"></script>
+  <script src="../js/cart.js?v=20261202_v21"></script>
+  <script src="../js/wishlist.js?v=20261202_v21"></script>
+  <script src="../js/delivery.js?v=20261202_v21"></script>
+  <script src="../js/app.js?v=20261202_v21"></script>
+  <script src="../js/configurator.js?v=20261202_v21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v20"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v20"></script>
-  <script src="../js/reviews.js?v=20261202_v20"></script>
+  <script src="../js/supabase-config.js?v=20261202_v21"></script>
+  <script src="../js/catalog-sync.js?v=20261202_v21"></script>
+  <script src="../js/reviews.js?v=20261202_v21"></script>
+  <script src="../js/cloud-pdp.js?v=20261202_v21"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1084,19 +1085,19 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v20">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v20">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v21">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v21">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v20"></script>
-  <script src="../../js/cart.js?v=20261202_v20"></script>
-  <script src="../../js/wishlist.js?v=20261202_v20"></script>
-  <script src="../../js/delivery.js?v=20261202_v20"></script>
-  <script src="../../js/app.js?v=20261202_v20"></script>
-  <script src="../../js/configurator.js?v=20261202_v20"></script>
+  <script src="../../data/products.js?v=20261202_v21"></script>
+  <script src="../../js/cart.js?v=20261202_v21"></script>
+  <script src="../../js/wishlist.js?v=20261202_v21"></script>
+  <script src="../../js/delivery.js?v=20261202_v21"></script>
+  <script src="../../js/app.js?v=20261202_v21"></script>
+  <script src="../../js/configurator.js?v=20261202_v21"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v20"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v20"></script>
-  <script src="../../js/reviews.js?v=20261202_v20"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v21"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v21"></script>
+  <script src="../../js/reviews.js?v=20261202_v21"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1337,15 +1338,17 @@ def generate_product_pages():
       if (priceNoteEl) priceNoteEl.textContent = window.GravoraPricing?.getPriceLabel(updated) || 'Price on request';
 
       const labelEl = document.getElementById('selectedVariantLabel');
-      if (labelEl && selectedVariant) labelEl.textContent = selectedVariant.name;
+      const cleanSelName = selectedVariant && window.GravoraConfigurator ? window.GravoraConfigurator.cleanLabel(selectedVariant.name) : (selectedVariant ? selectedVariant.name : '');
+      if (labelEl && selectedVariant) labelEl.textContent = cleanSelName;
 
       const chipsContainer = document.querySelector('.pdp-variant-chips');
       if (chipsContainer && updated.variants && updated.variants.length > 0) {{
         chipsContainer.innerHTML = updated.variants.map(v => {{
           const isActive = selectedVariant && v.id === selectedVariant.id ? 'active' : '';
-          const vImg = v.image ? (v.image.startsWith('http') || v.image.startsWith('data:') ? v.image : `../../${{v.image}}`) : '';
+          const vImg = v.image ? resolvePdpAsset(v.image) : '';
+          const cleanV = window.GravoraConfigurator ? window.GravoraConfigurator.cleanLabel(v.name) : v.name;
           const offsetTag = v.priceOffset ? ` (+₹${{v.priceOffset}})` : '';
-          return `<button type="button" class="variant-chip ${{isActive}}" data-variant-id="${{v.id}}" data-variant-name="${{v.name}}" data-price-offset="${{v.priceOffset || 0}}" data-img="${{vImg}}" onclick="selectProductVariant(this)">${{v.name}}${{offsetTag}}</button>`;
+          return `<button type="button" class="variant-chip ${{isActive}}" data-variant-id="${{v.id}}" data-variant-name="${{cleanV}}" data-price-offset="${{v.priceOffset || 0}}" data-img="${{vImg}}" onclick="selectProductVariant(this)">${{cleanV}}${{offsetTag}}</button>`;
         }}).join('');
       }}
 
@@ -1380,6 +1383,12 @@ def generate_product_pages():
       }};
     }}
 
+    function resolvePdpAsset(u) {{
+      if (!u) return '../../assets/hero-multi-material.jpg';
+      if (u.startsWith('http://') || u.startsWith('https://') || u.startsWith('data:')) return u;
+      return '../../' + u.replace(/^\/+/, '');
+    }}
+
     function initPdpV3Configurator() {{
       const cfg = window.GravoraConfigurator;
       if (!cfg) return;
@@ -1392,7 +1401,7 @@ def generate_product_pages():
         famBlock.style.display = 'block';
         famGrid.innerHTML = siblings.map(s => {{
           const isCurr = s.id === currentProduct.id;
-          const img = (s.images && s.images[0]) ? `../../${{s.images[0].url}}` : '../../assets/hero-multi-material.jpg';
+          const img = resolvePdpAsset(s.images && s.images[0] ? s.images[0].url : '');
           const minP = cfg.getMinPrice(s);
           return `
             <a href="../../products/${{s.slug}}/" class="model-card ${{isCurr ? 'active' : ''}}">
@@ -1433,8 +1442,8 @@ def generate_product_pages():
       const assembledPrice = ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0
         ? Number(ac.assembledPrice)
         : diyPrice + (Number(ac.assembledCharge) || 0);
-      const diyImg = ac.diyImage ? `../../${{ac.diyImage}}` : `../../${{(currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg')}}`;
-      const asmImg = ac.assembledImage ? `../../${{ac.assembledImage}}` : diyImg;
+      const diyImg = resolvePdpAsset(ac.diyImage || (currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg'));
+      const asmImg = resolvePdpAsset(ac.assembledImage || ac.diyImage || (currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg'));
 
       let html = '';
       if (ac.enableDiy !== false) {{
@@ -1481,7 +1490,7 @@ def generate_product_pages():
       const ac = currentProduct.assemblyConfig;
       if (ac) {{
         const targetImg = mode === 'diy' ? ac.diyImage : ac.assembledImage;
-        if (targetImg) updatePdpMainImage(`../../${{targetImg}}`);
+        if (targetImg) updatePdpMainImage(resolvePdpAsset(targetImg));
       }}
       updatePdpPrice();
     }}
@@ -1772,40 +1781,41 @@ def generate_404_page():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v20">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v20">
-  <script src="data/products.js?v=20261202_v20"></script>
+  <title>Loading Creation — GRAVORA</title>
   <script>
-    // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
-    // redirect to the canonical path
     const path = window.location.pathname;
+    const base = path.includes('/Gravora_/') ? '/Gravora_/' : '/';
+    window.GRAVORA_BASE_PATH = base;
     const match = path.match(/\\/products\\/([^\\/]+)/);
-    if (match && match[1] && window.GRAVORA_PRODUCTS) {{
-      const slug = match[1];
-      const p = window.GRAVORA_PRODUCTS.find(x => x.slug === slug || x.id.toLowerCase() === slug.toLowerCase());
-      if (p) {{
-        window.location.replace('/Gravora_/products/' + p.slug + '/');
-      }}
+    if (match && match[1]) {{
+      const slug = decodeURIComponent(match[1]);
+      window.location.replace(base + 'products/?product=' + encodeURIComponent(slug));
     }}
-
-    document.addEventListener('DOMContentLoaded', () => {{
-      if (window.GravoraReviews) {{
-        window.GravoraReviews.syncProductRatings();
-      }}
-    }});
   </script>
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
   <div style="margin: auto; text-align: center; padding: 60px 20px;">
-    <img src="assets/gravora-logo.png" alt="GRAVORA" style="height: 54px; margin: 0 auto 24px;">
-    <h1 style="font-size: 2.5rem; margin-bottom: 12px;">Creation Not Found</h1>
+    <img id="nfLogo" src="assets/gravora-logo.png" alt="GRAVORA" style="height: 54px; margin: 0 auto 24px;" onerror="this.style.display='none'">
+    <h1 style="font-size: 2.25rem; margin-bottom: 12px;">Creation Not Found</h1>
     <p style="color: var(--gray-brown-muted); margin-bottom: 24px;">The page or product link you followed may have moved or been renamed.</p>
     <div style="display: flex; gap: 12px; justify-content: center;">
-      <a href="index.html" class="btn btn-primary">Return to Homepage</a>
-      <a href="products/" class="btn btn-secondary">Explore Catalog</a>
+      <a id="nfHomeLink" href="index.html" class="btn btn-primary">Return to Homepage</a>
+      <a id="nfCatLink" href="products/" class="btn btn-secondary">Explore Catalog</a>
     </div>
   </div>
+  <script>
+    (function() {{
+      const b = window.GRAVORA_BASE_PATH || '/';
+      const logo = document.getElementById('nfLogo');
+      const home = document.getElementById('nfHomeLink');
+      const cat = document.getElementById('nfCatLink');
+      if (logo && b !== '/') logo.src = b + 'assets/gravora-logo.png';
+      if (home) home.href = b + 'index.html';
+      if (cat) cat.href = b + 'products/';
+    }})();
+  </script>
 </body>
 </html>
 """

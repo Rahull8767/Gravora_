@@ -188,6 +188,17 @@
       if (p.manufacturingDays === undefined && bp.manufacturingDays) p.manufacturingDays = bp.manufacturingDays;
     });
 
+    // Clean any legacy inline (+₹...) suffixes on variant names
+    if (window.GravoraConfigurator && typeof window.GravoraConfigurator.cleanLabel === 'function') {
+      products.forEach(p => {
+        if (Array.isArray(p.variants)) {
+          p.variants.forEach(v => {
+            if (v && v.name) v.name = window.GravoraConfigurator.cleanLabel(v.name);
+          });
+        }
+      });
+    }
+
     // Normalize image URLs if helper exists
     if (typeof window.gravoraNormalizeImage === 'function') {
       products.forEach(p => {
