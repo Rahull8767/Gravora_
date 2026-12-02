@@ -9,16 +9,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="admin.css?v=20261202_v18">
-  <link rel="stylesheet" href="admin-mobile.css?v=20261202_v18">
+  <link rel="stylesheet" href="admin.css?v=20261202_v19">
+  <link rel="stylesheet" href="admin-mobile.css?v=20261202_v19">
 
   <!-- Supabase JS Client & Storefront Data -->
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../data/products.js?v=20261202_v18"></script>
-  <script src="../js/supabase-config.js?v=20261202_v18"></script>
-  <script src="admin-reviews.js?v=20261202_v18" defer></script>
-  <script src="admin-products.js?v=20261202_v18" defer></script>
+  <script src="../data/products.js?v=20261202_v19"></script>
+  <script src="../js/configurator.js?v=20261202_v19"></script>
+  <script src="../js/supabase-config.js?v=20261202_v19"></script>
+  <script src="admin-reviews.js?v=20261202_v19" defer></script>
+  <script src="admin-products.js?v=20261202_v19" defer></script>
 </head>
 <body>
 
@@ -367,9 +368,142 @@
             <textarea id="editProdDescription" class="login-input" rows="3"></textarea>
           </div>
 
-          <div class="login-field" style="display: flex; align-items: center; gap: 8px;">
-            <input type="checkbox" id="editProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
-            <label for="editProdPersonalizable" style="margin-bottom: 0; cursor: pointer;">Allow Custom Personalization (Name, Date, Coordinates)</label>
+          <div class="login-field" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
+              <input type="checkbox" id="editProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+              <span>Allow Custom Personalization (Name, Date, Coordinates)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
+              <input type="checkbox" id="editProdFeatured" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+              <span>Featured on Homepage</span>
+            </label>
+          </div>
+
+          <!-- V3 Product Family & Model Hierarchy -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <label style="font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut); display: block; margin-bottom: 8px;">
+              Product Family &amp; Model Grouping (V3)
+            </label>
+            <div class="admin-form-grid-3">
+              <div class="login-field">
+                <label for="editProdFamilySelect">Product Family</label>
+                <select id="editProdFamilySelect" class="login-input" onchange="GravoraAdminProducts.onFamilySelectChange('edit')">
+                  <option value="">None (Standalone Product)</option>
+                </select>
+              </div>
+              <div class="login-field">
+                <label for="editProdModelName">Model Switcher Label</label>
+                <input type="text" id="editProdModelName" class="login-input" placeholder="e.g. Vintage Roadster">
+              </div>
+              <div class="login-field">
+                <label for="editProdMfgDays">Workshop Prep Days</label>
+                <input type="number" id="editProdMfgDays" class="login-input" min="1" max="14" value="2">
+              </div>
+            </div>
+            <div class="login-field" id="editProdNewFamilyWrap" style="display: none;">
+              <label for="editProdNewFamilyName">New Family Name *</label>
+              <input type="text" id="editProdNewFamilyName" class="login-input" placeholder="e.g. Vehicles, Space Rockets">
+            </div>
+          </div>
+
+          <!-- V3 DIY Kit & Assembly Configuration -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px;">
+              <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut); margin: 0; cursor: pointer;">
+                <input type="checkbox" id="editAssemblyEnabled" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);" onchange="GravoraAdminProducts.toggleAssemblyEditor()">
+                Enable DIY Kit vs Fully Assembled Options
+              </label>
+            </div>
+            <div id="editAssemblyFieldsWrap" style="display: none; background: #fbf8f3; border: 1px solid var(--admin-border); border-radius: 8px; padding: 12px;">
+              <div class="admin-form-grid-3">
+                <div class="login-field">
+                  <label for="editAssemblyPricingMode">Pricing Mode</label>
+                  <select id="editAssemblyPricingMode" class="login-input" onchange="GravoraAdminProducts.refreshEditPriceLabel()">
+                    <option value="fixed_charge">Fixed Assembly Charge (+₹)</option>
+                    <option value="independent">Independent DIY &amp; Assembled Prices</option>
+                  </select>
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyDiyPrice">DIY Kit Price (₹)</label>
+                  <input type="number" id="editAssemblyDiyPrice" class="login-input" min="1" step="1" oninput="GravoraAdminProducts.refreshEditPriceLabel()">
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyChargeOrFull" id="editAssemblyChargeLabel">Assembly Charge (₹)</label>
+                  <input type="number" id="editAssemblyChargeOrFull" class="login-input" min="0" step="1" oninput="GravoraAdminProducts.refreshEditPriceLabel()">
+                </div>
+              </div>
+              <div class="admin-form-grid-3">
+                <div class="login-field">
+                  <label for="editAssemblyPrepDays">Extra Assembled Prep Days</label>
+                  <input type="number" id="editAssemblyPrepDays" class="login-input" min="0" max="14" value="2">
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyPieces">Piece Count</label>
+                  <input type="number" id="editAssemblyPieces" class="login-input" min="1" placeholder="e.g. 42">
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyTime">Est. Build Time</label>
+                  <input type="text" id="editAssemblyTime" class="login-input" placeholder="e.g. 60–90 mins">
+                </div>
+              </div>
+              <div class="admin-form-grid-3">
+                <div class="login-field">
+                  <label for="editAssemblyDifficulty">Difficulty</label>
+                  <select id="editAssemblyDifficulty" class="login-input">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Challenging">Challenging</option>
+                  </select>
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyTools">Tools Required</label>
+                  <input type="text" id="editAssemblyTools" class="login-input" placeholder="None needed (interlocking)">
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyPkgSize">Kit Packaging Size</label>
+                  <input type="text" id="editAssemblyPkgSize" class="login-input" placeholder="160 × 160 × 25 mm">
+                </div>
+              </div>
+              <div class="admin-form-grid-2">
+                <div class="login-field">
+                  <label for="editAssemblyTutorial">Video / PDF Tutorial URL (Optional)</label>
+                  <input type="url" id="editAssemblyTutorial" class="login-input" placeholder="https://...">
+                </div>
+                <div class="login-field" style="display: flex; align-items: center; gap: 8px; padding-top: 22px;">
+                  <input type="checkbox" id="editAssemblyGlue" style="width: 17px; height: 17px; accent-color: var(--admin-bronze);">
+                  <label for="editAssemblyGlue" style="margin: 0; cursor: pointer;">Wood Glue Included in DIY Kit</label>
+                </div>
+              </div>
+              <div class="admin-form-grid-2">
+                <div class="login-field">
+                  <label for="editAssemblyDiyPhoto">DIY Kit Photo URL (Optional)</label>
+                  <input type="text" id="editAssemblyDiyPhoto" class="login-input" placeholder="assets/... or https://...">
+                </div>
+                <div class="login-field">
+                  <label for="editAssemblyFullPhoto">Fully Assembled Photo URL (Optional)</label>
+                  <input type="text" id="editAssemblyFullPhoto" class="login-input" placeholder="assets/... or https://...">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- V3 Dynamic Option Groups Builder -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <div>
+                <label style="font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut);">
+                  Custom Option Groups (Wood Finish, Scale, Gift Box, Add-ons)
+                </label>
+                <div style="font-size: 0.75rem; color: var(--admin-muted);">
+                  Build dynamic single-select, dropdown, or multi-select add-on groups with individual price offsets.
+                </div>
+              </div>
+              <button type="button" class="tab-btn" onclick="GravoraAdminProducts.addOptionGroup()" style="padding: 6px 12px; font-size: 0.75rem;">
+                + Add Option Group
+              </button>
+            </div>
+            <div id="editingOptionGroupsContainer"></div>
+            <div id="adminV3LivePreview" style="margin-top: 10px; padding: 10px 12px; background: #f6f1e8; border: 1px dashed var(--admin-bronze); border-radius: 8px; font-size: 0.8125rem; color: var(--admin-walnut);"></div>
           </div>
 
           <!-- Product Photos Section -->
@@ -539,9 +673,37 @@
             <input type="text" id="newProdInitialDesign" class="login-input" placeholder="e.g. Standard Handcrafted Finish">
           </div>
 
-          <div class="login-field" style="display: flex; align-items: center; gap: 8px;">
-            <input type="checkbox" id="newProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
-            <label for="newProdPersonalizable" style="margin-bottom: 0; cursor: pointer;">Allow Custom Personalization (Name, Date, Text)</label>
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="newProdFamilySelect">Product Family (Optional)</label>
+              <select id="newProdFamilySelect" class="login-input" onchange="GravoraAdminProducts.onFamilySelectChange('new')">
+                <option value="">None (Standalone Product)</option>
+              </select>
+            </div>
+            <div class="login-field">
+              <label for="newProdModelName">Model Switcher Label (Optional)</label>
+              <input type="text" id="newProdModelName" class="login-input" placeholder="e.g. Vintage Roadster">
+            </div>
+          </div>
+
+          <div class="login-field" id="newProdNewFamilyWrap" style="display: none;">
+            <label for="newProdNewFamilyName">New Family Name *</label>
+            <input type="text" id="newProdNewFamilyName" class="login-input" placeholder="e.g. Vehicles, Space Rockets">
+          </div>
+
+          <div class="login-field" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
+              <input type="checkbox" id="newProdPersonalizable" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+              <span>Allow Custom Personalization (Name, Date, Text)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
+              <input type="checkbox" id="newProdFeatured" checked style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+              <span>Featured on Homepage</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
+              <input type="checkbox" id="newProdAssemblyEnabled" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
+              <span>Enable DIY Kit vs Assembled (Edit after creating for details)</span>
+            </label>
           </div>
 
           <div class="login-field">

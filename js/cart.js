@@ -93,36 +93,90 @@ window.GravoraCart = {
     }
   },
 
-  addItem: function(product, variant, customization, quantity) {
+  addItem: function(product, variant, customization, quantity, assembly = null, options = {}) {
+    if (!product) return;
     const items = this.getItems();
     const qty = Math.min(50, Math.max(1, Math.floor(Number(quantity)) || 1));
+    const cfg = window.GravoraConfigurator;
+
+    const cleanVarName = (v) => v ? (cfg ? cfg.cleanLabel(v.name) : v.name) : 'Standard';
     const variantId = variant ? variant.id : 'default';
-    const variantName = variant ? variant.name : 'Standard';
-    const variantPriceOffset = variant ? (variant.priceOffset || 0) : 0;
-    const unitPrice = (product.price || 0) + variantPriceOffset;
-    const rawImage = (variant && variant.image) ? variant.image : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
+    const variantName = cleanVarName(variant);
+    const activeAssembly = (product.assemblyConfig?.enabled)
+      ? (assembly || (product.assemblyConfig.enableDiy !== false ? 'diy' : 'assembled'))
+      : null;
+    const assemblyLabel = activeAssembly === 'diy'
+      ? 'Build It Yourself'
+      : (activeAssembly === 'assembled' ? 'Fully Assembled' : '');
+
+    let unitPrice = (Number(product.price) || 0) + (variant ? (Number(variant.priceOffset) || 0) : 0);
+    let extraPrepDays = 0;
+    if (cfg) {
+      const pricing = cfg.calculatePricing(product, {
+        variant,
+        assembly: activeAssembly,
+        options: options || {},
+        customization: customization || {},
+        quantity: qty
+      });
+      unitPrice = pricing.unitPrice;
+      extraPrepDays = pricing.extraPrepDays || 0;
+    }
+
+    const rawImage = (variant && variant.image)
+      ? variant.image
+      : (activeAssembly === 'diy' && product.assemblyConfig?.diyImage)
+        ? product.assemblyConfig.diyImage
+        : (activeAssembly === 'assembled' && product.assemblyConfig?.assembledImage)
+          ? product.assemblyConfig.assembledImage
+          : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
     const itemImage = rawImage.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
 
-    // Create a key based on product ID, variant, and serialized customization to merge duplicates
-    const customKey = customization ? JSON.stringify(customization) : '';
-    const existingIndex = items.findIndex(i => i.productId === product.id && i.variantId === variantId && JSON.stringify(i.customization || {}) === customKey);
+    const configKey = cfg
+      ? cfg.buildConfigSignature(product, { variant, assembly: activeAssembly, options: options || {}, customization: customization || {} })
+      : `${product.id}::${variantId}::${activeAssembly || 'standard'}::${JSON.stringify(customization || {})}`;
+
+    const existingIndex = items.findIndex(i => {
+      if (i.configKey) return i.configKey === configKey;
+      return i.productId === product.id && i.variantId === variantId && (i.assembly || null) === activeAssembly && JSON.stringify(i.customization || {}) === JSON.stringify(customization || {});
+    });
+
+    const optionsSummary = [];
+    if (cfg && options) {
+      const groups = Array.isArray(product.optionGroups) ? product.optionGroups : [];
+      groups.forEach(g => {
+        const sel = options[g.id];
+        if (!sel) return;
+        const ids = Array.isArray(sel) ? sel : [sel];
+        const labels = ids.map(id => (g.choices || []).find(c => c.id === id)?.label || id);
+        if (labels.length > 0) optionsSummary.push(`${g.name}: ${labels.join(', ')}`);
+      });
+    }
 
     if (existingIndex > -1) {
       items[existingIndex].quantity = Math.min(50, items[existingIndex].quantity + qty);
-      items[existingIndex].lineTotal = items[existingIndex].quantity * items[existingIndex].unitPrice;
+      items[existingIndex].unitPrice = unitPrice;
+      items[existingIndex].lineTotal = items[existingIndex].quantity * unitPrice;
     } else {
       items.push({
+        configKey: configKey,
         productId: product.id,
         slug: product.slug,
         name: product.name,
+        modelName: product.modelName || product.name,
         category: product.category,
         material: product.material,
         variantId: variantId,
         variantName: variantName,
+        assembly: activeAssembly,
+        assemblyLabel: assemblyLabel,
+        options: options || {},
+        optionsSummary: optionsSummary,
         customization: customization || {},
         unitPrice: unitPrice,
         quantity: qty,
         lineTotal: unitPrice * qty,
+        extraPrepDays: extraPrepDays,
         image: itemImage,
         isConcept: false
       });
@@ -146,10 +200,17 @@ window.GravoraCart = {
 
   addFromCard: function(product) {
     if (!product) return;
+    const cfg = window.GravoraConfigurator;
+    if (cfg && cfg.isComplexConfigurable(product)) {
+      window.location.href = `${this.getBasePath()}products/${product.slug}/`;
+      return;
+    }
+
     const hasMultipleVariants = Array.isArray(product.variants) && product.variants.length > 1;
     const hasRequiredCustom = Array.isArray(product.personalizationFields) && product.personalizationFields.some(f => f.required);
+    const hasOptionGroups = Array.isArray(product.optionGroups) && product.optionGroups.length > 0;
 
-    if (!hasMultipleVariants && !hasRequiredCustom) {
+    if (!hasMultipleVariants && !hasRequiredCustom && !hasOptionGroups) {
       const defaultVariant = (product.variants && product.variants.length > 0) ? product.variants[0] : null;
       this.addItem(product, defaultVariant, {}, 1);
       return;
@@ -158,7 +219,91 @@ window.GravoraCart = {
     this.openQuickOptionModal(product);
   },
 
-  openQuickOptionModal: function(product) {
+  startBuyNow: function(product, variant, customization, quantity, assembly = null, options = {}, pin = '') {
+    if (!product) return;
+    const cfg = window.GravoraConfigurator;
+    const qty = Math.min(50, Math.max(1, Math.floor(Number(quantity)) || 1));
+    const activeAssembly = (product.assemblyConfig?.enabled)
+      ? (assembly || (product.assemblyConfig.enableDiy !== false ? 'diy' : 'assembled'))
+      : null;
+    const assemblyLabel = activeAssembly === 'diy'
+      ? 'Build It Yourself'
+      : (activeAssembly === 'assembled' ? 'Fully Assembled' : '');
+    const pricing = cfg
+      ? cfg.calculatePricing(product, { variant, assembly: activeAssembly, options: options || {}, customization: customization || {}, quantity: qty })
+      : { unitPrice: (Number(product.price) || 0) + (variant ? (Number(variant.priceOffset) || 0) : 0), totalPrice: 0, extraPrepDays: 0 };
+
+    const rawImage = (variant && variant.image)
+      ? variant.image
+      : (product.images && product.images[0] ? product.images[0].url : 'assets/hero-multi-material.jpg');
+    const itemImage = rawImage.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '');
+
+    const optionsSummary = [];
+    if (cfg && options) {
+      (product.optionGroups || []).forEach(g => {
+        const sel = options[g.id];
+        if (!sel) return;
+        const ids = Array.isArray(sel) ? sel : [sel];
+        const labels = ids.map(id => (g.choices || []).find(c => c.id === id)?.label || id);
+        if (labels.length > 0) optionsSummary.push(`${g.name}: ${labels.join(', ')}`);
+      });
+    }
+
+    const buyNowItem = {
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      modelName: product.modelName || product.name,
+      category: product.category,
+      material: product.material,
+      variantId: variant ? variant.id : 'default',
+      variantName: variant ? (cfg ? cfg.cleanLabel(variant.name) : variant.name) : 'Standard',
+      assembly: activeAssembly,
+      assemblyLabel: assemblyLabel,
+      options: options || {},
+      optionsSummary: optionsSummary,
+      customization: customization || {},
+      unitPrice: pricing.unitPrice,
+      quantity: qty,
+      lineTotal: pricing.unitPrice * qty,
+      extraPrepDays: pricing.extraPrepDays || 0,
+      image: itemImage
+    };
+
+    try {
+      sessionStorage.setItem('gravora_buy_now_item', JSON.stringify(buyNowItem));
+      if (pin) sessionStorage.setItem('gravora_last_pin', pin);
+    } catch (e) {}
+
+    window.location.href = `${this.getBasePath()}checkout.html?mode=buynow`;
+  },
+
+  proceedToCheckout: function() {
+    const items = this.getItems();
+    if (items.length === 0) {
+      alert('Your cart is empty. Please add products to proceed to checkout.');
+      return;
+    }
+    this.closeDrawer();
+    window.location.href = `${this.getBasePath()}checkout.html?mode=cart`;
+  },
+
+  editCartItemOptions: function(index) {
+    const items = this.getItems();
+    const item = items[index];
+    if (!item) return;
+    const prod = (window.GRAVORA_PRODUCTS || []).find(p => p.id === item.productId || p.slug === item.slug);
+    if (!prod) return;
+    const cfg = window.GravoraConfigurator;
+    if (cfg && cfg.isComplexConfigurable(prod)) {
+      this.closeDrawer();
+      window.location.href = `${this.getBasePath()}products/${prod.slug}/`;
+      return;
+    }
+    this.openQuickOptionModal(prod, index, item);
+  },
+
+  openQuickOptionModal: function(product, editIndex = -1, existingItem = null) {
     let modal = document.getElementById('quickCartOptionModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -171,14 +316,16 @@ window.GravoraCart = {
     }
 
     const basePath = this.getBasePath();
+    const cfg = window.GravoraConfigurator;
     const variants = Array.isArray(product.variants) ? product.variants : [];
-    const customFields = Array.isArray(product.personalizationFields) ? product.personalizationFields : [];
+    const customFields = Array.isArray(product.personalizationFields) ? product.personalizationFields.filter(f => f.type !== 'info') : [];
     const escape = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const isEditing = editIndex >= 0 && existingItem;
 
     modal.innerHTML = `
       <div class="modal-box" style="max-width: 460px;">
         <div class="modal-head">
-          <h3 class="modal-title" style="font-size: 1.2rem;">Select Options</h3>
+          <h3 class="modal-title" style="font-size: 1.2rem;">${isEditing ? 'Edit Options' : 'Select Options'}</h3>
           <button type="button" class="modal-close-btn" onclick="GravoraApp.closeModal('quickCartOptionModal')">✕</button>
         </div>
         <div style="font-size: 0.9375rem; font-weight: 600; color: var(--charcoal-ink); margin-bottom: 12px;">${escape(product.name)}</div>
@@ -186,19 +333,27 @@ window.GravoraCart = {
           ${variants.length > 1 ? `
             <div class="checkout-field" style="margin-bottom: 14px;">
               <label for="qo_variant">Design / Variant *</label>
-              <select id="qo_variant" name="variantId" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff;">
-                ${variants.map(v => `<option value="${escape(v.id)}">${escape(v.name)} — ₹${(product.price || 0) + (v.priceOffset || 0)}</option>`).join('')}
+              <select id="qo_variant" name="variantId">
+                ${variants.map(v => {
+                  const vLabel = cfg ? cfg.cleanLabel(v.name) : v.name;
+                  const sel = existingItem && existingItem.variantId === v.id ? 'selected' : '';
+                  return `<option value="${escape(v.id)}" ${sel}>${escape(vLabel)} — ₹${(product.price || 0) + (v.priceOffset || 0)}</option>`;
+                }).join('')}
               </select>
             </div>
           ` : ''}
-          ${customFields.map(f => `
+          ${customFields.map(f => {
+            const fieldKey = f.id || f.name;
+            const prevVal = existingItem?.customization?.[fieldKey] || '';
+            return `
             <div class="checkout-field" style="margin-bottom: 12px;">
-              <label for="qo_cf_${escape(f.name)}">${escape(f.label)}${f.required ? ' *' : ''}</label>
-              <input id="qo_cf_${escape(f.name)}" name="cf_${escape(f.name)}" type="text" placeholder="${escape(f.placeholder || '')}" ${f.maxLength ? `maxlength="${f.maxLength}"` : ''} ${f.required ? 'required' : ''} style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
+              <label for="qo_cf_${escape(fieldKey)}">${escape(f.label)}${f.required ? ' *' : ''}</label>
+              <input id="qo_cf_${escape(fieldKey)}" name="cf_${escape(fieldKey)}" type="text" value="${escape(prevVal)}" placeholder="${escape(f.placeholder || '')}" ${f.maxLength ? `maxlength="${f.maxLength}"` : ''} ${f.required ? 'required' : ''}>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
           <div style="display: flex; gap: 10px; margin-top: 16px;">
-            <button type="submit" class="btn btn-primary" style="flex: 1;">Add to Cart</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1;">${isEditing ? 'Update Cart Item' : 'Add to Cart'}</button>
             <a href="${basePath}products/${escape(product.slug)}/" class="btn btn-ghost">Full Details →</a>
           </div>
         </form>
@@ -214,11 +369,20 @@ window.GravoraCart = {
         const chosenVariant = variants.find(v => v.id === selectedVarId) || variants[0] || null;
         const customization = {};
         customFields.forEach(f => {
-          const val = (fd.get('cf_' + f.name) || '').toString().trim();
-          if (val) customization[f.name] = val;
+          const fieldKey = f.id || f.name;
+          const val = (fd.get('cf_' + fieldKey) || '').toString().trim();
+          if (val) customization[fieldKey] = val;
         });
         window.GravoraApp?.closeModal('quickCartOptionModal');
-        this.addItem(product, chosenVariant, customization, 1);
+        if (isEditing) {
+          const prevQty = existingItem.quantity || 1;
+          const items = this.getItems();
+          items.splice(editIndex, 1);
+          this.saveItems(items);
+          this.addItem(product, chosenVariant, customization, prevQty, existingItem.assembly, existingItem.options);
+        } else {
+          this.addItem(product, chosenVariant, customization, 1);
+        }
       });
     }
 
@@ -470,25 +634,51 @@ window.GravoraCart = {
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";
 
-    container.innerHTML = items.map((item, idx) => `
+    container.innerHTML = items.map((item, idx) => {
+      const customEntries = Object.values(item.customization || {}).filter(v => v);
+      const liveProd = (window.GRAVORA_PRODUCTS || []).find(p => p.id === item.productId || p.slug === item.slug);
+      let priceNotice = '';
+      if (liveProd && window.GravoraConfigurator) {
+        const liveVar = (liveProd.variants || []).find(v => v.id === item.variantId) || liveProd.variants?.[0] || null;
+        const livePricing = window.GravoraConfigurator.calculatePricing(liveProd, {
+          variant: liveVar,
+          assembly: item.assembly,
+          options: item.options || {},
+          customization: item.customization || {},
+          quantity: item.quantity
+        });
+        if (livePricing.unitPrice !== item.unitPrice) {
+          priceNotice = `<div style="font-size: 0.6875rem; color: #b45309; font-weight: 600; margin-top: 2px;">Catalog price updated to ₹${livePricing.unitPrice}</div>`;
+        }
+      } else if (Array.isArray(window.GRAVORA_PRODUCTS) && window.GRAVORA_PRODUCTS.length > 0 && !liveProd) {
+        priceNotice = `<div style="font-size: 0.6875rem; color: #dc2626; font-weight: 600; margin-top: 2px;">Configuration no longer available</div>`;
+      }
+
+      return `
       <div class="drawer-item">
         <img class="drawer-item-img" src="${this.resolveImage(item.image)}" alt="${item.name}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
         <div class="drawer-item-info">
           <h4><a href="${this.getBasePath()}products/${item.slug}/">${item.name}</a></h4>
-          <div class="drawer-item-variant">${item.variantName !== 'Standard' ? item.variantName : item.material}</div>
-          ${Object.values(item.customization || {}).filter(v => v).length > 0 ? `
-            <div class="drawer-item-custom">Personalized: ${Object.values(item.customization).filter(v => v).join(', ')}</div>
-          ` : ''}
+          <div class="drawer-item-variant">
+            ${item.assemblyLabel ? `<b>${item.assemblyLabel}</b> · ` : ''}${item.variantName !== 'Standard' ? item.variantName : item.material}
+          </div>
+          ${Array.isArray(item.optionsSummary) && item.optionsSummary.length > 0 ? `<div class="drawer-item-custom">${item.optionsSummary.join(' · ')}</div>` : ''}
+          ${customEntries.length > 0 ? `<div class="drawer-item-custom">Personalized: ${customEntries.join(', ')}</div>` : ''}
+          ${priceNotice}
           <div class="drawer-item-price">₹${item.lineTotal} <span style="font-size: 0.6875rem; color: var(--gray-brown-muted); font-weight: normal;">(₹${item.unitPrice} each)</span></div>
-          <div class="quantity-control" style="margin-top: 6px; transform: scale(0.85); transform-origin: left center;">
-            <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity - 1})" aria-label="Decrease quantity">-</button>
-            <input class="qty-input" type="text" value="${item.quantity}" readonly>
-            <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity + 1})" aria-label="Increase quantity">+</button>
+          <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
+            <div class="quantity-control" style="transform: scale(0.85); transform-origin: left center;">
+              <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity - 1})" aria-label="Decrease quantity">-</button>
+              <input class="qty-input" type="text" value="${item.quantity}" readonly>
+              <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity + 1})" aria-label="Increase quantity">+</button>
+            </div>
+            <button type="button" onclick="GravoraCart.editCartItemOptions(${idx})" style="background: none; border: none; color: var(--bronze-gold); font-size: 0.75rem; font-weight: 700; cursor: pointer; padding: 0;">Edit Options</button>
           </div>
         </div>
         <button class="drawer-item-remove" onclick="GravoraCart.removeItem(${idx})" aria-label="Remove item" title="Remove">✕</button>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     const subtotalEl = document.getElementById('cartDrawerSubtotal');
     if (subtotalEl) {

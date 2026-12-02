@@ -44,18 +44,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v18">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v19">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v18"></script>
-  <script src="../../js/cart.js?v=20261202_v18"></script>
-  <script src="../../js/wishlist.js?v=20261202_v18"></script>
-  <script src="../../js/delivery.js?v=20261202_v18"></script>
-  <script src="../../js/app.js?v=20261202_v18"></script>
+  <script src="../../data/products.js?v=20261202_v19"></script>
+  <script src="../../js/cart.js?v=20261202_v19"></script>
+  <script src="../../js/wishlist.js?v=20261202_v19"></script>
+  <script src="../../js/delivery.js?v=20261202_v19"></script>
+  <script src="../../js/app.js?v=20261202_v19"></script>
+  <script src="../../js/configurator.js?v=20261202_v19"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v18"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v18"></script>
-  <script src="../../js/reviews.js?v=20261202_v18"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v19"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="../../js/reviews.js?v=20261202_v19"></script>
 </head>
 <body>
   
@@ -181,7 +182,7 @@
       <span>Custom Engraved Wooden Desk Nameplate</span>
     </nav>
 
-    <!-- Product Detail Layout (Left Gallery | Middle Info | Right Buy Box) -->
+    <!-- Balanced 2-Column Product Detail Layout (Left Gallery | Right Configuration & Purchase) -->
     <div class="pdp-grid">
       <!-- 1. Left Image Gallery -->
       <div class="pdp-gallery">
@@ -206,50 +207,41 @@
         </div>
       </div>
 
-      <!-- 2. Middle Product Information -->
+      <!-- 2. Right Product Configuration & Purchase Column -->
       <div class="pdp-info">
-        <div class="pdp-brand-tagline">GRAVORA CRAFTED CREATION</div>
         <h1 class="pdp-title">Custom Engraved Wooden Desk Nameplate</h1>
         <div id="pdpTopRatingSnippet"></div>
-        
-        <div class="pdp-badges-row">
-          <span class="badge badge-available">Available to Order</span> <span class="badge badge-custom">Personalizable</span>
-          <span class="badge badge-material">WOOD</span>
-          <span class="badge" style="background: var(--sand-soft); color: var(--chocolate-dark);">ID: GRV-006</span>
-        </div>
 
-        <div class="pdp-price-box">
+        <div class="pdp-price-box" style="margin: 10px 0 14px;">
           <div class="pdp-price-main">
             <span id="pdpCurrentPrice">₹449</span>
-            <span class="pdp-price-note">From ₹449</span>
           </div>
-          <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 4px;">
-            Inclusive of laser crafting. Delivery charges calculated separately upon WhatsApp order request.
-          </div>
-        </div>
-
-        <div class="pdp-material-banner">
-          <div>🪵</div>
-          <div>
-            <strong>Material:</strong> Premium Walnut Hardwood &amp; Birchwood Veneer
+          <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 2px;">
+            Delivery charges calculated separately at checkout based on your PIN code.
           </div>
         </div>
 
-        <p style="font-size: 0.9375rem; line-height: 1.65; color: var(--charcoal-ink);">
-          Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.
+        <p style="font-size: 0.9375rem; line-height: 1.6; color: var(--charcoal-ink); margin-bottom: 16px;">
+          Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.
         </p>
+
+        <!-- Image-Based Model Switcher (Product Family Siblings) -->
+        <div class="pdp-section-block" id="pdpFamilyModelsBlock" style="display: none;">
+          <div class="pdp-block-title"><span>Choose Model:</span></div>
+          <div class="model-selector-grid" id="pdpModelSelectorGrid"></div>
+        </div>
 
         <!-- Design Variants Selection -->
         
-        <div class="pdp-section-block">
+        <div class="pdp-section-block" id="pdpVariantSection">
           <div class="pdp-block-title">
-            <span>Select Design / Style:</span>
-            <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">3D Layered Mountain & Deer</span>
+            <span>Choose Design / Style:</span>
+            <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">3D Layered Mountain &amp; Deer</span>
           </div>
           <div class="pdp-variant-chips">
             
                 <button type="button" class="variant-chip active" data-variant-id="mountain_3d" data-variant-name="3D Layered Mountain &amp; Deer" data-offset="150" data-img="../../assets/layered-wooden-mountain-nameplate.png" onclick="selectProductVariant(this)">
-                  3D Layered Mountain &amp; Deer
+                  3D Layered Mountain &amp; Deer (+₹150)
                 </button>
                 
                 <button type="button" class="variant-chip " data-variant-id="walnut_minimal" data-variant-name="Solid Walnut Executive" data-offset="0" data-img="../../assets/aarav-designer-walnut-nameplate.png" onclick="selectProductVariant(this)">
@@ -257,12 +249,21 @@
                 </button>
                 
                 <button type="button" class="variant-chip " data-variant-id="two_tone_beveled" data-variant-name="Two-Tone Walnut &amp; Inlaid Birch" data-offset="50" data-img="../../assets/elegant-engraved-wooden-desk-nameplate.png" onclick="selectProductVariant(this)">
-                  Two-Tone Walnut &amp; Inlaid Birch
+                  Two-Tone Walnut &amp; Inlaid Birch (+₹50)
                 </button>
                 
           </div>
         </div>
         
+
+        <!-- Assembly Type Selection (DIY vs Fully Assembled) -->
+        <div class="pdp-section-block" id="pdpAssemblySection" style="display: none;">
+          <div class="pdp-block-title"><span>Choose Assembly Type:</span></div>
+          <div class="assembly-cards-grid" id="pdpAssemblyCards"></div>
+        </div>
+
+        <!-- Dynamic Option Groups (Finish, Material, Size, Shape, Pack, Accessories) -->
+        <div id="pdpOptionGroupsContainer"></div>
 
         <!-- Personalization Fields -->
         
@@ -278,24 +279,82 @@
               
                     <div class="personalization-input-group">
                       <label for="custom_person_name">Full Name</label>
-                      <input type="text" class="personalization-input custom-input" id="custom_person_name" name="person_name" maxlength="25" placeholder="e.g. Rahul Tembhare">
+                      <input type="text" class="personalization-input custom-input" id="custom_person_name" name="person_name" maxlength="25" placeholder="e.g. Rahul Tembhare"  oninput="refreshPdpCreationSummary()">
                       <span style="font-size: 0.6875rem; color: var(--gray-brown-muted);">Primary engraved heading</span>
                     </div>
                     
                     <div class="personalization-input-group">
                       <label for="custom_person_title">Title / Designation</label>
-                      <input type="text" class="personalization-input custom-input" id="custom_person_title" name="person_title" maxlength="30" placeholder="e.g. IoT Engineer / Founder">
+                      <input type="text" class="personalization-input custom-input" id="custom_person_title" name="person_title" maxlength="30" placeholder="e.g. IoT Engineer / Founder"  oninput="refreshPdpCreationSummary()">
                       <span style="font-size: 0.6875rem; color: var(--gray-brown-muted);">Secondary text under the name</span>
                     </div>
                     
             </div>
             
 
-        <!-- Specifications Table -->
-        <div class="pdp-section-block">
-          <div class="pdp-block-title">Product Specifications</div>
+        <!-- Quantity Stepper -->
+        <div class="pdp-section-block" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+          <label style="font-size: 0.8125rem; font-weight: 700; color: var(--charcoal-ink);">Quantity:</label>
+          <div class="quantity-control">
+            <button type="button" class="qty-btn" onclick="stepPdpQuantity(-1)" aria-label="Decrease quantity">-</button>
+            <input type="number" class="qty-input" id="pdpQtyInput" value="1" min="1" max="50" step="1" oninput="onPdpQtyChange(this.value)" onchange="onPdpQtyChange(this.value)">
+            <button type="button" class="qty-btn" onclick="stepPdpQuantity(1)" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+
+        <!-- PIN Code Delivery Checker -->
+        <div class="pin-checker-box" style="margin-top: 12px;">
+          <label for="pdpPinInput">Check Delivery &amp; Timelines:</label>
+          <div class="pin-input-group">
+            <input class="pin-input" id="pdpPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN">
+            <button class="btn btn-secondary btn-sm" id="pdpPinBtn" type="button">Check</button>
+          </div>
+          <div id="pdpPinResult" class="pin-result-msg"></div>
+        </div>
+
+        <!-- Live "Your Creation" Configuration Summary -->
+        <div class="creation-summary-box" id="pdpCreationSummary"></div>
+
+        <!-- Primary Purchase Actions -->
+        <div class="pdp-purchase-actions">
+          <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
+            Add to Cart
+          </button>
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
+            Buy Now ↗
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about Custom Engraved Wooden Desk Nameplate (ID: GRV-006).');">
+            Ask a Question on WhatsApp
+          </button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('Custom Engraved Wooden Desk Nameplate')">
+            Share Product
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIY / Assembly "How It Works" Section (shown dynamically for eligible models) -->
+    <section id="pdpHowItWorksBlock" style="display: none;"></section>
+
+    <!-- Expandable Product Details Accordions -->
+    <section class="pdp-accordions" aria-label="Product details and specifications">
+      <details class="pdp-accordion-item" open>
+        <summary>Product Details</summary>
+        <div class="pdp-accordion-body">
+          <p style="margin-bottom: 8px;">Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.</p>
+          <p style="font-size: 0.75rem; color: var(--gray-brown-muted);">Product ID: GRV-006 · Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.</p>
+        </div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>Dimensions &amp; Materials</summary>
+        <div class="pdp-accordion-body">
           <table class="pdp-specs-table">
             <tbody>
+              <tr><th>Material</th><td>Premium Walnut Hardwood &amp; Birchwood Veneer</td></tr>
               
             <tr>
               <th>Wood Types</th>
@@ -324,77 +383,38 @@
             </tbody>
           </table>
         </div>
+      </details>
 
-        <!-- Craft Transparency Note -->
-        <div class="pdp-section-block" style="background: var(--sand-soft); border-radius: var(--radius-md); padding: 14px; border: 1px solid var(--border-light);">
-          <strong style="font-size: 0.8125rem; color: var(--chocolate-dark); display: block; margin-bottom: 4px;">
-            ⚙️ Workshop & Laser Feasibility Note
-          </strong>
-          <span style="font-size: 0.75rem; color: var(--gray-brown-muted); line-height: 1.5; display: block;">
-            Personalized and assembled on our in-house Creality Falcon A1C (10W blue diode laser) with a working envelope of ~150 × 150 mm. Ready-to-order stock items dispatch in 1–2 days; personalized pieces usually take 2–4 working days.
-          </span>
+      <details class="pdp-accordion-item">
+        <summary>What's Included</summary>
+        <div class="pdp-accordion-body" id="pdpWhatsIncludedBody">
+          <p>Your handcrafted <strong>Custom Engraved Wooden Desk Nameplate</strong>, protective padded packaging, and care instructions.</p>
         </div>
-      </div>
+      </details>
 
-      <!-- 3. Right Sticky Order Box (Amazon-Inspired Buy Box) -->
-      <aside class="pdp-order-box">
-        <div class="order-box-price" id="buyBoxPrice">₹449</div>
-        
-        <div class="order-box-status">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>Personalized and dispatched within 2–4 working days.</span>
+      <details class="pdp-accordion-item" id="pdpAssemblyAccordion" style="display: none;">
+        <summary>Assembly Instructions</summary>
+        <div class="pdp-accordion-body" id="pdpAssemblyAccordionBody"></div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>Shipping &amp; Delivery</summary>
+        <div class="pdp-accordion-body">
+          <p><strong>Nagpur Delivery:</strong> Estimated next-day delivery after order confirmation (subject to personalization or assembly preparation).</p>
+          <p style="margin-top: 6px;"><strong>Pan-India Delivery:</strong> Estimated delivery within 5–7 working days via shock-proof courier packaging.</p>
         </div>
+      </details>
 
-        <!-- Quantity Stepper -->
-        <div>
-          <label style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--charcoal-ink); margin-bottom: 6px;">Quantity:</label>
-          <div class="quantity-control">
-            <button type="button" class="qty-btn" onclick="stepPdpQuantity(-1)" aria-label="Decrease quantity">-</button>
-            <input type="number" class="qty-input" id="pdpQtyInput" value="1" min="1" max="50" step="1" oninput="onPdpQtyChange(this.value)" onchange="onPdpQtyChange(this.value)">
-            <button type="button" class="qty-btn" onclick="stepPdpQuantity(1)" aria-label="Increase quantity">+</button>
-          </div>
+      <details class="pdp-accordion-item">
+        <summary>Care Instructions</summary>
+        <div class="pdp-accordion-body">
+          <p>Wipe gently with a soft, dry cloth. Avoid prolonged direct moisture or harsh chemical cleaners to preserve natural wood grain, leather, and laser-engraved detail.</p>
         </div>
-
-        <!-- PIN Code Delivery Checker -->
-        <div class="pin-checker-box">
-          <label for="pdpPinInput">Check Delivery & Timelines:</label>
-          <div class="pin-input-group">
-            <input class="pin-input" id="pdpPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN">
-            <button class="btn btn-secondary btn-sm" id="pdpPinBtn" type="button">Check</button>
-          </div>
-          <div id="pdpPinResult" class="pin-result-msg"></div>
-        </div>
-
-        <!-- Order Action Buttons -->
-        <button class="btn btn-whatsapp btn-block btn-lg" type="button" onclick="submitPdpWhatsAppOrder()">
-          Order Now on WhatsApp ↗
-        </button>
-
-        <button class="btn btn-primary btn-block" type="button" onclick="addPdpToCart()">
-          Add to Cart
-        </button>
-
-        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about Custom Engraved Wooden Desk Nameplate (ID: GRV-006).');">
-          Ask a Question on WhatsApp 💬
-        </button>
-
-        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.shareProduct('Custom Engraved Wooden Desk Nameplate')">
-          Share Product 🔗
-        </button>
-
-        <!-- Order Box Trust Badges -->
-        <div class="order-box-trust">
-          <span>✔ Direct WhatsApp order confirmation</span>
-          <span>✔ Safe pan-India padded courier dispatch</span>
-          <span>✔ No upfront website credit card payment</span>
-        </div>
-      </aside>
-    </div>
+      </details>
+    </section>
 
     <!-- CUSTOMER RATINGS & VERIFIED REVIEWS SECTION -->
-    <section class="wrap" id="customerReviewsSection">
+    <section id="customerReviewsSection">
       <div id="productReviewsContainer"></div>
     </section>
 
@@ -406,7 +426,7 @@
       </div>
       <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
         
-    <article class="product-card" data-id="GRV-007" data-category="Desk Essentials" data-material="wood" data-price="599" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-007" data-category="Desk Essentials" data-family="" data-material="wood" data-price="599" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="../../products/wooden-desk-organizer-phone-stand/" aria-label="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy">
           <picture><source type="image/webp" srcset="../../assets/webp/engraved-birchwood-desk-organizer-320w.webp 320w, ../../assets/webp/engraved-birchwood-desk-organizer-480w.webp 480w, ../../assets/webp/engraved-birchwood-desk-organizer-768w.webp 768w, ../../assets/webp/engraved-birchwood-desk-organizer-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/engraved-birchwood-desk-organizer-768w.webp" alt="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy" loading="lazy" decoding="async"></picture>
@@ -427,13 +447,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-007'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-009" data-category="Business & Corporate Gifts" data-material="metal" data-price="249" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-009" data-category="Business & Corporate Gifts" data-family="" data-material="metal" data-price="249" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="../../products/engraved-black-metal-card/" aria-label="Engraved Gravora Black Metal Identification Card">
           <picture><source type="image/webp" srcset="../../assets/webp/engraved-gravora-black-metal-card-320w.webp 320w, ../../assets/webp/engraved-gravora-black-metal-card-480w.webp 480w, ../../assets/webp/engraved-gravora-black-metal-card-768w.webp 768w, ../../assets/webp/engraved-gravora-black-metal-card-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/engraved-gravora-black-metal-card-768w.webp" alt="Engraved Gravora Black Metal Identification Card" loading="lazy" decoding="async"></picture>
@@ -460,7 +480,7 @@
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-015" data-category="Home Decor" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-015" data-category="Home Decor" data-family="" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="../../products/laser-cut-wooden-mountain-clock/" aria-label="Laser-Cut Wooden Mountain &amp; Forest Desk Clock">
           <picture><source type="image/webp" srcset="../../assets/webp/laser-cut-wooden-mountain-clock-320w.webp 320w, ../../assets/webp/laser-cut-wooden-mountain-clock-480w.webp 480w, ../../assets/webp/laser-cut-wooden-mountain-clock-768w.webp 768w, ../../assets/webp/laser-cut-wooden-mountain-clock-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/laser-cut-wooden-mountain-clock-768w.webp" alt="Laser-Cut Wooden Mountain &amp; Forest Desk Clock" loading="lazy" decoding="async"></picture>
@@ -499,7 +519,7 @@
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="submitPdpWhatsAppOrder()">Order Now ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now ↗</button>
     </div>
   </div>
 
@@ -577,13 +597,13 @@
           <strong id="cartDrawerSubtotal">₹0</strong>
         </div>
         <div class="drawer-delivery-note">
-          ℹ️ Delivery charges and final payable amount are confirmed by Gravora after checking your delivery PIN on WhatsApp. No payment is collected on this website.
+          ℹ️ Shipping charges pending confirmation based on your delivery PIN. No online payment is collected.
         </div>
-        <button class="btn btn-whatsapp btn-block" onclick="GravoraCart.openCheckoutModal()">
-          Send Order Request on WhatsApp ↗
+        <button class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
+          Proceed to Checkout →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
-          Continue Browsing
+          Continue Shopping
         </button>
       </div>
     </aside>
@@ -857,7 +877,7 @@
 
   <script>
     window.GRAVORA_IMAGE_MAP = {"aarav-designer-walnut-nameplate.png": {"320": "assets/webp/aarav-designer-walnut-nameplate-320w.webp", "480": "assets/webp/aarav-designer-walnut-nameplate-480w.webp", "768": "assets/webp/aarav-designer-walnut-nameplate-768w.webp", "1200": "assets/webp/aarav-designer-walnut-nameplate-1200w.webp", "full": "assets/webp/aarav-designer-walnut-nameplate.webp"}, "artisanal-laser-cut-wood-collection.png": {"320": "assets/webp/artisanal-laser-cut-wood-collection-320w.webp", "480": "assets/webp/artisanal-laser-cut-wood-collection-480w.webp", "768": "assets/webp/artisanal-laser-cut-wood-collection-768w.webp", "1200": "assets/webp/artisanal-laser-cut-wood-collection-1200w.webp", "full": "assets/webp/artisanal-laser-cut-wood-collection.webp"}, "elegant-engraved-wooden-desk-nameplate.png": {"320": "assets/webp/elegant-engraved-wooden-desk-nameplate-320w.webp", "480": "assets/webp/elegant-engraved-wooden-desk-nameplate-480w.webp", "768": "assets/webp/elegant-engraved-wooden-desk-nameplate-768w.webp", "1200": "assets/webp/elegant-engraved-wooden-desk-nameplate-1200w.webp", "full": "assets/webp/elegant-engraved-wooden-desk-nameplate.webp"}, "engraved-birchwood-desk-organizer.png": {"320": "assets/webp/engraved-birchwood-desk-organizer-320w.webp", "480": "assets/webp/engraved-birchwood-desk-organizer-480w.webp", "768": "assets/webp/engraved-birchwood-desk-organizer-768w.webp", "1200": "assets/webp/engraved-birchwood-desk-organizer-1200w.webp", "full": "assets/webp/engraved-birchwood-desk-organizer.webp"}, "engraved-coasters.png": {"320": "assets/webp/engraved-coasters-320w.webp", "480": "assets/webp/engraved-coasters-480w.webp", "768": "assets/webp/engraved-coasters-768w.webp", "1200": "assets/webp/engraved-coasters-1200w.webp", "full": "assets/webp/engraved-coasters.webp"}, "engraved-cricket-legacy-plaque.png": {"320": "assets/webp/engraved-cricket-legacy-plaque-320w.webp", "480": "assets/webp/engraved-cricket-legacy-plaque-480w.webp", "768": "assets/webp/engraved-cricket-legacy-plaque-768w.webp", "1200": "assets/webp/engraved-cricket-legacy-plaque-1200w.webp", "full": "assets/webp/engraved-cricket-legacy-plaque.webp"}, "engraved-cricket-legend-desk-plaque.png": {"320": "assets/webp/engraved-cricket-legend-desk-plaque-320w.webp", "480": "assets/webp/engraved-cricket-legend-desk-plaque-480w.webp", "768": "assets/webp/engraved-cricket-legend-desk-plaque-768w.webp", "1200": "assets/webp/engraved-cricket-legend-desk-plaque-1200w.webp", "full": "assets/webp/engraved-cricket-legend-desk-plaque.webp"}, "engraved-gravora-black-metal-card.png": {"320": "assets/webp/engraved-gravora-black-metal-card-320w.webp", "480": "assets/webp/engraved-gravora-black-metal-card-480w.webp", "768": "assets/webp/engraved-gravora-black-metal-card-768w.webp", "1200": "assets/webp/engraved-gravora-black-metal-card-1200w.webp", "full": "assets/webp/engraved-gravora-black-metal-card.webp"}, "engraved-memories-wooden-keepsake-box.png": {"320": "assets/webp/engraved-memories-wooden-keepsake-box-320w.webp", "480": "assets/webp/engraved-memories-wooden-keepsake-box-480w.webp", "768": "assets/webp/engraved-memories-wooden-keepsake-box-768w.webp", "1200": "assets/webp/engraved-memories-wooden-keepsake-box-1200w.webp", "full": "assets/webp/engraved-memories-wooden-keepsake-box.webp"}, "engraved-mountain-landscape-keychain.png": {"320": "assets/webp/engraved-mountain-landscape-keychain-320w.webp", "480": "assets/webp/engraved-mountain-landscape-keychain-480w.webp", "768": "assets/webp/engraved-mountain-landscape-keychain-768w.webp", "1200": "assets/webp/engraved-mountain-landscape-keychain-1200w.webp", "full": "assets/webp/engraved-mountain-landscape-keychain.webp"}, "engraved-walnut-keychain-on-linen.png": {"320": "assets/webp/engraved-walnut-keychain-on-linen-320w.webp", "480": "assets/webp/engraved-walnut-keychain-on-linen-480w.webp", "768": "assets/webp/engraved-walnut-keychain-on-linen-768w.webp", "1200": "assets/webp/engraved-walnut-keychain-on-linen-1200w.webp", "full": "assets/webp/engraved-walnut-keychain-on-linen.webp"}, "engraved-wooden-coaster-set.png": {"320": "assets/webp/engraved-wooden-coaster-set-320w.webp", "480": "assets/webp/engraved-wooden-coaster-set-480w.webp", "768": "assets/webp/engraved-wooden-coaster-set-768w.webp", "1200": "assets/webp/engraved-wooden-coaster-set-1200w.webp", "full": "assets/webp/engraved-wooden-coaster-set.webp"}, "gravora-cork-coaster-bookmark-set.png": {"320": "assets/webp/gravora-cork-coaster-bookmark-set-320w.webp", "480": "assets/webp/gravora-cork-coaster-bookmark-set-480w.webp", "768": "assets/webp/gravora-cork-coaster-bookmark-set-768w.webp", "1200": "assets/webp/gravora-cork-coaster-bookmark-set-1200w.webp", "full": "assets/webp/gravora-cork-coaster-bookmark-set.webp"}, "gravora-thank-you-display-stand.png": {"320": "assets/webp/gravora-thank-you-display-stand-320w.webp", "480": "assets/webp/gravora-thank-you-display-stand-480w.webp", "768": "assets/webp/gravora-thank-you-display-stand-768w.webp", "1200": "assets/webp/gravora-thank-you-display-stand-1200w.webp", "full": "assets/webp/gravora-thank-you-display-stand.webp"}, "hero-multi-material.jpg": {"320": "assets/webp/hero-multi-material-320w.webp", "480": "assets/webp/hero-multi-material-480w.webp", "768": "assets/webp/hero-multi-material-768w.webp", "1200": "assets/webp/hero-multi-material-1200w.webp", "full": "assets/webp/hero-multi-material.webp"}, "intricate-wooden-mandir-om-detail.png": {"320": "assets/webp/intricate-wooden-mandir-om-detail-320w.webp", "480": "assets/webp/intricate-wooden-mandir-om-detail-480w.webp", "768": "assets/webp/intricate-wooden-mandir-om-detail-768w.webp", "1200": "assets/webp/intricate-wooden-mandir-om-detail-1200w.webp", "full": "assets/webp/intricate-wooden-mandir-om-detail.webp"}, "laser-cut-wooden-decor-collection.png": {"320": "assets/webp/laser-cut-wooden-decor-collection-320w.webp", "480": "assets/webp/laser-cut-wooden-decor-collection-480w.webp", "768": "assets/webp/laser-cut-wooden-decor-collection-768w.webp", "1200": "assets/webp/laser-cut-wooden-decor-collection-1200w.webp", "full": "assets/webp/laser-cut-wooden-decor-collection.webp"}, "laser-cut-wooden-home-organizers.png": {"320": "assets/webp/laser-cut-wooden-home-organizers-320w.webp", "480": "assets/webp/laser-cut-wooden-home-organizers-480w.webp", "768": "assets/webp/laser-cut-wooden-home-organizers-768w.webp", "1200": "assets/webp/laser-cut-wooden-home-organizers-1200w.webp", "full": "assets/webp/laser-cut-wooden-home-organizers.webp"}, "laser-cut-wooden-mountain-clock.png": {"320": "assets/webp/laser-cut-wooden-mountain-clock-320w.webp", "480": "assets/webp/laser-cut-wooden-mountain-clock-480w.webp", "768": "assets/webp/laser-cut-wooden-mountain-clock-768w.webp", "1200": "assets/webp/laser-cut-wooden-mountain-clock-1200w.webp", "full": "assets/webp/laser-cut-wooden-mountain-clock.webp"}, "laser-cut-wooden-temple-model-display.png": {"320": "assets/webp/laser-cut-wooden-temple-model-display-320w.webp", "480": "assets/webp/laser-cut-wooden-temple-model-display-480w.webp", "768": "assets/webp/laser-cut-wooden-temple-model-display-768w.webp", "1200": "assets/webp/laser-cut-wooden-temple-model-display-1200w.webp", "full": "assets/webp/laser-cut-wooden-temple-model-display.webp"}, "laser-cut-wooden-temple-model.png": {"320": "assets/webp/laser-cut-wooden-temple-model-320w.webp", "480": "assets/webp/laser-cut-wooden-temple-model-480w.webp", "768": "assets/webp/laser-cut-wooden-temple-model-768w.webp", "1200": "assets/webp/laser-cut-wooden-temple-model-1200w.webp", "full": "assets/webp/laser-cut-wooden-temple-model.webp"}, "layered-wooden-mountain-nameplate.png": {"320": "assets/webp/layered-wooden-mountain-nameplate-320w.webp", "480": "assets/webp/layered-wooden-mountain-nameplate-480w.webp", "768": "assets/webp/layered-wooden-mountain-nameplate-768w.webp", "1200": "assets/webp/layered-wooden-mountain-nameplate-1200w.webp", "full": "assets/webp/layered-wooden-mountain-nameplate.webp"}, "personalized-puppy-keychain-buddy-tag.png": {"320": "assets/webp/personalized-puppy-keychain-buddy-tag-320w.webp", "480": "assets/webp/personalized-puppy-keychain-buddy-tag-480w.webp", "768": "assets/webp/personalized-puppy-keychain-buddy-tag-768w.webp", "1200": "assets/webp/personalized-puppy-keychain-buddy-tag-1200w.webp", "full": "assets/webp/personalized-puppy-keychain-buddy-tag.webp"}, "romantic-engraved-couple-portrait-plaque.png": {"320": "assets/webp/romantic-engraved-couple-portrait-plaque-320w.webp", "480": "assets/webp/romantic-engraved-couple-portrait-plaque-480w.webp", "768": "assets/webp/romantic-engraved-couple-portrait-plaque-768w.webp", "1200": "assets/webp/romantic-engraved-couple-portrait-plaque-1200w.webp", "full": "assets/webp/romantic-engraved-couple-portrait-plaque.webp"}, "rustic-wooden-home-key-holder.png": {"320": "assets/webp/rustic-wooden-home-key-holder-320w.webp", "480": "assets/webp/rustic-wooden-home-key-holder-480w.webp", "768": "assets/webp/rustic-wooden-home-key-holder-768w.webp", "1200": "assets/webp/rustic-wooden-home-key-holder-1200w.webp", "full": "assets/webp/rustic-wooden-home-key-holder.webp"}, "stone.jpg": {"320": "assets/webp/stone-320w.webp", "480": "assets/webp/stone-480w.webp", "768": "assets/webp/stone-768w.webp", "1200": "assets/webp/stone-1200w.webp", "full": "assets/webp/stone.webp"}, "walnut-coaster-set-engraved-branding.png": {"320": "assets/webp/walnut-coaster-set-engraved-branding-320w.webp", "480": "assets/webp/walnut-coaster-set-engraved-branding-480w.webp", "768": "assets/webp/walnut-coaster-set-engraved-branding-768w.webp", "1200": "assets/webp/walnut-coaster-set-engraved-branding-1200w.webp", "full": "assets/webp/walnut-coaster-set-engraved-branding.webp"}, "warm-wooden-craft-collection.png": {"320": "assets/webp/warm-wooden-craft-collection-320w.webp", "480": "assets/webp/warm-wooden-craft-collection-480w.webp", "768": "assets/webp/warm-wooden-craft-collection-768w.webp", "1200": "assets/webp/warm-wooden-craft-collection-1200w.webp", "full": "assets/webp/warm-wooden-craft-collection.webp"}, "wood.jpg": {"320": "assets/webp/wood-320w.webp", "480": "assets/webp/wood-480w.webp", "768": "assets/webp/wood-768w.webp", "1200": "assets/webp/wood-1200w.webp", "full": "assets/webp/wood.webp"}, "wooden-classic-motorcycle.png": {"320": "assets/webp/wooden-classic-motorcycle-320w.webp", "480": "assets/webp/wooden-classic-motorcycle-480w.webp", "768": "assets/webp/wooden-classic-motorcycle-768w.webp", "1200": "assets/webp/wooden-classic-motorcycle-1200w.webp", "full": "assets/webp/wooden-classic-motorcycle.webp"}, "wooden-dinosaur-skeleton.png": {"320": "assets/webp/wooden-dinosaur-skeleton-320w.webp", "480": "assets/webp/wooden-dinosaur-skeleton-480w.webp", "768": "assets/webp/wooden-dinosaur-skeleton-768w.webp", "1200": "assets/webp/wooden-dinosaur-skeleton-1200w.webp", "full": "assets/webp/wooden-dinosaur-skeleton.webp"}, "wooden-majestic-stag.png": {"320": "assets/webp/wooden-majestic-stag-320w.webp", "480": "assets/webp/wooden-majestic-stag-480w.webp", "768": "assets/webp/wooden-majestic-stag-768w.webp", "1200": "assets/webp/wooden-majestic-stag-1200w.webp", "full": "assets/webp/wooden-majestic-stag.webp"}, "wooden-vintage-roadster.png": {"320": "assets/webp/wooden-vintage-roadster-320w.webp", "480": "assets/webp/wooden-vintage-roadster-480w.webp", "768": "assets/webp/wooden-vintage-roadster-768w.webp", "1200": "assets/webp/wooden-vintage-roadster-1200w.webp", "full": "assets/webp/wooden-vintage-roadster.webp"}};
-    let currentProduct = (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006')) || {"id": "GRV-006", "name": "Custom Engraved Wooden Desk Nameplate", "slug": "custom-wooden-desk-nameplate", "category": "Desk Essentials", "categories": ["Desk Essentials", "Personalized Gifts", "Business & Corporate Gifts"], "materialCategory": "wood", "material": "Premium Walnut Hardwood & Birchwood Veneer", "shortDescription": "Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.", "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.", "price": 449, "currency": "INR", "dimensions": "Approx. 210 × 60 × 45 mm", "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.", "status": "Available to Order", "statusNote": "Personalized and dispatched within 2–4 working days.", "isConcept": false, "isPersonalizable": true, "personalizationFields": [{"id": "person_name", "label": "Full Name", "type": "text", "maxLength": 25, "placeholder": "e.g. Rahul Tembhare", "helpText": "Primary engraved heading"}, {"id": "person_title", "label": "Title / Designation", "type": "text", "maxLength": 30, "placeholder": "e.g. IoT Engineer / Founder", "helpText": "Secondary text under the name"}], "variants": [{"id": "mountain_3d", "name": "3D Layered Mountain & Deer", "priceOffset": 150, "image": "assets/layered-wooden-mountain-nameplate.png"}, {"id": "walnut_minimal", "name": "Solid Walnut Executive", "priceOffset": 0, "image": "assets/aarav-designer-walnut-nameplate.png"}, {"id": "two_tone_beveled", "name": "Two-Tone Walnut & Inlaid Birch", "priceOffset": 50, "image": "assets/elegant-engraved-wooden-desk-nameplate.png"}], "images": [{"url": "assets/layered-wooden-mountain-nameplate.png", "caption": "3D Layered Mountain & Deer Desk Nameplate", "isPrimary": true}, {"url": "assets/aarav-designer-walnut-nameplate.png", "caption": "Minimalist Solid Walnut Carved Nameplate", "isPrimary": false}, {"url": "assets/elegant-engraved-wooden-desk-nameplate.png", "caption": "Two-Tone Executive Nameplate with Inlaid Birch Face", "isPrimary": false}], "featured": true, "giftSection": "personalized", "tags": ["Desk Nameplate", "Office Decor", "Corporate Gifting", "Gifts Under ₹499", "Personalized"], "specifications": {"Wood Types": "American Walnut & Baltic Birch", "Engraving Depth": "0.8mm crisp laser relief", "Finish": "Hand-rubbed natural matte wax-oil finish"}, "deliveryInfo": "Enter PIN code to confirm preparation and transit timeline.", "relatedProductSlugs": ["wooden-desk-organizer-phone-stand", "engraved-black-metal-card", "laser-cut-wooden-mountain-clock"]};
+    let currentProduct = (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006')) || {"id": "GRV-006", "name": "Custom Engraved Wooden Desk Nameplate", "slug": "custom-wooden-desk-nameplate", "category": "Desk Essentials", "categories": ["Desk Essentials", "Personalized Gifts", "Business & Corporate Gifts"], "materialCategory": "wood", "material": "Premium Walnut Hardwood & Birchwood Veneer", "shortDescription": "Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.", "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.", "price": 449, "currency": "INR", "dimensions": "Approx. 210 × 60 × 45 mm", "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.", "status": "Available to Order", "statusNote": "Personalized and dispatched within 2–4 working days.", "isConcept": false, "isPersonalizable": true, "personalizationFields": [{"id": "person_name", "label": "Full Name", "type": "text", "maxLength": 25, "placeholder": "e.g. Rahul Tembhare", "helpText": "Primary engraved heading"}, {"id": "person_title", "label": "Title / Designation", "type": "text", "maxLength": 30, "placeholder": "e.g. IoT Engineer / Founder", "helpText": "Secondary text under the name"}], "variants": [{"id": "mountain_3d", "name": "3D Layered Mountain & Deer", "priceOffset": 150, "image": "assets/layered-wooden-mountain-nameplate.png"}, {"id": "walnut_minimal", "name": "Solid Walnut Executive", "priceOffset": 0, "image": "assets/aarav-designer-walnut-nameplate.png"}, {"id": "two_tone_beveled", "name": "Two-Tone Walnut & Inlaid Birch", "priceOffset": 50, "image": "assets/elegant-engraved-wooden-desk-nameplate.png"}], "images": [{"url": "assets/layered-wooden-mountain-nameplate.png", "caption": "3D Layered Mountain & Deer Desk Nameplate", "isPrimary": true}, {"url": "assets/aarav-designer-walnut-nameplate.png", "caption": "Minimalist Solid Walnut Carved Nameplate", "isPrimary": false}, {"url": "assets/elegant-engraved-wooden-desk-nameplate.png", "caption": "Two-Tone Executive Nameplate with Inlaid Birch Face", "isPrimary": false}], "featured": true, "giftSection": "personalized", "tags": ["Desk Nameplate", "Office Decor", "Corporate Gifting", "Gifts Under ₹499", "Personalized"], "specifications": {"Wood Types": "American Walnut & Baltic Birch", "Engraving Depth": "0.8mm crisp laser relief", "Finish": "Hand-rubbed natural matte wax-oil finish"}, "deliveryInfo": "Enter PIN code to confirm preparation and transit timeline.", "relatedProductSlugs": ["wooden-desk-organizer-phone-stand", "engraved-black-metal-card", "laser-cut-wooden-mountain-clock"], "familyId": "", "modelName": "Custom Engraved Wooden Desk Nameplate", "assemblyConfig": {"enabled": false}, "optionGroups": [], "manufacturingDays": 2};
     const compiledBasePrice = 449;
     let selectedVariant = (currentProduct.variants && currentProduct.variants.length > 0) ? currentProduct.variants[0] : null;
     let currentQty = 1;
@@ -898,7 +918,11 @@
       updatePdpPrice();
     };
 
+    let selectedAssembly = null;
+    let selectedOptions = {};
+
     document.addEventListener('DOMContentLoaded', () => {
+      initPdpV3Configurator();
       // Initialize PIN code checker
       GravoraDelivery.attachPinChecker('pdpPinInput', 'pdpPinBtn', 'pdpPinResult', true);
       updatePdpPrice();
@@ -908,6 +932,202 @@
         window.GravoraReviews.renderProductReviewsSection('GRV-006');
       }
     });
+
+    function getPdpConfigState() {
+      return {
+        variant: selectedVariant,
+        assembly: selectedAssembly,
+        options: selectedOptions,
+        customization: getPdpCustomization(),
+        quantity: currentQty
+      };
+    }
+
+    function initPdpV3Configurator() {
+      const cfg = window.GravoraConfigurator;
+      if (!cfg) return;
+
+      // 1. Product Family Sibling Models
+      const famBlock = document.getElementById('pdpFamilyModelsBlock');
+      const famGrid = document.getElementById('pdpModelSelectorGrid');
+      const siblings = cfg.getFamilySiblings(currentProduct);
+      if (famBlock && famGrid && siblings.length > 1) {
+        famBlock.style.display = 'block';
+        famGrid.innerHTML = siblings.map(s => {
+          const isCurr = s.id === currentProduct.id;
+          const img = (s.images && s.images[0]) ? `../../${s.images[0].url}` : '../../assets/hero-multi-material.jpg';
+          const minP = cfg.getMinPrice(s);
+          return `
+            <a href="../../products/${s.slug}/" class="model-card ${isCurr ? 'active' : ''}">
+              ` + '<img src="' + img + '" alt="' + (s.modelName || s.name) + '" class="model-card-img" loading="lazy">' + `
+              <div class="model-card-meta">
+                <span class="model-card-name">${s.modelName || s.name}</span>
+                <span class="model-card-price">From ₹${minP}</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+      }
+
+      // 2. Assembly Type Selection (DIY vs Fully Assembled)
+      const ac = currentProduct.assemblyConfig;
+      const asmSection = document.getElementById('pdpAssemblySection');
+      const asmGrid = document.getElementById('pdpAssemblyCards');
+      if (ac && ac.enabled && asmSection && asmGrid) {
+        asmSection.style.display = 'block';
+        if (!selectedAssembly) {
+          selectedAssembly = ac.enableDiy !== false ? 'diy' : 'assembled';
+        }
+        renderPdpAssemblyCards();
+        renderPdpHowItWorks();
+      }
+
+      // 3. Dynamic Option Groups
+      renderPdpOptionGroups();
+      refreshPdpCreationSummary();
+    }
+
+    function renderPdpAssemblyCards() {
+      const ac = currentProduct.assemblyConfig;
+      const asmGrid = document.getElementById('pdpAssemblyCards');
+      if (!ac || !ac.enabled || !asmGrid) return;
+
+      const diyPrice = Number(ac.diyPrice) || Number(currentProduct.price) || 0;
+      const assembledPrice = ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0
+        ? Number(ac.assembledPrice)
+        : diyPrice + (Number(ac.assembledCharge) || 0);
+      const diyImg = ac.diyImage ? `../../${ac.diyImage}` : `../../${(currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg')}`;
+      const asmImg = ac.assembledImage ? `../../${ac.assembledImage}` : diyImg;
+
+      let html = '';
+      if (ac.enableDiy !== false) {
+        const piecesTxt = ac.pieces ? `${ac.pieces} pcs` : 'Pre-cut pieces';
+        const durTxt = ac.duration || '30–45 mins';
+        const diffTxt = ac.difficulty || 'Easy–Medium';
+        const glueTxt = ac.glueRequired ? 'Glue required' : (ac.toolsRequired || 'No glue needed');
+        html += `
+          <button type="button" class="assembly-card ${selectedAssembly === 'diy' ? 'active' : ''}" data-assembly="diy" onclick="selectPdpAssembly('diy')">
+            <div class="assembly-card-top">
+              ` + '<img src="' + diyImg + '" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">' + `
+              <div>
+                <div class="assembly-card-title">Build It Yourself</div>
+                <div class="assembly-card-price">₹${diyPrice}</div>
+              </div>
+            </div>
+            <p class="assembly-card-desc">Enjoy building your own creation with precision-cut wooden pieces and an assembly guide.</p>
+            <div class="assembly-card-specs">${piecesTxt} · ${durTxt} · ${diffTxt} · ${glueTxt}</div>
+          </button>
+        `;
+      }
+      if (ac.enableAssembled !== false) {
+        html += `
+          <button type="button" class="assembly-card ${selectedAssembly === 'assembled' ? 'active' : ''}" data-assembly="assembled" onclick="selectPdpAssembly('assembled')">
+            <div class="assembly-card-top">
+              ` + '<img src="' + asmImg + '" alt="Fully Assembled" class="assembly-card-thumb" loading="lazy">' + `
+              <div>
+                <div class="assembly-card-title">Fully Assembled</div>
+                <div class="assembly-card-price">₹${assembledPrice}</div>
+              </div>
+            </div>
+            <p class="assembly-card-desc">Handcrafted and assembled by Gravora, ready to display or gift.</p>
+            <div class="assembly-card-specs">Ready-to-display · Protective packaging${ac.extraPrepDays ? ` · +${ac.extraPrepDays}d prep` : ''}</div>
+          </button>
+        `;
+      }
+      asmGrid.innerHTML = html;
+    }
+
+    function selectPdpAssembly(mode) {
+      selectedAssembly = mode;
+      renderPdpAssemblyCards();
+      renderPdpHowItWorks();
+      const ac = currentProduct.assemblyConfig;
+      if (ac) {
+        const targetImg = mode === 'diy' ? ac.diyImage : ac.assembledImage;
+        if (targetImg) updatePdpMainImage(`../../${targetImg}`);
+      }
+      updatePdpPrice();
+    }
+
+    function renderPdpHowItWorks() {
+      const block = document.getElementById('pdpHowItWorksBlock');
+      const acc = document.getElementById('pdpAssemblyAccordion');
+      const accBody = document.getElementById('pdpAssemblyAccordionBody');
+      const ac = currentProduct.assemblyConfig;
+      if (!ac || !ac.enabled || !block) return;
+
+      block.style.display = 'block';
+      if (selectedAssembly === 'diy') {
+        block.innerHTML = `
+          <div class="diy-how-it-works">
+            <h3 style="font-size: 1.15rem; margin: 0;">How It Works — DIY Assembly Experience</h3>
+            <div class="diy-steps-grid">
+              <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Choose your model</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Receive precision-cut wooden components</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Follow the assembly instructions</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Build and display your creation</div></div>
+            </div>
+          </div>
+        `;
+      } else {
+        block.innerHTML = `
+          <div class="diy-how-it-works">
+            <h3 style="font-size: 1.15rem; margin: 0;">Handcrafted &amp; Ready to Display</h3>
+            <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Our workshop assembles, sands, inspects, and packs your piece in protective cushioning so it arrives ready to gift or display immediately.</p>
+          </div>
+        `;
+      }
+
+      if (acc && accBody) {
+        acc.style.display = 'block';
+        accBody.innerHTML = `
+          <p><strong>Components:</strong> ${ac.pieces || 'Precision laser-cut parts'} · <strong>Estimated Time:</strong> ${ac.duration || '30–45 mins'} · <strong>Difficulty:</strong> ${ac.difficulty || 'Easy–Medium'}</p>
+          <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${ac.glueRequired ? 'Wood glue recommended' : (ac.toolsRequired || 'Snap-fit interlocking slots — no tools required')}</p>
+          ${ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${ac.tutorialUrl}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}
+        `;
+      }
+    }
+
+    function renderPdpOptionGroups() {
+      const container = document.getElementById('pdpOptionGroupsContainer');
+      if (!container) return;
+      const groups = Array.isArray(currentProduct.optionGroups) ? currentProduct.optionGroups : [];
+      if (groups.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const sorted = [...groups].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+      container.innerHTML = sorted.map(g => {
+        const choices = (g.choices || []).filter(c => c.available !== false);
+        if (choices.length === 0) return '';
+        if (g.required && !selectedOptions[g.id]) selectedOptions[g.id] = choices[0].id;
+        return `
+          <div class="pdp-section-block" id="pdpOptGroup_${g.id}">
+            <div class="pdp-block-title"><span>${g.name}${g.required ? ' *' : ''}</span></div>
+            <div class="pdp-variant-chips">
+              ${choices.map(c => {
+                const isAct = selectedOptions[g.id] === c.id;
+                const pTag = c.priceOffset > 0 ? ` (+₹${c.priceOffset})` : '';
+                const swatch = c.swatchColor ? `<span class="swatch-dot" style="background: ${c.swatchColor};"></span>` : '';
+                return `<button type="button" class="variant-chip swatch-chip ${isAct ? 'active' : ''}" onclick="selectPdpOption('${g.id}', '${c.id}')">${swatch}${c.label}${pTag}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPdpOption(groupId, choiceId) {
+      selectedOptions[groupId] = choiceId;
+      renderPdpOptionGroups();
+      updatePdpPrice();
+    }
+
+    function refreshPdpCreationSummary() {
+      if (window.GravoraConfigurator) {
+        window.GravoraConfigurator.renderSummaryBox(currentProduct, getPdpConfigState(), 'pdpCreationSummary');
+      }
+    }
 
     function updatePdpMainImage(rawUrl) {
       const imgEl = document.getElementById('pdpMainImage');
@@ -1017,9 +1237,13 @@
     }
 
     function updatePdpPrice() {
-      const offset = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
-      const unit = (currentProduct.price || compiledBasePrice) + offset;
-      const total = unit * currentQty;
+      let unit = (currentProduct.price || compiledBasePrice) + (selectedVariant ? (selectedVariant.priceOffset || 0) : 0);
+      let total = unit * currentQty;
+      if (window.GravoraConfigurator) {
+        const pricing = window.GravoraConfigurator.calculatePricing(currentProduct, getPdpConfigState());
+        unit = pricing.unitPrice;
+        total = pricing.totalPrice;
+      }
 
       const currentPriceEl = document.getElementById('pdpCurrentPrice');
       if (currentPriceEl) currentPriceEl.textContent = `₹${unit}`;
@@ -1027,6 +1251,7 @@
       if (buyBoxPriceEl) buyBoxPriceEl.textContent = `₹${total}`;
       const mobilePrice = document.getElementById('mobileStickyPrice');
       if (mobilePrice) mobilePrice.textContent = `₹${total}`;
+      refreshPdpCreationSummary();
     }
 
     function getPdpCustomization() {
@@ -1056,17 +1281,39 @@
       return true;
     }
 
-    function submitPdpWhatsAppOrder() {
+    function buyNowPdp() {
       if (!validatePdpPersonalization()) return;
-      const custom = getPdpCustomization();
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
       const pin = document.getElementById('pdpPinInput')?.value || '';
-      GravoraApp.orderProductOnWhatsApp(currentProduct, selectedVariant, custom, currentQty, pin);
+      if (window.GravoraCart && typeof window.GravoraCart.startBuyNow === 'function') {
+        window.GravoraCart.startBuyNow(currentProduct, selectedVariant, state.customization, currentQty, selectedAssembly, selectedOptions, pin);
+      }
+    }
+
+    function submitPdpWhatsAppOrder() {
+      buyNowPdp();
     }
 
     function addPdpToCart() {
       if (!validatePdpPersonalization()) return;
-      const custom = getPdpCustomization();
-      GravoraCart.addItem(currentProduct, selectedVariant, custom, currentQty);
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      GravoraCart.addItem(currentProduct, selectedVariant, state.customization, currentQty, selectedAssembly, selectedOptions);
     }
   </script>
 </body>

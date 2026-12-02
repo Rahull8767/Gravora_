@@ -45,6 +45,7 @@ def save_and_rebuild_catalog(products_list):
         f.write('  "githubRepo": "https://github.com/Rahull8767/Gravora_"\n')
         f.write('};\n\n')
         f.write('window.GRAVORA_CATEGORIES = ' + json.dumps(db.get('categories', []), indent=2, ensure_ascii=False) + ';\n\n')
+        f.write('window.GRAVORA_FAMILIES = ' + json.dumps(db.get('families', []), indent=2, ensure_ascii=False) + ';\n\n')
         f.write('window.GRAVORA_MATERIALS = ' + json.dumps(db.get('materials', []), indent=2, ensure_ascii=False) + ';\n\n')
         f.write('window.GRAVORA_PRODUCTS = ' + json.dumps(db['products'], indent=2, ensure_ascii=False) + ';\n\n')
         f.write('window.GRAVORA_LEGACY_IMAGE_MAP = {\n')

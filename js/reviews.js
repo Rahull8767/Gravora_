@@ -490,21 +490,53 @@
 
       const variantGroup = document.getElementById('reviewVariantGroup') || document.getElementById('reviewVariantSelect')?.closest('.checkout-field');
       const variantSelect = document.getElementById('reviewVariantSelect');
+      const hasVariants = Boolean(product && product.variants && product.variants.length > 0);
+      const hasAssembly = Boolean(product && product.assemblyConfig && product.assemblyConfig.enabled);
+
       if (variantSelect) {
-        if (product && product.variants && product.variants.length > 0) {
-          if (variantGroup) variantGroup.style.display = 'block';
+        if (hasVariants) {
           let opts = `<option value="">Select purchased variant (Optional)</option>`;
           opts += product.variants.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join('');
           variantSelect.innerHTML = opts;
+          variantSelect.style.display = 'block';
 
           const activeChip = document.querySelector('.variant-chip.active');
           if (activeChip && activeChip.dataset.variantName) {
             variantSelect.value = activeChip.dataset.variantName;
           }
         } else {
-          if (variantGroup) variantGroup.style.display = 'none';
           variantSelect.innerHTML = '';
+          variantSelect.style.display = 'none';
         }
+      }
+
+      // Optional Assembly Mode selector for DIY / Assembled products
+      if (variantGroup) {
+        let asmSelect = document.getElementById('reviewAssemblySelect');
+        if (hasAssembly) {
+          if (!asmSelect) {
+            asmSelect = document.createElement('select');
+            asmSelect.id = 'reviewAssemblySelect';
+            asmSelect.name = 'assembly_choice';
+            asmSelect.className = variantSelect ? variantSelect.className : '';
+            asmSelect.style.marginTop = hasVariants ? '8px' : '0';
+            variantGroup.appendChild(asmSelect);
+          }
+          asmSelect.style.display = 'block';
+          asmSelect.innerHTML = `
+            <option value="">Assembly Format (Optional)</option>
+            <option value="DIY Kit">Build It Yourself (DIY Kit)</option>
+            <option value="Fully Assembled">Fully Assembled</option>
+          `;
+          const activeAsm = document.querySelector('.assembly-card.active, .pdp-assembly-card.active');
+          if (activeAsm && activeAsm.dataset.assembly) {
+            asmSelect.value = activeAsm.dataset.assembly === 'diy' ? 'DIY Kit' : 'Fully Assembled';
+          }
+        } else if (asmSelect) {
+          asmSelect.style.display = 'none';
+          asmSelect.value = '';
+        }
+        variantGroup.style.display = (hasVariants || hasAssembly) ? 'block' : 'none';
       }
     },
 
@@ -695,7 +727,9 @@
       const fd = new FormData(form);
       const author = fd.get('author')?.trim();
       const city = fd.get('city')?.trim() || '';
-      const variant = fd.get('variant')?.trim() || '';
+      const rawVariant = fd.get('variant')?.trim() || '';
+      const assemblyChoice = fd.get('assembly_choice')?.trim() || '';
+      const variant = [rawVariant, assemblyChoice].filter(Boolean).join(' • ');
       const title = fd.get('title')?.trim() || '';
       const comment = fd.get('comment')?.trim() || '';
 
@@ -1162,6 +1196,12 @@
               </div>
             ` : ''}
 
+            ${(r.variant || r.assembly) ? `
+              <div class="compact-rev-variant-meta" style="font-size: 0.72rem; color: var(--gray-brown-muted); margin-bottom: 6px;">
+                ${escapeHtml([r.variant, r.assembly].filter(Boolean).join(' • '))}
+              </div>
+            ` : ''}
+
             <a href="${prodHref}" class="compact-rev-product-link">
               <span>${escapeHtml(prodName)}</span>
               <span aria-hidden="true">→</span>
@@ -1485,10 +1525,10 @@
           </div>
 
           <!-- Product & Purchased Variant Tag -->
-          ${(prodBadgeHtml || r.variant) ? `
+          ${(prodBadgeHtml || r.variant || r.assembly) ? `
             <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px;">
               ${prodBadgeHtml}
-              ${r.variant ? `<div class="review-variant-tag" style="margin-bottom: 0;">Purchased Variant: <span>${escapeHtml(r.variant)}</span></div>` : ''}
+              ${(r.variant || r.assembly) ? `<div class="review-variant-tag" style="margin-bottom: 0;">Purchased: <span>${escapeHtml([r.variant, r.assembly].filter(Boolean).join(' • '))}</span></div>` : ''}
             </div>
           ` : ''}
 

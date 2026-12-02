@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import html
 from build_page_templates import get_shared_header, get_shared_footer, get_shared_drawers_and_modals
 
@@ -21,7 +22,13 @@ materials = db['materials']
 cat_name_to_id = {c['name']: c['id'] for c in categories}
 
 def get_starting_price(p):
+    ac = p.get('assemblyConfig') or {}
     base_price = float(p.get('price') or 0)
+    if ac.get('enabled'):
+        if ac.get('enableDiy') and ac.get('diyPrice'):
+            base_price = float(ac['diyPrice'])
+        elif ac.get('enableAssembled') and ac.get('pricingMode') == 'independent' and ac.get('assembledPrice'):
+            base_price = float(ac['assembledPrice'])
     variant_prices = [base_price + float(v.get('priceOffset') or 0) for v in p.get('variants', [])]
     valid_prices = [price for price in variant_prices if price > 0]
     return min(valid_prices) if valid_prices else base_price
@@ -30,12 +37,26 @@ def get_price_label(p):
     price = get_starting_price(p)
     return f"From ₹{price:,.0f}" if price > 0 else 'Price on request'
 
+def is_product_configurable(p):
+    ac = p.get('assemblyConfig') or {}
+    if ac.get('enabled'):
+        return True
+    if len(p.get('variants') or []) > 1:
+        return True
+    if len(p.get('optionGroups') or []) > 0:
+        return True
+    if any(f.get('required') for f in (p.get('personalizationFields') or [])):
+        return True
+    return False
+
 def render_product_card(p, base_path=''):
     primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
     review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
+    configurable = is_product_configurable(p)
+    btn_label = 'Choose Options' if configurable else 'Add to Cart'
 
     return f"""
-    <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-material="{p['materialCategory']}" data-price="{p['price']}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
+    <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-family="{p.get('familyId', '')}" data-material="{p['materialCategory']}" data-price="{get_starting_price(p):.0f}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
       <div class="card-media">
         <a href="{base_path}products/{p['slug']}/" aria-label="{html.escape(p['name'])}">
           <img src="{base_path}{primary_img}" alt="{html.escape(p['name'])}" loading="lazy">
@@ -56,7 +77,7 @@ def render_product_card(p, base_path=''):
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '{p['id']}'))">
-            Add to Cart
+            {btn_label}
           </button>
         </div>
       </div>
@@ -132,18 +153,19 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v18">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v19">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v18"></script>
-  <script src="js/cart.js?v=20261202_v18"></script>
-  <script src="js/wishlist.js?v=20261202_v18"></script>
-  <script src="js/delivery.js?v=20261202_v18"></script>
-  <script src="js/app.js?v=20261202_v18"></script>
+  <script src="data/products.js?v=20261202_v19"></script>
+  <script src="js/cart.js?v=20261202_v19"></script>
+  <script src="js/wishlist.js?v=20261202_v19"></script>
+  <script src="js/delivery.js?v=20261202_v19"></script>
+  <script src="js/app.js?v=20261202_v19"></script>
+  <script src="js/configurator.js?v=20261202_v19"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v18"></script>
-  <script src="js/catalog-sync.js?v=20261202_v18"></script>
-  <script src="js/reviews.js?v=20261202_v18"></script>
+  <script src="js/supabase-config.js?v=20261202_v19"></script>
+  <script src="js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="js/reviews.js?v=20261202_v19"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -477,18 +499,19 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v18">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v19">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v18"></script>
-  <script src="../js/cart.js?v=20261202_v18"></script>
-  <script src="../js/wishlist.js?v=20261202_v18"></script>
-  <script src="../js/delivery.js?v=20261202_v18"></script>
-  <script src="../js/app.js?v=20261202_v18"></script>
+  <script src="../data/products.js?v=20261202_v19"></script>
+  <script src="../js/cart.js?v=20261202_v19"></script>
+  <script src="../js/wishlist.js?v=20261202_v19"></script>
+  <script src="../js/delivery.js?v=20261202_v19"></script>
+  <script src="../js/app.js?v=20261202_v19"></script>
+  <script src="../js/configurator.js?v=20261202_v19"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v18"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v18"></script>
-  <script src="../js/reviews.js?v=20261202_v18"></script>
+  <script src="../js/supabase-config.js?v=20261202_v19"></script>
+  <script src="../js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="../js/reviews.js?v=20261202_v19"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -565,6 +588,30 @@ def generate_catalog_page():
 
       <!-- Products Grid & Controls -->
       <section class="catalog-main">
+        <!-- Photographic Subcategory / Product Family Filter Bar -->
+        <div class="family-filter-bar" id="familyFilterBar" style="display: none;">
+          <button type="button" class="family-filter-chip active" data-family="all" onclick="selectCatalogFamily('all', this)">
+            <img src="../assets/wooden-vintage-roadster.png" alt="All Models">
+            <span>All Models</span>
+          </button>
+          <button type="button" class="family-filter-chip" data-family="vehicles" onclick="selectCatalogFamily('vehicles', this)">
+            <img src="../assets/wooden-vintage-roadster.png" alt="Vehicles">
+            <span>Vehicles</span>
+          </button>
+          <button type="button" class="family-filter-chip" data-family="animals" onclick="selectCatalogFamily('animals', this)">
+            <img src="../assets/wooden-majestic-stag.png" alt="Animals">
+            <span>Animals</span>
+          </button>
+          <button type="button" class="family-filter-chip" data-family="dinosaurs" onclick="selectCatalogFamily('dinosaurs', this)">
+            <img src="../assets/wooden-dinosaur-skeleton.png" alt="Dinosaurs">
+            <span>Dinosaurs</span>
+          </button>
+          <button type="button" class="family-filter-chip" data-family="architecture" onclick="selectCatalogFamily('architecture', this)">
+            <img src="../assets/intricate-wooden-mandir-om-detail.png" alt="Architecture">
+            <span>Architecture</span>
+          </button>
+        </div>
+
         <div class="catalog-toolbar">
           <div class="results-count">
             Showing <b id="displayedCount">{len(products)}</b> creations
@@ -680,11 +727,20 @@ def generate_catalog_page():
       const params = new URLSearchParams(window.location.search);
       const catParam = params.get('cat');
       const matParam = params.get('mat');
+      const famParam = params.get('family');
       const qParam = params.get('q');
 
       if (catParam) {{
         const cb = document.querySelector(`input[name="category"][value="${{catParam}}"]`);
         if (cb) cb.checked = true;
+      }}
+      if (famParam) {{
+        window.activeFamilyFilter = famParam;
+        const fBtn = document.querySelector(`.family-filter-chip[data-family="${{famParam}}"]`);
+        if (fBtn) {{
+          document.querySelectorAll('.family-filter-chip').forEach(b => b.classList.remove('active'));
+          fBtn.classList.add('active');
+        }}
       }}
       if (matParam) {{
         const cb = document.querySelector(`input[name="material"][value="${{matParam}}"]`);
@@ -713,6 +769,15 @@ def generate_catalog_page():
       }});
     }});
 
+    window.activeFamilyFilter = 'all';
+
+    window.selectCatalogFamily = function(familyId, btnEl) {{
+      window.activeFamilyFilter = familyId || 'all';
+      document.querySelectorAll('.family-filter-chip').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      applyCatalogFilters(false);
+    }};
+
     function applyCatalogFilters(autoScroll) {{
       const params = new URLSearchParams(window.location.search);
       const query = (params.get('q') || '').toLowerCase().trim();
@@ -722,6 +787,12 @@ def generate_catalog_page():
       const priceFilter = document.querySelector('input[name="price"]:checked')?.value || 'all';
       const customOnly = document.querySelector('input[name="customizable"]')?.checked || false;
       const readyOnly = document.querySelector('input[name="ready"]')?.checked || false;
+
+      const familyBar = document.getElementById('familyFilterBar');
+      if (familyBar) {{
+        const showFamilyBar = selectedCats.includes('3d-models-diy-kits') || (window.activeFamilyFilter && window.activeFamilyFilter !== 'all');
+        familyBar.style.display = showFamilyBar ? 'flex' : 'none';
+      }}
 
       const allP = window.GRAVORA_PRODUCTS || [];
       const cards = document.querySelectorAll('#catalogProductGrid .product-card');
@@ -733,6 +804,13 @@ def generate_catalog_page():
         if (!p) return;
 
         let match = true;
+
+        // Product Family Subcategory Filter
+        if (window.activeFamilyFilter && window.activeFamilyFilter !== 'all') {{
+          if ((p.familyId || '') !== window.activeFamilyFilter) {{
+            match = false;
+          }}
+        }}
 
         // Search Query
         if (query.length > 0) {{
@@ -882,9 +960,12 @@ def generate_product_pages():
             for j, v in enumerate(p['variants']):
                 v_active = "active" if j == 0 else ""
                 v_img = f"../../{v['image']}" if v.get('image') else ""
+                clean_v_name = re.sub(r'\s*\(\s*\+?\s*₹\s*\d+\s*\)\s*$', '', v['name']).strip()
+                v_offset = int(v.get('priceOffset', 0) or 0)
+                offset_label = f" (+₹{v_offset})" if v_offset > 0 else ""
                 variants_html += f"""
-                <button type="button" class="variant-chip {v_active}" data-variant-id="{v['id']}" data-variant-name="{html.escape(v['name'])}" data-offset="{v.get('priceOffset', 0)}" data-img="{v_img}" onclick="selectProductVariant(this)">
-                  {html.escape(v['name'])}
+                <button type="button" class="variant-chip {v_active}" data-variant-id="{v['id']}" data-variant-name="{html.escape(clean_v_name)}" data-offset="{v_offset}" data-img="{v_img}" onclick="selectProductVariant(this)">
+                  {html.escape(clean_v_name)}{offset_label}
                 </button>
                 """
 
@@ -900,10 +981,12 @@ def generate_product_pages():
                     </div>
                     """
                 else:
+                    req_attr = "required" if field.get('required') else ""
+                    req_mark = " *" if field.get('required') else ""
                     fields_html += f"""
                     <div class="personalization-input-group">
-                      <label for="custom_{field['id']}">{html.escape(field['label'])}</label>
-                      <input type="text" class="personalization-input custom-input" id="custom_{field['id']}" name="{field['id']}" maxlength="{field.get('maxLength', 40)}" placeholder="{html.escape(field.get('placeholder', ''))}">
+                      <label for="custom_{field['id']}">{html.escape(field['label'])}{req_mark}</label>
+                      <input type="text" class="personalization-input custom-input" id="custom_{field['id']}" name="{field['id']}" maxlength="{field.get('maxLength', 40)}" placeholder="{html.escape(field.get('placeholder', ''))}" {req_attr} oninput="refreshPdpCreationSummary()">
                       {f'<span style="font-size: 0.6875rem; color: var(--gray-brown-muted);">{html.escape(field["helpText"])}</span>' if field.get('helpText') else ''}
                     </div>
                     """
@@ -1001,18 +1084,19 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v18">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v19">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v18"></script>
-  <script src="../../js/cart.js?v=20261202_v18"></script>
-  <script src="../../js/wishlist.js?v=20261202_v18"></script>
-  <script src="../../js/delivery.js?v=20261202_v18"></script>
-  <script src="../../js/app.js?v=20261202_v18"></script>
+  <script src="../../data/products.js?v=20261202_v19"></script>
+  <script src="../../js/cart.js?v=20261202_v19"></script>
+  <script src="../../js/wishlist.js?v=20261202_v19"></script>
+  <script src="../../js/delivery.js?v=20261202_v19"></script>
+  <script src="../../js/app.js?v=20261202_v19"></script>
+  <script src="../../js/configurator.js?v=20261202_v19"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v18"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v18"></script>
-  <script src="../../js/reviews.js?v=20261202_v18"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v19"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="../../js/reviews.js?v=20261202_v19"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1029,7 +1113,7 @@ def generate_product_pages():
       <span>{html.escape(p['name'])}</span>
     </nav>
 
-    <!-- Product Detail Layout (Left Gallery | Middle Info | Right Buy Box) -->
+    <!-- Balanced 2-Column Product Detail Layout (Left Gallery | Right Configuration & Purchase) -->
     <div class="pdp-grid">
       <!-- 1. Left Image Gallery -->
       <div class="pdp-gallery">
@@ -1042,45 +1126,36 @@ def generate_product_pages():
         </div>
       </div>
 
-      <!-- 2. Middle Product Information -->
+      <!-- 2. Right Product Configuration & Purchase Column -->
       <div class="pdp-info">
-        <div class="pdp-brand-tagline">GRAVORA CRAFTED CREATION</div>
         <h1 class="pdp-title">{html.escape(p['name'])}</h1>
         <div id="pdpTopRatingSnippet"></div>
-        
-        <div class="pdp-badges-row">
-          {status_badge}
-          <span class="badge badge-material">{html.escape(p['materialCategory'].upper())}</span>
-          <span class="badge" style="background: var(--sand-soft); color: var(--chocolate-dark);">ID: {p['id']}</span>
-        </div>
 
-        <div class="pdp-price-box">
+        <div class="pdp-price-box" style="margin: 10px 0 14px;">
           <div class="pdp-price-main">
-            <span id="pdpCurrentPrice">₹{p['price']}</span>
-            <span class="pdp-price-note">{html.escape(get_price_label(p))}</span>
+            <span id="pdpCurrentPrice">₹{get_starting_price(p):.0f}</span>
           </div>
-          <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 4px;">
-            Inclusive of laser crafting. Delivery charges calculated separately upon WhatsApp order request.
-          </div>
-        </div>
-
-        <div class="pdp-material-banner">
-          <div>🪵</div>
-          <div>
-            <strong>Material:</strong> {html.escape(p['material'])}
+          <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 2px;">
+            Delivery charges calculated separately at checkout based on your PIN code.
           </div>
         </div>
 
-        <p style="font-size: 0.9375rem; line-height: 1.65; color: var(--charcoal-ink);">
-          {html.escape(p['description'])}
+        <p style="font-size: 0.9375rem; line-height: 1.6; color: var(--charcoal-ink); margin-bottom: 16px;">
+          {html.escape(p['shortDescription'])}
         </p>
+
+        <!-- Image-Based Model Switcher (Product Family Siblings) -->
+        <div class="pdp-section-block" id="pdpFamilyModelsBlock" style="display: none;">
+          <div class="pdp-block-title"><span>Choose Model:</span></div>
+          <div class="model-selector-grid" id="pdpModelSelectorGrid"></div>
+        </div>
 
         <!-- Design Variants Selection -->
         {f'''
-        <div class="pdp-section-block">
+        <div class="pdp-section-block" id="pdpVariantSection">
           <div class="pdp-block-title">
-            <span>Select Design / Style:</span>
-            <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">{p['variants'][0]['name']}</span>
+            <span>Choose Design / Style:</span>
+            <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">{html.escape(re.sub(r'\\s*\\(\\s*\\+?\\s*₹\\s*\\d+\\s*\\)\\s*$', '', p['variants'][0]['name']).strip())}</span>
           </div>
           <div class="pdp-variant-chips">
             {variants_html}
@@ -1088,44 +1163,21 @@ def generate_product_pages():
         </div>
         ''' if variants_html else ''}
 
+        <!-- Assembly Type Selection (DIY vs Fully Assembled) -->
+        <div class="pdp-section-block" id="pdpAssemblySection" style="display: none;">
+          <div class="pdp-block-title"><span>Choose Assembly Type:</span></div>
+          <div class="assembly-cards-grid" id="pdpAssemblyCards"></div>
+        </div>
+
+        <!-- Dynamic Option Groups (Finish, Material, Size, Shape, Pack, Accessories) -->
+        <div id="pdpOptionGroupsContainer"></div>
+
         <!-- Personalization Fields -->
         {personalization_html}
 
-        <!-- Specifications Table -->
-        <div class="pdp-section-block">
-          <div class="pdp-block-title">Product Specifications</div>
-          <table class="pdp-specs-table">
-            <tbody>
-              {specs_rows}
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Craft Transparency Note -->
-        <div class="pdp-section-block" style="background: var(--sand-soft); border-radius: var(--radius-md); padding: 14px; border: 1px solid var(--border-light);">
-          <strong style="font-size: 0.8125rem; color: var(--chocolate-dark); display: block; margin-bottom: 4px;">
-            ⚙️ Workshop & Laser Feasibility Note
-          </strong>
-          <span style="font-size: 0.75rem; color: var(--gray-brown-muted); line-height: 1.5; display: block;">
-            Personalized and assembled on our in-house Creality Falcon A1C (10W blue diode laser) with a working envelope of ~150 × 150 mm. Ready-to-order stock items dispatch in 1–2 days; personalized pieces usually take 2–4 working days.
-          </span>
-        </div>
-      </div>
-
-      <!-- 3. Right Sticky Order Box (Amazon-Inspired Buy Box) -->
-      <aside class="pdp-order-box">
-        <div class="order-box-price" id="buyBoxPrice">₹{p['price']}</div>
-        
-        <div class="order-box-status">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>{html.escape(p.get('statusNote', 'Available upon order request'))}</span>
-        </div>
-
         <!-- Quantity Stepper -->
-        <div>
-          <label style="display: block; font-size: 0.75rem; font-weight: 700; color: var(--charcoal-ink); margin-bottom: 6px;">Quantity:</label>
+        <div class="pdp-section-block" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+          <label style="font-size: 0.8125rem; font-weight: 700; color: var(--charcoal-ink);">Quantity:</label>
           <div class="quantity-control">
             <button type="button" class="qty-btn" onclick="stepPdpQuantity(-1)" aria-label="Decrease quantity">-</button>
             <input type="number" class="qty-input" id="pdpQtyInput" value="1" min="1" max="50" step="1" oninput="onPdpQtyChange(this.value)" onchange="onPdpQtyChange(this.value)">
@@ -1134,8 +1186,8 @@ def generate_product_pages():
         </div>
 
         <!-- PIN Code Delivery Checker -->
-        <div class="pin-checker-box">
-          <label for="pdpPinInput">Check Delivery & Timelines:</label>
+        <div class="pin-checker-box" style="margin-top: 12px;">
+          <label for="pdpPinInput">Check Delivery &amp; Timelines:</label>
           <div class="pin-input-group">
             <input class="pin-input" id="pdpPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN">
             <button class="btn btn-secondary btn-sm" id="pdpPinBtn" type="button">Check</button>
@@ -1143,34 +1195,85 @@ def generate_product_pages():
           <div id="pdpPinResult" class="pin-result-msg"></div>
         </div>
 
-        <!-- Order Action Buttons -->
-        <button class="btn btn-whatsapp btn-block btn-lg" type="button" onclick="submitPdpWhatsAppOrder()">
-          Order Now on WhatsApp ↗
-        </button>
+        <!-- Live "Your Creation" Configuration Summary -->
+        <div class="creation-summary-box" id="pdpCreationSummary"></div>
 
-        <button class="btn btn-primary btn-block" type="button" onclick="addPdpToCart()">
-          Add to Cart
-        </button>
-
-        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about {html.escape(p['name'])} (ID: {p['id']}).');">
-          Ask a Question on WhatsApp 💬
-        </button>
-
-        <button class="btn btn-ghost btn-block btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
-          Share Product 🔗
-        </button>
-
-        <!-- Order Box Trust Badges -->
-        <div class="order-box-trust">
-          <span>✔ Direct WhatsApp order confirmation</span>
-          <span>✔ Safe pan-India padded courier dispatch</span>
-          <span>✔ No upfront website credit card payment</span>
+        <!-- Primary Purchase Actions -->
+        <div class="pdp-purchase-actions">
+          <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
+            Add to Cart
+          </button>
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
+            Buy Now ↗
+          </button>
         </div>
-      </aside>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about {html.escape(p['name'])} (ID: {p['id']}).');">
+            Ask a Question on WhatsApp
+          </button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
+            Share Product
+          </button>
+        </div>
+      </div>
     </div>
 
+    <!-- DIY / Assembly "How It Works" Section (shown dynamically for eligible models) -->
+    <section id="pdpHowItWorksBlock" style="display: none;"></section>
+
+    <!-- Expandable Product Details Accordions -->
+    <section class="pdp-accordions" aria-label="Product details and specifications">
+      <details class="pdp-accordion-item" open>
+        <summary>Product Details</summary>
+        <div class="pdp-accordion-body">
+          <p style="margin-bottom: 8px;">{html.escape(p['description'])}</p>
+          <p style="font-size: 0.75rem; color: var(--gray-brown-muted);">Product ID: {p['id']} · {html.escape(p.get('laserDetails', 'Creality Falcon A1C 10W Diode Laser'))}</p>
+        </div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>Dimensions &amp; Materials</summary>
+        <div class="pdp-accordion-body">
+          <table class="pdp-specs-table">
+            <tbody>
+              <tr><th>Material</th><td>{html.escape(p['material'])}</td></tr>
+              {specs_rows}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>What's Included</summary>
+        <div class="pdp-accordion-body" id="pdpWhatsIncludedBody">
+          <p>Your handcrafted <strong>{html.escape(p['name'])}</strong>, protective padded packaging, and care instructions.</p>
+        </div>
+      </details>
+
+      <details class="pdp-accordion-item" id="pdpAssemblyAccordion" style="display: none;">
+        <summary>Assembly Instructions</summary>
+        <div class="pdp-accordion-body" id="pdpAssemblyAccordionBody"></div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>Shipping &amp; Delivery</summary>
+        <div class="pdp-accordion-body">
+          <p><strong>Nagpur Delivery:</strong> Estimated next-day delivery after order confirmation (subject to personalization or assembly preparation).</p>
+          <p style="margin-top: 6px;"><strong>Pan-India Delivery:</strong> Estimated delivery within 5–7 working days via shock-proof courier packaging.</p>
+        </div>
+      </details>
+
+      <details class="pdp-accordion-item">
+        <summary>Care Instructions</summary>
+        <div class="pdp-accordion-body">
+          <p>Wipe gently with a soft, dry cloth. Avoid prolonged direct moisture or harsh chemical cleaners to preserve natural wood grain, leather, and laser-engraved detail.</p>
+        </div>
+      </details>
+    </section>
+
     <!-- CUSTOMER RATINGS & VERIFIED REVIEWS SECTION -->
-    <section class="wrap" id="customerReviewsSection">
+    <section id="customerReviewsSection">
       <div id="productReviewsContainer"></div>
     </section>
 
@@ -1190,11 +1293,11 @@ def generate_product_pages():
   <div class="mobile-sticky-bar">
     <div class="mobile-sticky-price">
       <span>Total:</span>
-      <strong id="mobileStickyPrice">₹{p['price']}</strong>
+      <strong id="mobileStickyPrice">₹{get_starting_price(p):.0f}</strong>
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="submitPdpWhatsAppOrder()">Order Now ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now ↗</button>
     </div>
   </div>
 
@@ -1244,7 +1347,11 @@ def generate_product_pages():
       updatePdpPrice();
     }};
 
+    let selectedAssembly = null;
+    let selectedOptions = {{}};
+
     document.addEventListener('DOMContentLoaded', () => {{
+      initPdpV3Configurator();
       // Initialize PIN code checker
       GravoraDelivery.attachPinChecker('pdpPinInput', 'pdpPinBtn', 'pdpPinResult', {str(p.get('status') == 'Made to Order' or p.get('isPersonalizable', False)).lower()});
       updatePdpPrice();
@@ -1254,6 +1361,202 @@ def generate_product_pages():
         window.GravoraReviews.renderProductReviewsSection('{p['id']}');
       }}
     }});
+
+    function getPdpConfigState() {{
+      return {{
+        variant: selectedVariant,
+        assembly: selectedAssembly,
+        options: selectedOptions,
+        customization: getPdpCustomization(),
+        quantity: currentQty
+      }};
+    }}
+
+    function initPdpV3Configurator() {{
+      const cfg = window.GravoraConfigurator;
+      if (!cfg) return;
+
+      // 1. Product Family Sibling Models
+      const famBlock = document.getElementById('pdpFamilyModelsBlock');
+      const famGrid = document.getElementById('pdpModelSelectorGrid');
+      const siblings = cfg.getFamilySiblings(currentProduct);
+      if (famBlock && famGrid && siblings.length > 1) {{
+        famBlock.style.display = 'block';
+        famGrid.innerHTML = siblings.map(s => {{
+          const isCurr = s.id === currentProduct.id;
+          const img = (s.images && s.images[0]) ? `../../${{s.images[0].url}}` : '../../assets/hero-multi-material.jpg';
+          const minP = cfg.getMinPrice(s);
+          return `
+            <a href="../../products/${{s.slug}}/" class="model-card ${{isCurr ? 'active' : ''}}">
+              ` + '<img src="' + img + '" alt="' + (s.modelName || s.name) + '" class="model-card-img" loading="lazy">' + `
+              <div class="model-card-meta">
+                <span class="model-card-name">${{s.modelName || s.name}}</span>
+                <span class="model-card-price">From ₹${{minP}}</span>
+              </div>
+            </a>
+          `;
+        }}).join('');
+      }}
+
+      // 2. Assembly Type Selection (DIY vs Fully Assembled)
+      const ac = currentProduct.assemblyConfig;
+      const asmSection = document.getElementById('pdpAssemblySection');
+      const asmGrid = document.getElementById('pdpAssemblyCards');
+      if (ac && ac.enabled && asmSection && asmGrid) {{
+        asmSection.style.display = 'block';
+        if (!selectedAssembly) {{
+          selectedAssembly = ac.enableDiy !== false ? 'diy' : 'assembled';
+        }}
+        renderPdpAssemblyCards();
+        renderPdpHowItWorks();
+      }}
+
+      // 3. Dynamic Option Groups
+      renderPdpOptionGroups();
+      refreshPdpCreationSummary();
+    }}
+
+    function renderPdpAssemblyCards() {{
+      const ac = currentProduct.assemblyConfig;
+      const asmGrid = document.getElementById('pdpAssemblyCards');
+      if (!ac || !ac.enabled || !asmGrid) return;
+
+      const diyPrice = Number(ac.diyPrice) || Number(currentProduct.price) || 0;
+      const assembledPrice = ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0
+        ? Number(ac.assembledPrice)
+        : diyPrice + (Number(ac.assembledCharge) || 0);
+      const diyImg = ac.diyImage ? `../../${{ac.diyImage}}` : `../../${{(currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg')}}`;
+      const asmImg = ac.assembledImage ? `../../${{ac.assembledImage}}` : diyImg;
+
+      let html = '';
+      if (ac.enableDiy !== false) {{
+        const piecesTxt = ac.pieces ? `${{ac.pieces}} pcs` : 'Pre-cut pieces';
+        const durTxt = ac.duration || '30–45 mins';
+        const diffTxt = ac.difficulty || 'Easy–Medium';
+        const glueTxt = ac.glueRequired ? 'Glue required' : (ac.toolsRequired || 'No glue needed');
+        html += `
+          <button type="button" class="assembly-card ${{selectedAssembly === 'diy' ? 'active' : ''}}" data-assembly="diy" onclick="selectPdpAssembly('diy')">
+            <div class="assembly-card-top">
+              ` + '<img src="' + diyImg + '" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">' + `
+              <div>
+                <div class="assembly-card-title">Build It Yourself</div>
+                <div class="assembly-card-price">₹${{diyPrice}}</div>
+              </div>
+            </div>
+            <p class="assembly-card-desc">Enjoy building your own creation with precision-cut wooden pieces and an assembly guide.</p>
+            <div class="assembly-card-specs">${{piecesTxt}} · ${{durTxt}} · ${{diffTxt}} · ${{glueTxt}}</div>
+          </button>
+        `;
+      }}
+      if (ac.enableAssembled !== false) {{
+        html += `
+          <button type="button" class="assembly-card ${{selectedAssembly === 'assembled' ? 'active' : ''}}" data-assembly="assembled" onclick="selectPdpAssembly('assembled')">
+            <div class="assembly-card-top">
+              ` + '<img src="' + asmImg + '" alt="Fully Assembled" class="assembly-card-thumb" loading="lazy">' + `
+              <div>
+                <div class="assembly-card-title">Fully Assembled</div>
+                <div class="assembly-card-price">₹${{assembledPrice}}</div>
+              </div>
+            </div>
+            <p class="assembly-card-desc">Handcrafted and assembled by Gravora, ready to display or gift.</p>
+            <div class="assembly-card-specs">Ready-to-display · Protective packaging${{ac.extraPrepDays ? ` · +${{ac.extraPrepDays}}d prep` : ''}}</div>
+          </button>
+        `;
+      }}
+      asmGrid.innerHTML = html;
+    }}
+
+    function selectPdpAssembly(mode) {{
+      selectedAssembly = mode;
+      renderPdpAssemblyCards();
+      renderPdpHowItWorks();
+      const ac = currentProduct.assemblyConfig;
+      if (ac) {{
+        const targetImg = mode === 'diy' ? ac.diyImage : ac.assembledImage;
+        if (targetImg) updatePdpMainImage(`../../${{targetImg}}`);
+      }}
+      updatePdpPrice();
+    }}
+
+    function renderPdpHowItWorks() {{
+      const block = document.getElementById('pdpHowItWorksBlock');
+      const acc = document.getElementById('pdpAssemblyAccordion');
+      const accBody = document.getElementById('pdpAssemblyAccordionBody');
+      const ac = currentProduct.assemblyConfig;
+      if (!ac || !ac.enabled || !block) return;
+
+      block.style.display = 'block';
+      if (selectedAssembly === 'diy') {{
+        block.innerHTML = `
+          <div class="diy-how-it-works">
+            <h3 style="font-size: 1.15rem; margin: 0;">How It Works — DIY Assembly Experience</h3>
+            <div class="diy-steps-grid">
+              <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Choose your model</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Receive precision-cut wooden components</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Follow the assembly instructions</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Build and display your creation</div></div>
+            </div>
+          </div>
+        `;
+      }} else {{
+        block.innerHTML = `
+          <div class="diy-how-it-works">
+            <h3 style="font-size: 1.15rem; margin: 0;">Handcrafted &amp; Ready to Display</h3>
+            <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Our workshop assembles, sands, inspects, and packs your piece in protective cushioning so it arrives ready to gift or display immediately.</p>
+          </div>
+        `;
+      }}
+
+      if (acc && accBody) {{
+        acc.style.display = 'block';
+        accBody.innerHTML = `
+          <p><strong>Components:</strong> ${{ac.pieces || 'Precision laser-cut parts'}} · <strong>Estimated Time:</strong> ${{ac.duration || '30–45 mins'}} · <strong>Difficulty:</strong> ${{ac.difficulty || 'Easy–Medium'}}</p>
+          <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${{ac.glueRequired ? 'Wood glue recommended' : (ac.toolsRequired || 'Snap-fit interlocking slots — no tools required')}}</p>
+          ${{ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${{ac.tutorialUrl}}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}}
+        `;
+      }}
+    }}
+
+    function renderPdpOptionGroups() {{
+      const container = document.getElementById('pdpOptionGroupsContainer');
+      if (!container) return;
+      const groups = Array.isArray(currentProduct.optionGroups) ? currentProduct.optionGroups : [];
+      if (groups.length === 0) {{
+        container.innerHTML = '';
+        return;
+      }}
+      const sorted = [...groups].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+      container.innerHTML = sorted.map(g => {{
+        const choices = (g.choices || []).filter(c => c.available !== false);
+        if (choices.length === 0) return '';
+        if (g.required && !selectedOptions[g.id]) selectedOptions[g.id] = choices[0].id;
+        return `
+          <div class="pdp-section-block" id="pdpOptGroup_${{g.id}}">
+            <div class="pdp-block-title"><span>${{g.name}}${{g.required ? ' *' : ''}}</span></div>
+            <div class="pdp-variant-chips">
+              ${{choices.map(c => {{
+                const isAct = selectedOptions[g.id] === c.id;
+                const pTag = c.priceOffset > 0 ? ` (+₹${{c.priceOffset}})` : '';
+                const swatch = c.swatchColor ? `<span class="swatch-dot" style="background: ${{c.swatchColor}};"></span>` : '';
+                return `<button type="button" class="variant-chip swatch-chip ${{isAct ? 'active' : ''}}" onclick="selectPdpOption('${{g.id}}', '${{c.id}}')">${{swatch}}${{c.label}}${{pTag}}</button>`;
+              }}).join('')}}
+            </div>
+          </div>
+        `;
+      }}).join('');
+    }}
+
+    function selectPdpOption(groupId, choiceId) {{
+      selectedOptions[groupId] = choiceId;
+      renderPdpOptionGroups();
+      updatePdpPrice();
+    }}
+
+    function refreshPdpCreationSummary() {{
+      if (window.GravoraConfigurator) {{
+        window.GravoraConfigurator.renderSummaryBox(currentProduct, getPdpConfigState(), 'pdpCreationSummary');
+      }}
+    }}
 
     function updatePdpMainImage(rawUrl) {{
       const imgEl = document.getElementById('pdpMainImage');
@@ -1363,9 +1666,13 @@ def generate_product_pages():
     }}
 
     function updatePdpPrice() {{
-      const offset = selectedVariant ? (selectedVariant.priceOffset || 0) : 0;
-      const unit = (currentProduct.price || compiledBasePrice) + offset;
-      const total = unit * currentQty;
+      let unit = (currentProduct.price || compiledBasePrice) + (selectedVariant ? (selectedVariant.priceOffset || 0) : 0);
+      let total = unit * currentQty;
+      if (window.GravoraConfigurator) {{
+        const pricing = window.GravoraConfigurator.calculatePricing(currentProduct, getPdpConfigState());
+        unit = pricing.unitPrice;
+        total = pricing.totalPrice;
+      }}
 
       const currentPriceEl = document.getElementById('pdpCurrentPrice');
       if (currentPriceEl) currentPriceEl.textContent = `₹${{unit}}`;
@@ -1373,6 +1680,7 @@ def generate_product_pages():
       if (buyBoxPriceEl) buyBoxPriceEl.textContent = `₹${{total}}`;
       const mobilePrice = document.getElementById('mobileStickyPrice');
       if (mobilePrice) mobilePrice.textContent = `₹${{total}}`;
+      refreshPdpCreationSummary();
     }}
 
     function getPdpCustomization() {{
@@ -1402,17 +1710,39 @@ def generate_product_pages():
       return true;
     }}
 
-    function submitPdpWhatsAppOrder() {{
+    function buyNowPdp() {{
       if (!validatePdpPersonalization()) return;
-      const custom = getPdpCustomization();
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {{
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {{
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+          return;
+        }}
+      }}
       const pin = document.getElementById('pdpPinInput')?.value || '';
-      GravoraApp.orderProductOnWhatsApp(currentProduct, selectedVariant, custom, currentQty, pin);
+      if (window.GravoraCart && typeof window.GravoraCart.startBuyNow === 'function') {{
+        window.GravoraCart.startBuyNow(currentProduct, selectedVariant, state.customization, currentQty, selectedAssembly, selectedOptions, pin);
+      }}
+    }}
+
+    function submitPdpWhatsAppOrder() {{
+      buyNowPdp();
     }}
 
     function addPdpToCart() {{
       if (!validatePdpPersonalization()) return;
-      const custom = getPdpCustomization();
-      GravoraCart.addItem(currentProduct, selectedVariant, custom, currentQty);
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {{
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {{
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+          return;
+        }}
+      }}
+      GravoraCart.addItem(currentProduct, selectedVariant, state.customization, currentQty, selectedAssembly, selectedOptions);
     }}
   </script>
 </body>
@@ -1435,9 +1765,9 @@ def generate_404_page():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v18">
-  <script src="data/products.js?v=20261202_v18"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v19">
+  <script src="data/products.js?v=20261202_v19"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
     // redirect to the canonical path

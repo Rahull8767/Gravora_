@@ -16,18 +16,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v18">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v18">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v19">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v18"></script>
-  <script src="js/cart.js?v=20261202_v18"></script>
-  <script src="js/wishlist.js?v=20261202_v18"></script>
-  <script src="js/delivery.js?v=20261202_v18"></script>
-  <script src="js/app.js?v=20261202_v18"></script>
+  <script src="data/products.js?v=20261202_v19"></script>
+  <script src="js/cart.js?v=20261202_v19"></script>
+  <script src="js/wishlist.js?v=20261202_v19"></script>
+  <script src="js/delivery.js?v=20261202_v19"></script>
+  <script src="js/app.js?v=20261202_v19"></script>
+  <script src="js/configurator.js?v=20261202_v19"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v18"></script>
-  <script src="js/catalog-sync.js?v=20261202_v18"></script>
-  <script src="js/reviews.js?v=20261202_v18"></script>
+  <script src="js/supabase-config.js?v=20261202_v19"></script>
+  <script src="js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="js/reviews.js?v=20261202_v19"></script>
 </head>
 <body>
   
@@ -312,7 +313,7 @@
 
         <div class="product-grid" id="homeProductGrid">
           
-    <article class="product-card" data-id="GRV-001" data-category="3D Models & DIY Kits" data-material="wood" data-price="1200" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-001" data-category="3D Models & DIY Kits" data-family="vehicles" data-material="wood" data-price="1200" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/3d-wooden-vintage-roadster-kit/" aria-label="3D Wooden Vintage Roadster Car Model Kit">
           <picture><source type="image/webp" srcset="assets/webp/wooden-vintage-roadster-320w.webp 320w, assets/webp/wooden-vintage-roadster-480w.webp 480w, assets/webp/wooden-vintage-roadster-768w.webp 768w, assets/webp/wooden-vintage-roadster-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/wooden-vintage-roadster-768w.webp" alt="3D Wooden Vintage Roadster Car Model Kit" loading="lazy" decoding="async"></picture>
@@ -333,13 +334,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-001'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-002" data-category="3D Models & DIY Kits" data-material="wood" data-price="500" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-002" data-category="3D Models & DIY Kits" data-family="vehicles" data-material="wood" data-price="500" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/3d-wooden-motorcycle-kit/" aria-label="3D Wooden Classic Motorcycle Model Kit">
           <picture><source type="image/webp" srcset="assets/webp/wooden-classic-motorcycle-320w.webp 320w, assets/webp/wooden-classic-motorcycle-480w.webp 480w, assets/webp/wooden-classic-motorcycle-768w.webp 768w, assets/webp/wooden-classic-motorcycle-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/wooden-classic-motorcycle-768w.webp" alt="3D Wooden Classic Motorcycle Model Kit" loading="lazy" decoding="async"></picture>
@@ -360,13 +361,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-002'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-004" data-category="3D Models & DIY Kits" data-material="wood" data-price="449" data-personalizable="false" data-concept="false">
+    <article class="product-card" data-id="GRV-004" data-category="3D Models & DIY Kits" data-family="animals" data-material="wood" data-price="449" data-personalizable="false" data-concept="false">
       <div class="card-media">
         <a href="products/3d-wooden-stag-sculpture/" aria-label="3D Wooden Majestic Stag / Deer Sculpture Kit">
           <picture><source type="image/webp" srcset="assets/webp/wooden-majestic-stag-320w.webp 320w, assets/webp/wooden-majestic-stag-480w.webp 480w, assets/webp/wooden-majestic-stag-768w.webp 768w, assets/webp/wooden-majestic-stag-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/wooden-majestic-stag-768w.webp" alt="3D Wooden Majestic Stag / Deer Sculpture Kit" loading="lazy" decoding="async"></picture>
@@ -387,13 +388,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-004'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-005" data-category="Little Worlds — 3D Art" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-005" data-category="Little Worlds — 3D Art" data-family="architecture" data-material="wood" data-price="899" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/intricate-wooden-mandir-model/" aria-label="Intricate Miniature Wooden Temple / Mandir Model">
           <picture><source type="image/webp" srcset="assets/webp/intricate-wooden-mandir-om-detail-320w.webp 320w, assets/webp/intricate-wooden-mandir-om-detail-480w.webp 480w, assets/webp/intricate-wooden-mandir-om-detail-768w.webp 768w, assets/webp/intricate-wooden-mandir-om-detail-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/intricate-wooden-mandir-om-detail-768w.webp" alt="Intricate Miniature Wooden Temple / Mandir Model" loading="lazy" decoding="async"></picture>
@@ -414,13 +415,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-005'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-006" data-category="Desk Essentials" data-material="wood" data-price="449" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-006" data-category="Desk Essentials" data-family="" data-material="wood" data-price="449" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/custom-wooden-desk-nameplate/" aria-label="Custom Engraved Wooden Desk Nameplate">
           <picture><source type="image/webp" srcset="assets/webp/layered-wooden-mountain-nameplate-320w.webp 320w, assets/webp/layered-wooden-mountain-nameplate-480w.webp 480w, assets/webp/layered-wooden-mountain-nameplate-768w.webp 768w, assets/webp/layered-wooden-mountain-nameplate-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/layered-wooden-mountain-nameplate-768w.webp" alt="Custom Engraved Wooden Desk Nameplate" loading="lazy" decoding="async"></picture>
@@ -441,13 +442,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-007" data-category="Desk Essentials" data-material="wood" data-price="599" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-007" data-category="Desk Essentials" data-family="" data-material="wood" data-price="599" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/wooden-desk-organizer-phone-stand/" aria-label="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy">
           <picture><source type="image/webp" srcset="assets/webp/engraved-birchwood-desk-organizer-320w.webp 320w, assets/webp/engraved-birchwood-desk-organizer-480w.webp 480w, assets/webp/engraved-birchwood-desk-organizer-768w.webp 768w, assets/webp/engraved-birchwood-desk-organizer-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/engraved-birchwood-desk-organizer-768w.webp" alt="Laser-Cut Wooden Desk Organizer &amp; Phone Caddy" loading="lazy" decoding="async"></picture>
@@ -468,13 +469,13 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-007'))">
-            Add to Cart
+            Choose Options
           </button>
         </div>
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-010" data-category="Keychains & Tags" data-material="leather" data-price="199" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-010" data-category="Keychains & Tags" data-family="" data-material="leather" data-price="199" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/mountain-leather-loop-keychain/" aria-label="Engraved Mountain Landscape &amp; Leather Loop Keychain">
           <picture><source type="image/webp" srcset="assets/webp/engraved-mountain-landscape-keychain-320w.webp 320w, assets/webp/engraved-mountain-landscape-keychain-480w.webp 480w, assets/webp/engraved-mountain-landscape-keychain-768w.webp 768w, assets/webp/engraved-mountain-landscape-keychain-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/engraved-mountain-landscape-keychain-768w.webp" alt="Engraved Mountain Landscape &amp; Leather Loop Keychain" loading="lazy" decoding="async"></picture>
@@ -501,7 +502,7 @@
       </div>
     </article>
     
-    <article class="product-card" data-id="GRV-011" data-category="Keychains & Tags" data-material="wood" data-price="149" data-personalizable="true" data-concept="false">
+    <article class="product-card" data-id="GRV-011" data-category="Keychains & Tags" data-family="" data-material="wood" data-price="149" data-personalizable="true" data-concept="false">
       <div class="card-media">
         <a href="products/personalized-walnut-initial-keychain/" aria-label="Personalized Walnut Initial Monogram Keychain">
           <picture><source type="image/webp" srcset="assets/webp/engraved-walnut-keychain-on-linen-320w.webp 320w, assets/webp/engraved-walnut-keychain-on-linen-480w.webp 480w, assets/webp/engraved-walnut-keychain-on-linen-768w.webp 768w, assets/webp/engraved-walnut-keychain-on-linen-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="assets/webp/engraved-walnut-keychain-on-linen-768w.webp" alt="Personalized Walnut Initial Monogram Keychain" loading="lazy" decoding="async"></picture>
@@ -761,13 +762,13 @@
           <strong id="cartDrawerSubtotal">₹0</strong>
         </div>
         <div class="drawer-delivery-note">
-          ℹ️ Delivery charges and final payable amount are confirmed by Gravora after checking your delivery PIN on WhatsApp. No payment is collected on this website.
+          ℹ️ Shipping charges pending confirmation based on your delivery PIN. No online payment is collected.
         </div>
-        <button class="btn btn-whatsapp btn-block" onclick="GravoraCart.openCheckoutModal()">
-          Send Order Request on WhatsApp ↗
+        <button class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
+          Proceed to Checkout →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
-          Continue Browsing
+          Continue Shopping
         </button>
       </div>
     </aside>

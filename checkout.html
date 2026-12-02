@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout &amp; Order Review — GRAVORA</title>
+  <meta name="description" content="Complete your handcrafted Gravora order request with delivery details and review before confirming via WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v19">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v19">
+  <script>window.GRAVORA_BASE_PATH = '';</script>
+  <script src="data/products.js?v=20261202_v19"></script>
+  <script src="js/configurator.js?v=20261202_v19"></script>
+  <script src="js/cart.js?v=20261202_v19"></script>
+  <script src="js/wishlist.js?v=20261202_v19"></script>
+  <script src="js/delivery.js?v=20261202_v19"></script>
+  <script src="js/app.js?v=20261202_v19"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js?v=20261202_v19"></script>
+  <script src="js/catalog-sync.js?v=20261202_v19"></script>
+  <script src="js/checkout.js?v=20261202_v19"></script>
+  <style>
+    .checkout-page-wrap { padding: 28px 0 64px; }
+    .checkout-main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start; }
+    .checkout-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px; }
+    .checkout-sec-title { font-size: 1.15rem; margin: 0 0 14px; color: var(--walnut-deep); }
+    @media (max-width: 900px) {
+      .checkout-main-grid { grid-template-columns: 1fr; }
+      .checkout-card { padding: 18px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="main-header">
+    <div class="nav-container" style="justify-content: space-between;">
+      <a class="brand-logo" href="index.html" aria-label="Gravora Home">
+        <img loading="lazy" decoding="async" src="assets/gravora-logo.png" alt="GRAVORA">
+      </a>
+      <a href="products/" class="btn btn-ghost btn-sm">← Continue Shopping</a>
+    </div>
+  </header>
+
+  <main class="wrap checkout-page-wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <span>Checkout</span>
+    </nav>
+
+    <h1 style="font-size: clamp(1.75rem, 3vw, 2.35rem); margin-bottom: 8px;">Checkout &amp; Order Review</h1>
+    <p style="color: var(--gray-brown-muted); font-size: 0.9375rem; margin-bottom: 22px;">
+      No online payment is collected. Review your custom items and delivery address, then send your order request directly on WhatsApp.
+    </p>
+
+    <div id="checkoutPriceNotice" style="display: none; background: #fffbeb; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 0.875rem; color: #78350f;">
+      ℹ️ Some product prices in your cart were updated to match the latest catalog pricing.
+    </div>
+
+    <div id="checkoutEmptyState" class="checkout-card" style="display: none; text-align: center; padding: 48px 20px;">
+      <h2 style="margin-bottom: 8px;">No items ready for checkout</h2>
+      <p style="color: var(--gray-brown-muted); margin-bottom: 18px;">Add a handcrafted creation to your cart or choose Buy Now on any product page.</p>
+      <a href="products/" class="btn btn-primary">Explore Catalog</a>
+    </div>
+
+    <div class="checkout-main-grid" id="checkoutMainGrid">
+      <div>
+        <!-- Step 1: Contact & Delivery Form -->
+        <div class="checkout-card" id="checkoutFormPanel">
+          <form id="checkoutPageForm">
+            <h2 class="checkout-sec-title">1. Contact Information</h2>
+            <div class="checkout-form-grid" style="margin-bottom: 20px;">
+              <div class="checkout-field full-col">
+                <label for="co_name">Full Name *</label>
+                <input id="co_name" name="fullName" type="text" placeholder="e.g. Rahul Sharma" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_phone">Mobile Number *</label>
+                <input id="co_phone" name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="e.g. 9876543210" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_email">Email Address (Optional)</label>
+                <input id="co_email" name="email" type="email" placeholder="e.g. you@example.com">
+              </div>
+            </div>
+
+            <h2 class="checkout-sec-title">2. Delivery Address</h2>
+            <div class="checkout-form-grid" style="margin-bottom: 20px;">
+              <div class="checkout-field">
+                <label for="co_house">House / Flat No. *</label>
+                <input id="co_house" name="house" type="text" placeholder="e.g. Flat 204, Sai Residency" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_street">Street / Locality *</label>
+                <input id="co_street" name="street" type="text" placeholder="e.g. Dharampeth" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_landmark">Landmark (Optional)</label>
+                <input id="co_landmark" name="landmark" type="text" placeholder="e.g. Near Children's Traffic Park">
+              </div>
+              <div class="checkout-field">
+                <label for="co_pin">6-Digit PIN Code *</label>
+                <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 440010" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_city">City *</label>
+                <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur" required>
+              </div>
+              <div class="checkout-field">
+                <label for="co_state">State *</label>
+                <input id="co_state" name="state" type="text" placeholder="e.g. Maharashtra" required>
+              </div>
+            </div>
+
+            <div id="coDeliveryEstimateBox" style="background: var(--sand-soft); padding: 12px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 0.875rem;"></div>
+
+            <h2 class="checkout-sec-title">3. Order Notes (Optional)</h2>
+            <div class="checkout-field" style="margin-bottom: 20px;">
+              <label for="co_notes">Special Instructions, Gift Message, or Customization Notes</label>
+              <textarea id="co_notes" name="notes" rows="3" placeholder="Share gift message, photo/logo note, or delivery instructions..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Review Order →</button>
+          </form>
+        </div>
+
+        <!-- Step 2: Review & Confirm Order -->
+        <div class="checkout-card" id="checkoutReviewPanel" style="display: none;">
+          <h2 class="checkout-sec-title">Review Your Order</h2>
+          <div id="checkoutReviewDetails" style="margin-bottom: 18px;"></div>
+
+          <div style="background: var(--sand-soft); border-radius: 10px; padding: 14px; font-size: 0.8125rem; color: var(--charcoal-ink); margin-bottom: 18px; line-height: 1.55;">
+            <strong>Before you confirm:</strong> No online payment is collected on this website. Gravora confirms stock availability, customization details, and shipping charges directly in WhatsApp. Sending this WhatsApp message creates an order request, not an automatically charged purchase.
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" onclick="GravoraCheckout.editCheckoutInfo()">← Edit Information</button>
+            <button type="button" class="btn btn-whatsapp btn-lg" style="flex: 1;" onclick="GravoraCheckout.confirmOrderViaWhatsApp()">Confirm Order via WhatsApp ↗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Order Summary -->
+      <aside class="checkout-card">
+        <h2 class="checkout-sec-title">Order Summary</h2>
+        <div id="checkoutItemsSummary"></div>
+
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span>Merchandise Subtotal:</span>
+            <strong id="checkoutSubtotalVal">₹0</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; color: var(--gray-brown-muted);">
+            <span>Shipping Charges:</span>
+            <span>Confirmed on WhatsApp</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; color: var(--gray-brown-muted);">
+            <span>Delivery Estimate:</span>
+            <span id="checkoutEstSummary" style="text-align: right;">—</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

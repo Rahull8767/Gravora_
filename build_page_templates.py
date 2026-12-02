@@ -142,13 +142,13 @@ def get_shared_drawers_and_modals(base_path=''):
           <strong id="cartDrawerSubtotal">₹0</strong>
         </div>
         <div class="drawer-delivery-note">
-          ℹ️ Delivery charges and final payable amount are confirmed by Gravora after checking your delivery PIN on WhatsApp. No payment is collected on this website.
+          ℹ️ Shipping charges pending confirmation based on your delivery PIN. No online payment is collected.
         </div>
-        <button class="btn btn-whatsapp btn-block" onclick="GravoraCart.openCheckoutModal()">
-          Send Order Request on WhatsApp ↗
+        <button class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
+          Proceed to Checkout →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
-          Continue Browsing
+          Continue Shopping
         </button>
       </div>
     </aside>

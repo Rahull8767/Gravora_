@@ -18,9 +18,10 @@
   let editingProductId = null;
   let activeVariantProductId = null;
 
-  // Temporary container for editing images and variants
+  // Temporary container for editing images, variants, and V3 option groups
   let editingImages = [];
   let editingVariants = [];
+  let editingOptionGroups = [];
   let catalogReady = false;
 
   function initProductsManager() {
@@ -239,6 +240,9 @@
               <span class="badge-sku">${p.id}</span>
               <span class="badge-status ${p.status ? p.status.toLowerCase().replace(/\\s+/g, '-') : 'ready'}">${escapeHtml(p.status || 'Ready to Ship')}</span>
               <span class="badge-mat">${escapeHtml(p.materialCategory ? p.materialCategory.toUpperCase() : 'WOOD')}</span>
+              ${p.featured ? '<span class="badge-mat" style="background: #fef3c7; color: #92400e;">★ Featured</span>' : ''}
+              ${p.assemblyConfig?.enabled ? '<span class="badge-mat" style="background: #ecfdf5; color: #065f46;">DIY / Assembled</span>' : ''}
+              ${p.familyId ? `<span class="badge-mat" style="background: #f3e8ff; color: #6b21a8;">${escapeHtml(p.familyName || p.familyId)}</span>` : ''}
             </div>
 
             <h3 class="prod-row-title">${escapeHtml(p.name)}</h3>
@@ -303,6 +307,7 @@
 
     editingImages = JSON.parse(JSON.stringify(p.images || []));
     editingVariants = JSON.parse(JSON.stringify(p.variants || []));
+    editingOptionGroups = JSON.parse(JSON.stringify(p.optionGroups || []));
 
     // Fill form fields
     setInputValue('editProdName', p.name);
@@ -318,9 +323,42 @@
 
     const customCheck = document.getElementById('editProdPersonalizable');
     if (customCheck) customCheck.checked = !!p.isPersonalizable;
+    const featCheck = document.getElementById('editProdFeatured');
+    if (featCheck) featCheck.checked = p.featured !== false;
 
+    // V3 Family & Model
+    populateFamilyDropdown('editProdFamilySelect', p.familyId || '');
+    const newFamWrap = document.getElementById('editProdNewFamilyWrap');
+    if (newFamWrap) newFamWrap.style.display = 'none';
+    setInputValue('editProdNewFamilyName', '');
+    setInputValue('editProdModelName', p.modelName || '');
+    setInputValue('editProdMfgDays', p.manufacturingDays || 2);
+
+    // V3 Assembly Config
+    const asm = p.assemblyConfig || {};
+    const asmCheck = document.getElementById('editAssemblyEnabled');
+    if (asmCheck) asmCheck.checked = !!asm.enabled;
+    setInputValue('editAssemblyPricingMode', asm.pricingMode || 'fixed_charge');
+    setInputValue('editAssemblyDiyPrice', asm.diyPrice || p.price || '');
+    const isIndep = (asm.pricingMode === 'independent');
+    setInputValue('editAssemblyChargeOrFull', isIndep ? (asm.assembledPrice || (Number(p.price) + 150)) : (asm.assemblyCharge ?? 150));
+    setInputValue('editAssemblyPrepDays', asm.extraPrepDays ?? 2);
+    setInputValue('editAssemblyPieces', asm.pieces || '');
+    setInputValue('editAssemblyTime', asm.buildTime || '');
+    setInputValue('editAssemblyDifficulty', asm.difficulty || 'Beginner');
+    setInputValue('editAssemblyTools', asm.toolsRequired || 'None needed');
+    setInputValue('editAssemblyPkgSize', asm.packageSize || '160 × 160 × 25 mm');
+    setInputValue('editAssemblyTutorial', asm.tutorialUrl || '');
+    const glueCheck = document.getElementById('editAssemblyGlue');
+    if (glueCheck) glueCheck.checked = asm.glueIncluded !== false;
+    setInputValue('editAssemblyDiyPhoto', asm.diyImage || '');
+    setInputValue('editAssemblyFullPhoto', asm.assembledImage || '');
+
+    toggleAssemblyEditor();
     renderEditingImagesList();
     renderEditingVariantsTable();
+    renderEditingOptionGroups();
+    updateV3LivePreview();
 
     const modal = document.getElementById('productEditModal');
     if (modal) modal.style.display = 'flex';
@@ -471,6 +509,215 @@
   }
 
   // =========================================================================
+  // 5B. V3 FAMILY, ASSEMBLY & OPTION GROUPS HELPERS
+  // =========================================================================
+  function getAllFamiliesList() {
+    const map = new Map();
+    const defaults = [
+      { id: 'vehicles', name: 'Vehicles' },
+      { id: 'animals', name: 'Animals' },
+      { id: 'dinosaurs', name: 'Dinosaurs' },
+      { id: 'architecture', name: 'Architecture' }
+    ];
+    defaults.forEach(f => map.set(f.id, f.name));
+    if (Array.isArray(window.GRAVORA_FAMILIES)) {
+      window.GRAVORA_FAMILIES.forEach(f => { if (f && f.id) map.set(f.id, f.name || f.id); });
+    }
+    currentProducts.forEach(p => {
+      if (p.familyId && !map.has(p.familyId)) {
+        map.set(p.familyId, p.familyName || p.familyId);
+      }
+    });
+    return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
+  }
+
+  function populateFamilyDropdown(selectId, selectedId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const families = getAllFamiliesList();
+    sel.innerHTML = `<option value="">None (Standalone Product)</option>` +
+      families.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`).join('') +
+      `<option value="__new__">+ Create New Family...</option>`;
+    sel.value = selectedId || '';
+  }
+
+  function onFamilySelectChange(mode) {
+    const sel = document.getElementById(mode === 'new' ? 'newProdFamilySelect' : 'editProdFamilySelect');
+    const wrap = document.getElementById(mode === 'new' ? 'newProdNewFamilyWrap' : 'editProdNewFamilyWrap');
+    if (!sel || !wrap) return;
+    wrap.style.display = sel.value === '__new__' ? 'block' : 'none';
+  }
+
+  function resolveFamilySelection(mode) {
+    const sel = document.getElementById(mode === 'new' ? 'newProdFamilySelect' : 'editProdFamilySelect');
+    const customInput = document.getElementById(mode === 'new' ? 'newProdNewFamilyName' : 'editProdNewFamilyName');
+    if (!sel || !sel.value) return { familyId: '', familyName: '' };
+    if (sel.value === '__new__') {
+      const famName = customInput ? customInput.value.trim() : '';
+      if (!famName) return { familyId: '', familyName: '' };
+      const famId = famName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      return { familyId: famId, familyName: famName };
+    }
+    const found = getAllFamiliesList().find(f => f.id === sel.value);
+    return { familyId: sel.value, familyName: found ? found.name : sel.value };
+  }
+
+  function toggleAssemblyEditor() {
+    const enabled = document.getElementById('editAssemblyEnabled')?.checked || false;
+    const wrap = document.getElementById('editAssemblyFieldsWrap');
+    if (wrap) wrap.style.display = enabled ? 'block' : 'none';
+    const mode = document.getElementById('editAssemblyPricingMode')?.value || 'fixed_charge';
+    const lbl = document.getElementById('editAssemblyChargeLabel');
+    if (lbl) lbl.textContent = mode === 'independent' ? 'Assembled Total Price (₹)' : 'Assembly Charge (+₹)';
+    updateV3LivePreview();
+  }
+
+  function readAssemblyFormConfig(basePrice) {
+    const enabled = document.getElementById('editAssemblyEnabled')?.checked || false;
+    if (!enabled) return { enabled: false };
+    const pricingMode = document.getElementById('editAssemblyPricingMode')?.value || 'fixed_charge';
+    const diyPrice = parseInt(document.getElementById('editAssemblyDiyPrice')?.value, 10) || basePrice || 0;
+    const chargeOrFull = parseInt(document.getElementById('editAssemblyChargeOrFull')?.value, 10) || 0;
+    const assemblyCharge = pricingMode === 'independent' ? Math.max(0, chargeOrFull - diyPrice) : chargeOrFull;
+    const assembledPrice = pricingMode === 'independent' ? chargeOrFull : (diyPrice + assemblyCharge);
+
+    return {
+      enabled: true,
+      enableDiy: true,
+      enableAssembled: true,
+      pricingMode,
+      diyPrice,
+      assemblyCharge,
+      assembledCharge: assemblyCharge,
+      assembledPrice,
+      extraPrepDays: parseInt(document.getElementById('editAssemblyPrepDays')?.value, 10) || 0,
+      pieces: parseInt(document.getElementById('editAssemblyPieces')?.value, 10) || null,
+      buildTime: (document.getElementById('editAssemblyTime')?.value || '').trim(),
+      difficulty: document.getElementById('editAssemblyDifficulty')?.value || 'Beginner',
+      toolsRequired: (document.getElementById('editAssemblyTools')?.value || '').trim(),
+      packageSize: (document.getElementById('editAssemblyPkgSize')?.value || '').trim(),
+      tutorialUrl: (document.getElementById('editAssemblyTutorial')?.value || '').trim(),
+      glueIncluded: document.getElementById('editAssemblyGlue')?.checked !== false,
+      diyImage: (document.getElementById('editAssemblyDiyPhoto')?.value || '').trim(),
+      assembledImage: (document.getElementById('editAssemblyFullPhoto')?.value || '').trim()
+    };
+  }
+
+  function renderEditingOptionGroups() {
+    const container = document.getElementById('editingOptionGroupsContainer');
+    if (!container) return;
+    if (!editingOptionGroups || editingOptionGroups.length === 0) {
+      container.innerHTML = '<div style="color: var(--admin-muted); font-size: 0.8125rem; margin-bottom: 8px;">No custom option groups added yet.</div>';
+      updateV3LivePreview();
+      return;
+    }
+
+    container.innerHTML = editingOptionGroups.map((grp, gIdx) => {
+      const grpName = grp.name || grp.label || '';
+      const grpChoices = grp.choices || grp.options || [];
+      return `
+      <div style="border: 1px solid var(--admin-border); border-radius: 8px; padding: 10px; margin-bottom: 10px; background: #fff;">
+        <div class="admin-form-grid-3" style="margin-bottom: 8px;">
+          <div class="login-field" style="margin-bottom: 0;">
+            <label style="font-size: 0.72rem;">Group Label</label>
+            <input type="text" class="table-input" value="${escapeHtml(grpName)}" placeholder="e.g. Wood Finish" oninput="GravoraAdminProducts.updateOptionGroupField(${gIdx}, 'name', this.value)">
+          </div>
+          <div class="login-field" style="margin-bottom: 0;">
+            <label style="font-size: 0.72rem;">Control Type</label>
+            <select class="table-input" onchange="GravoraAdminProducts.updateOptionGroupField(${gIdx}, 'type', this.value)">
+              <option value="radio" ${grp.type === 'radio' ? 'selected' : ''}>Single Select (Chips)</option>
+              <option value="select" ${grp.type === 'select' ? 'selected' : ''}>Dropdown</option>
+              <option value="checkbox" ${grp.type === 'checkbox' ? 'selected' : ''}>Multi-Select Add-ons</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;">
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem; margin: 0 0 6px;">
+              <input type="checkbox" ${grp.required ? 'checked' : ''} onchange="GravoraAdminProducts.updateOptionGroupField(${gIdx}, 'required', this.checked)">
+              Required
+            </label>
+            <button type="button" class="btn-delete-variant" onclick="GravoraAdminProducts.deleteOptionGroup(${gIdx})" title="Remove group">✕</button>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          ${grpChoices.map((opt, oIdx) => `
+            <div style="display: grid; grid-template-columns: 1.4fr 95px 80px 34px; gap: 6px; align-items: center;">
+              <input type="text" class="table-input" value="${escapeHtml(opt.label || '')}" placeholder="Choice label" oninput="GravoraAdminProducts.updateOptionChoiceField(${gIdx}, ${oIdx}, 'label', this.value)">
+              <input type="number" class="table-input" value="${opt.priceOffset || 0}" step="10" placeholder="+₹" oninput="GravoraAdminProducts.updateOptionChoiceField(${gIdx}, ${oIdx}, 'priceOffset', this.value)">
+              <input type="text" class="table-input" value="${escapeHtml(opt.colorHex || '')}" placeholder="#hex" oninput="GravoraAdminProducts.updateOptionChoiceField(${gIdx}, ${oIdx}, 'colorHex', this.value)">
+              <button type="button" class="btn-delete-variant" onclick="GravoraAdminProducts.deleteOptionChoice(${gIdx}, ${oIdx})">✕</button>
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" class="tab-btn" onclick="GravoraAdminProducts.addOptionChoice(${gIdx})" style="margin-top: 8px; padding: 4px 10px; font-size: 0.72rem;">+ Add Choice</button>
+      </div>
+    `;
+    }).join('');
+    updateV3LivePreview();
+  }
+
+  function addOptionGroup() {
+    editingOptionGroups.push({
+      id: `grp_${Date.now()}`,
+      name: `Option Group ${editingOptionGroups.length + 1}`,
+      type: 'radio',
+      required: false,
+      choices: [{ id: `opt_${Date.now()}_1`, label: 'Standard', priceOffset: 0, colorHex: '' }]
+    });
+    renderEditingOptionGroups();
+  }
+
+  function deleteOptionGroup(gIdx) {
+    editingOptionGroups.splice(gIdx, 1);
+    renderEditingOptionGroups();
+  }
+
+  function updateOptionGroupField(gIdx, field, value) {
+    if (!editingOptionGroups[gIdx]) return;
+    editingOptionGroups[gIdx][field] = value;
+    updateV3LivePreview();
+  }
+
+  function addOptionChoice(gIdx) {
+    const grp = editingOptionGroups[gIdx];
+    if (!grp) return;
+    grp.choices = grp.choices || grp.options || [];
+    grp.choices.push({ id: `opt_${Date.now()}`, label: `Choice ${grp.choices.length + 1}`, priceOffset: 0, colorHex: '' });
+    renderEditingOptionGroups();
+  }
+
+  function deleteOptionChoice(gIdx, oIdx) {
+    const grp = editingOptionGroups[gIdx];
+    const list = grp && (grp.choices || grp.options);
+    if (!list) return;
+    list.splice(oIdx, 1);
+    renderEditingOptionGroups();
+  }
+
+  function updateOptionChoiceField(gIdx, oIdx, field, value) {
+    const grp = editingOptionGroups[gIdx];
+    const list = grp && (grp.choices || grp.options);
+    if (!list || !list[oIdx]) return;
+    list[oIdx][field] = field === 'priceOffset' ? (parseInt(value, 10) || 0) : value;
+    updateV3LivePreview();
+  }
+
+  function updateV3LivePreview() {
+    const previewEl = document.getElementById('adminV3LivePreview');
+    if (!previewEl) return;
+    const basePrice = parseInt(document.getElementById('editProdPrice')?.value, 10) || 0;
+    const asm = readAssemblyFormConfig(basePrice);
+    const mockProd = { price: basePrice, variants: editingVariants, assemblyConfig: asm, optionGroups: editingOptionGroups };
+    const minPrice = window.GravoraConfigurator ? window.GravoraConfigurator.getMinPrice(mockProd) : basePrice;
+    const asmPart = asm.enabled
+      ? `DIY Kit: <b>₹${asm.diyPrice}</b> • Fully Assembled: <b>₹${asm.assembledPrice}</b>`
+      : `Standard Pricing: <b>From ₹${minPrice}</b>`;
+    const groupsSummary = editingOptionGroups.length
+      ? editingOptionGroups.map(g => `${escapeHtml(g.name || g.label)} (${((g.choices || g.options) || []).length})`).join(', ')
+      : 'None';
+    previewEl.innerHTML = `<strong>Live Customer Preview:</strong> ${asmPart} &nbsp;|&nbsp; Option Groups: <b>${groupsSummary}</b>`;
+  }
+
+  // =========================================================================
   // 6. SAVE PRODUCT EDITS & SYNC
   // =========================================================================
   async function handleSaveProductEdit(e) {
@@ -491,6 +738,11 @@
     const newShortDesc = document.getElementById('editProdShortDesc').value.trim();
     const newDesc = document.getElementById('editProdDescription').value.trim();
     const isPersonalizable = document.getElementById('editProdPersonalizable')?.checked || false;
+    const isFeatured = document.getElementById('editProdFeatured')?.checked !== false;
+    const fam = resolveFamilySelection('edit');
+    const modelName = (document.getElementById('editProdModelName')?.value || '').trim();
+    const mfgDays = parseInt(document.getElementById('editProdMfgDays')?.value, 10) || 2;
+    const asmConfig = readAssemblyFormConfig(newPrice);
 
     // Apply updates
     p.name = newName;
@@ -505,8 +757,24 @@
     p.shortDescription = newShortDesc;
     p.description = newDesc;
     p.isPersonalizable = isPersonalizable;
+    p.featured = isFeatured;
+    p.familyId = fam.familyId;
+    p.familyName = fam.familyName;
+    p.modelName = modelName || newName;
+    p.manufacturingDays = mfgDays;
+    p.assemblyConfig = asmConfig;
+    p.optionGroups = editingOptionGroups;
     p.images = editingImages;
     p.variants = editingVariants;
+
+    if (fam.familyId && Array.isArray(window.GRAVORA_FAMILIES) && !window.GRAVORA_FAMILIES.some(f => f.id === fam.familyId)) {
+      window.GRAVORA_FAMILIES.push({
+        id: fam.familyId,
+        name: fam.familyName,
+        category: newCat,
+        image: editingImages[0] ? editingImages[0].url : ''
+      });
+    }
 
     // Save and recompile
     if (!await saveCatalogChanges()) return;
@@ -600,6 +868,10 @@
     const nextId = `GRV-${String(maxNum + 1).padStart(3, '0')}`;
     setInputValue('newProdId', nextId);
 
+    populateFamilyDropdown('newProdFamilySelect', '');
+    const newFamWrap = document.getElementById('newProdNewFamilyWrap');
+    if (newFamWrap) newFamWrap.style.display = 'none';
+
     const modal = document.getElementById('productCreateModal');
     if (modal) modal.style.display = 'flex';
   }
@@ -622,6 +894,10 @@
     const shortDescription = document.getElementById('newProdShortDesc').value.trim();
     const description = document.getElementById('newProdDescription').value.trim();
     const isPersonalizable = document.getElementById('newProdPersonalizable')?.checked || false;
+    const isFeatured = document.getElementById('newProdFeatured')?.checked !== false;
+    const isAssemblyEnabled = document.getElementById('newProdAssemblyEnabled')?.checked || false;
+    const fam = resolveFamilySelection('new');
+    const modelName = (document.getElementById('newProdModelName')?.value || '').trim();
     const initialDesign = document.getElementById('newProdInitialDesign')?.value.trim() || 'Standard Handcrafted Design';
 
     if (!name || !price) {
@@ -675,6 +951,22 @@
       statusNote: `${status || "Available to Order"} — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.`,
       isConcept: false,
       isPersonalizable: isPersonalizable,
+      familyId: fam.familyId,
+      familyName: fam.familyName,
+      modelName: modelName || name,
+      manufacturingDays: 2,
+      assemblyConfig: isAssemblyEnabled ? {
+        enabled: true,
+        pricingMode: 'fixed_charge',
+        diyPrice: price,
+        assemblyCharge: 150,
+        assembledPrice: price + 150,
+        extraPrepDays: 2,
+        difficulty: 'Beginner',
+        glueIncluded: true,
+        toolsRequired: 'None needed'
+      } : { enabled: false },
+      optionGroups: [],
       variants: [
         {
           id: 'design_1',
@@ -684,7 +976,7 @@
         }
       ],
       images: images,
-      featured: true,
+      featured: isFeatured,
       tags: [category, "Handcrafted", "Personalized Gift"]
     };
 
@@ -912,7 +1204,24 @@
     },
     openCreateProductModal: openCreateProductModal,
     closeCreateProductModal: closeCreateProductModal,
-    deleteProduct: deleteProduct
+    deleteProduct: deleteProduct,
+    onFamilySelectChange: onFamilySelectChange,
+    toggleAssemblyEditor: toggleAssemblyEditor,
+    refreshEditPriceLabel: function() {
+      const price = parseInt(document.getElementById('editProdPrice')?.value, 10) || 0;
+      const asm = readAssemblyFormConfig(price);
+      const min = window.GravoraConfigurator
+        ? window.GravoraConfigurator.getMinPrice({ price, variants: editingVariants, assemblyConfig: asm, optionGroups: editingOptionGroups })
+        : price;
+      setInputValue('editProdPriceNote', min > 0 ? `From ₹${new Intl.NumberFormat('en-IN').format(min)}` : 'Price on request');
+      toggleAssemblyEditor();
+    },
+    addOptionGroup: addOptionGroup,
+    deleteOptionGroup: deleteOptionGroup,
+    updateOptionGroupField: updateOptionGroupField,
+    addOptionChoice: addOptionChoice,
+    deleteOptionChoice: deleteOptionChoice,
+    updateOptionChoiceField: updateOptionChoiceField
   };
 
   document.addEventListener('DOMContentLoaded', () => {

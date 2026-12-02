@@ -78,6 +78,37 @@ window.GRAVORA_CATEGORIES = [
   }
 ];
 
+window.GRAVORA_FAMILIES = [
+  {
+    "id": "vehicles",
+    "name": "Vehicles",
+    "category": "3D Models & DIY Kits",
+    "image": "assets/wooden-vintage-roadster.png",
+    "description": "Vintage roadsters, classic motorcycles, and mechanical models."
+  },
+  {
+    "id": "animals",
+    "name": "Animals",
+    "category": "3D Models & DIY Kits",
+    "image": "assets/wooden-majestic-stag.png",
+    "description": "Layered wildlife sculptures and laser-cut animal kits."
+  },
+  {
+    "id": "dinosaurs",
+    "name": "Dinosaurs",
+    "category": "3D Models & DIY Kits",
+    "image": "assets/wooden-dinosaur-skeleton.png",
+    "description": "Interlocking prehistoric dinosaur skeleton kits."
+  },
+  {
+    "id": "architecture",
+    "name": "Architecture",
+    "category": "3D Models & DIY Kits",
+    "image": "assets/intricate-wooden-mandir-om-detail.png",
+    "description": "Intricate wooden temples, landmarks, and miniature architecture."
+  }
+];
+
 window.GRAVORA_MATERIALS = [
   {
     "id": "all",
@@ -161,7 +192,7 @@ window.GRAVORA_PRODUCTS = [
       },
       {
         "id": "walnut_stain",
-        "name": "Walnut Stain Accent (+₹50)",
+        "name": "Walnut Stain Accent",
         "priceOffset": 50,
         "image": "assets/wooden-vintage-roadster.png"
       }
@@ -195,7 +226,30 @@ window.GRAVORA_PRODUCTS = [
       "3d-wooden-motorcycle-kit",
       "3d-wooden-dinosaur-kit",
       "3d-wooden-stag-sculpture"
-    ]
+    ],
+    "familyId": "vehicles",
+    "modelName": "Vintage Roadster",
+    "assemblyConfig": {
+      "enabled": true,
+      "enableDiy": true,
+      "enableAssembled": true,
+      "pricingMode": "fixed_charge",
+      "diyPrice": 1200,
+      "assembledCharge": 250,
+      "assembledPrice": 1450,
+      "diyImage": "assets/wooden-vintage-roadster.png",
+      "assembledImage": "assets/wooden-vintage-roadster.png",
+      "pieces": 48,
+      "duration": "30–45 mins",
+      "difficulty": "Easy–Medium",
+      "glueRequired": false,
+      "toolsRequired": "None (Snap-fit)",
+      "tutorialUrl": "",
+      "extraPrepDays": 1,
+      "packagingDimensions": "180 × 180 × 25 mm"
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-002",
@@ -263,7 +317,30 @@ window.GRAVORA_PRODUCTS = [
       "3d-wooden-vintage-roadster-kit",
       "3d-wooden-stag-sculpture",
       "custom-wooden-desk-nameplate"
-    ]
+    ],
+    "familyId": "vehicles",
+    "modelName": "Classic Motorcycle",
+    "assemblyConfig": {
+      "enabled": true,
+      "enableDiy": true,
+      "enableAssembled": true,
+      "pricingMode": "fixed_charge",
+      "diyPrice": 500,
+      "assembledCharge": 120,
+      "assembledPrice": 620,
+      "diyImage": "assets/wooden-classic-motorcycle.png",
+      "assembledImage": "assets/wooden-classic-motorcycle.png",
+      "pieces": 36,
+      "duration": "25–40 mins",
+      "difficulty": "Easy",
+      "glueRequired": false,
+      "toolsRequired": "None (Snap-fit)",
+      "tutorialUrl": "",
+      "extraPrepDays": 1,
+      "packagingDimensions": "180 × 180 × 25 mm"
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-003",
@@ -320,7 +397,30 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "3d-wooden-stag-sculpture",
       "3d-wooden-vintage-roadster-kit"
-    ]
+    ],
+    "familyId": "dinosaurs",
+    "modelName": "T-Rex Skeleton",
+    "assemblyConfig": {
+      "enabled": true,
+      "enableDiy": true,
+      "enableAssembled": true,
+      "pricingMode": "fixed_charge",
+      "diyPrice": 499,
+      "assembledCharge": 150,
+      "assembledPrice": 649,
+      "diyImage": "assets/wooden-dinosaur-skeleton.png",
+      "assembledImage": "assets/wooden-dinosaur-skeleton.png",
+      "pieces": 42,
+      "duration": "30–45 mins",
+      "difficulty": "Medium",
+      "glueRequired": false,
+      "toolsRequired": "None (Snap-fit)",
+      "tutorialUrl": "",
+      "extraPrepDays": 1,
+      "packagingDimensions": "180 × 180 × 25 mm"
+    },
+    "optionGroups": [],
+    "manufacturingDays": 1
   },
   {
     "id": "GRV-004",
@@ -376,7 +476,30 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "3d-wooden-dinosaur-kit",
       "laser-cut-wooden-mountain-clock"
-    ]
+    ],
+    "familyId": "animals",
+    "modelName": "Majestic Stag",
+    "assemblyConfig": {
+      "enabled": true,
+      "enableDiy": true,
+      "enableAssembled": true,
+      "pricingMode": "fixed_charge",
+      "diyPrice": 449,
+      "assembledCharge": 130,
+      "assembledPrice": 579,
+      "diyImage": "assets/wooden-majestic-stag.png",
+      "assembledImage": "assets/wooden-majestic-stag.png",
+      "pieces": 32,
+      "duration": "20–35 mins",
+      "difficulty": "Easy",
+      "glueRequired": false,
+      "toolsRequired": "None (Snap-fit)",
+      "tutorialUrl": "",
+      "extraPrepDays": 1,
+      "packagingDimensions": "180 × 180 × 25 mm"
+    },
+    "optionGroups": [],
+    "manufacturingDays": 1
   },
   {
     "id": "GRV-005",
@@ -467,7 +590,30 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "rustic-wooden-home-key-holder",
       "custom-wooden-desk-nameplate"
-    ]
+    ],
+    "familyId": "architecture",
+    "modelName": "Miniature Mandir",
+    "assemblyConfig": {
+      "enabled": true,
+      "enableDiy": true,
+      "enableAssembled": true,
+      "pricingMode": "fixed_charge",
+      "diyPrice": 899,
+      "assembledCharge": 250,
+      "assembledPrice": 1149,
+      "diyImage": "assets/intricate-wooden-mandir-om-detail.png",
+      "assembledImage": "assets/laser-cut-wooden-temple-model.png",
+      "pieces": 54,
+      "duration": "45–60 mins",
+      "difficulty": "Medium",
+      "glueRequired": false,
+      "toolsRequired": "Optional wood glue",
+      "tutorialUrl": "",
+      "extraPrepDays": 2,
+      "packagingDimensions": "200 × 200 × 35 mm"
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-006",
@@ -565,7 +711,14 @@ window.GRAVORA_PRODUCTS = [
       "wooden-desk-organizer-phone-stand",
       "engraved-black-metal-card",
       "laser-cut-wooden-mountain-clock"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Custom Engraved Wooden Desk Nameplate",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-007",
@@ -665,7 +818,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "custom-wooden-desk-nameplate",
       "laser-cut-wooden-mountain-clock"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Laser-Cut Wooden Desk Organizer & Phone Caddy",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-008",
@@ -757,7 +917,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-black-metal-card",
       "artisan-engraved-wooden-coasters"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Custom Acrylic & Wood Café QR Code Menu Stand",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-009",
@@ -828,7 +995,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "qr-code-display-stand",
       "mountain-leather-loop-keychain"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Engraved Gravora Black Metal Identification Card",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-010",
@@ -895,7 +1069,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "personalized-walnut-initial-keychain",
       "personalized-pet-keychain-tag"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Engraved Mountain Landscape & Leather Loop Keychain",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-011",
@@ -968,7 +1149,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "mountain-leather-loop-keychain",
       "personalized-pet-keychain-tag"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Personalized Walnut Initial Monogram Keychain",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-012",
@@ -1040,7 +1228,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "mountain-leather-loop-keychain",
       "personalized-walnut-initial-keychain"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Personalized Puppy Pet Keychain with Buddy Tag",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-013",
@@ -1113,7 +1308,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "artisan-engraved-wooden-coasters",
       "engraved-memories-wooden-keepsake-box"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Premium Gravora Cork Coaster & Bookmark Gift Set",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-014",
@@ -1202,7 +1404,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "cork-coaster-bookmark-gift-set",
       "wooden-desk-organizer-phone-stand"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Artisan engraved-wooden-coaster-set of 4 with Holder",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-015",
@@ -1270,7 +1479,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "custom-wooden-desk-nameplate",
       "rustic-wooden-home-key-holder"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Laser-Cut Wooden Mountain & Forest Desk Clock",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-016",
@@ -1358,7 +1574,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-memories-wooden-keepsake-box",
       "laser-cut-wooden-mountain-clock"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Rustic Wooden HOME Wall Key Holder",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-017",
@@ -1425,7 +1648,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "engraved-memories-wooden-keepsake-box",
       "rustic-wooden-home-key-holder"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Tabletop Laser-Cut Wooden Jewelry & Earring Organizer",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 1
   },
   {
     "id": "GRV-018",
@@ -1498,7 +1728,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "romantic-engraved-couple-portrait-plaque",
       "cork-coaster-bookmark-gift-set"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Engraved Memories Wooden Keepsake Box",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-019",
@@ -1569,7 +1806,14 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "cricket-legend-engraved-desk-plaque",
       "engraved-memories-wooden-keepsake-box"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Romantic Engraved Couple Portrait Wood Plaque",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   },
   {
     "id": "GRV-020",
@@ -1645,11 +1889,16 @@ window.GRAVORA_PRODUCTS = [
     "relatedProductSlugs": [
       "romantic-engraved-couple-portrait-plaque",
       "custom-wooden-desk-nameplate"
-    ]
+    ],
+    "familyId": "",
+    "modelName": "Engraved Cricket Legend Commemorative Desk Plaque",
+    "assemblyConfig": {
+      "enabled": false
+    },
+    "optionGroups": [],
+    "manufacturingDays": 2
   }
 ];
-
-;
 
 window.GRAVORA_LEGACY_IMAGE_MAP = {
   "Aarav Designer Walnut Nameplate.png": "aarav-designer-walnut-nameplate.png",
@@ -1700,3 +1949,4 @@ window.gravoraNormalizeImage = function(url) {
   }
   return clean.startsWith("assets/") ? clean : "assets/" + clean;
 };
+

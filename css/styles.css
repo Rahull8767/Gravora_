@@ -1305,18 +1305,23 @@ h1, h2, h3, h4, h5, h6 {
 
 .pdp-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 360px;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: 36px;
   align-items: start;
-  padding-bottom: 54px;
+  padding-bottom: 48px;
+  position: relative;
 }
 
-/* Left Gallery */
+/* Left Gallery — Sticky strictly within desktop 2-col bounds */
 .pdp-gallery {
   position: sticky;
-  top: 96px;
+  top: 124px;
+  align-self: start;
   display: flex;
   gap: 12px;
+  min-width: 0;
+  width: 100%;
+  z-index: 1;
 }
 
 .gallery-thumbs {
@@ -3456,11 +3461,18 @@ h1, h2, h3, h4, h5, h6 {
   .product-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+@media (max-width: 1023px) {
   .pdp-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .pdp-gallery {
+    position: static;
+    top: auto;
   }
   .pdp-order-box {
-    grid-column: 1 / -1;
     position: static;
   }
 }
@@ -4237,5 +4249,348 @@ h1, h2, h3, h4, h5, h6 {
   }
   .all-reviews-modal-box .reviews-scorecard-grid {
     grid-template-columns: 1fr !important;
+  }
+}
+
+/* ==========================================================================
+   GRAVORA V3 — CATEGORY PHOTOGRAPHY, CONFIGURATOR, ASSEMBLY, SUMMARY & ACCORDIONS
+   ========================================================================== */
+.category-card--photo {
+  padding: 0;
+  overflow: hidden;
+  align-items: stretch;
+  gap: 0;
+}
+.category-card--photo .category-photo-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--sand-soft);
+}
+.category-card--photo .category-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.category-card--photo:hover .category-photo-wrap img {
+  transform: scale(1.04);
+}
+.category-card--photo .category-name {
+  padding: 12px 10px;
+  font-size: 0.875rem;
+}
+
+/* Product Family Subcategory Filter Bar (Catalog Page) */
+.family-filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.family-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--cream-clean);
+  border: 1px solid var(--border-light);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--charcoal-ink);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.family-filter-chip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.family-filter-chip:hover,
+.family-filter-chip.active {
+  border-color: var(--bronze-gold);
+  background: var(--sand-soft);
+  color: var(--walnut-deep);
+}
+
+/* PDP Right Column Purchase & Configurator Stack */
+.pdp-info {
+  min-width: 0;
+}
+.pdp-purchase-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* Model Selector Cards */
+.model-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+.model-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--cream-clean);
+  text-decoration: none;
+  color: var(--charcoal-ink);
+  transition: all var(--transition-fast);
+}
+.model-card:hover {
+  border-color: var(--bronze-gold);
+  transform: translateY(-2px);
+}
+.model-card.active {
+  border-color: var(--bronze-gold);
+  box-shadow: 0 0 0 2px rgba(154, 100, 40, 0.22);
+  background: #ffffff;
+}
+.model-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--sand-soft);
+}
+.model-card-meta {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.model-card-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.model-card-price {
+  font-size: 0.75rem;
+  color: var(--bronze-gold);
+  font-weight: 600;
+}
+
+/* Assembly Selection Cards */
+.assembly-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.assembly-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  background: var(--cream-clean);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  gap: 8px;
+}
+.assembly-card:hover {
+  border-color: var(--bronze-gold);
+}
+.assembly-card.active {
+  border-color: var(--bronze-gold);
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(154, 100, 40, 0.2);
+}
+.assembly-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.assembly-card-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--sand-soft);
+}
+.assembly-card-title {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--charcoal-ink);
+}
+.assembly-card-price {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--walnut-deep);
+}
+.assembly-card-desc {
+  font-size: 0.75rem;
+  color: var(--gray-brown-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+.assembly-card-specs {
+  font-size: 0.6875rem;
+  color: var(--walnut-deep);
+  background: var(--sand-soft);
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+}
+
+/* Dynamic Swatch / Option Chips */
+.swatch-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+/* Live "Your Creation" Summary */
+.creation-summary-box {
+  background: var(--cream-clean);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-top: 14px;
+}
+.creation-summary-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--walnut-deep);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+}
+.creation-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.creation-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+  color: var(--gray-brown-muted);
+}
+.creation-summary-row b {
+  color: var(--charcoal-ink);
+  text-align: right;
+}
+.creation-summary-foot {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  color: var(--gray-brown-muted);
+}
+
+/* DIY How It Works */
+.diy-how-it-works {
+  background: var(--cream-clean);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.diy-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.diy-step-card {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.diy-step-num {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--bronze-gold);
+  margin-bottom: 4px;
+}
+.diy-step-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--charcoal-ink);
+}
+
+/* Expandable Accordions */
+.pdp-accordions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.pdp-accordion-item {
+  background: var(--cream-clean);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.pdp-accordion-item summary {
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--charcoal-ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pdp-accordion-item summary::-webkit-details-marker {
+  display: none;
+}
+.pdp-accordion-item summary::after {
+  content: '+';
+  font-size: 1.1rem;
+  color: var(--bronze-gold);
+  font-weight: 700;
+}
+.pdp-accordion-item[open] summary::after {
+  content: '−';
+}
+.pdp-accordion-body {
+  padding: 0 16px 16px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--gray-brown-muted);
+}
+
+@media (max-width: 767px) {
+  .assembly-cards-grid,
+  .pdp-purchase-actions {
+    grid-template-columns: 1fr;
+  }
+  .diy-steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .family-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .family-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .family-filter-chip {
+    flex-shrink: 0;
   }
 }

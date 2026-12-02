@@ -27,6 +27,9 @@
   }
 
   function getStartingPrice(product) {
+    if (window.GravoraConfigurator && typeof window.GravoraConfigurator.getMinPrice === 'function') {
+      return window.GravoraConfigurator.getMinPrice(product);
+    }
     const basePrice = Number(product?.price) || 0;
     const variantPrices = (Array.isArray(product?.variants) ? product.variants : [])
       .map(variant => basePrice + (Number(variant.priceOffset) || 0))
@@ -43,10 +46,14 @@
 
   function buildProductCardHtml(p, basePath) {
     const primaryImg = (p.images && p.images[0]) ? resolveImgUrl(p.images[0].url, basePath) : `${basePath}assets/hero-multi-material.jpg`;
-    const productHref = `${basePath}products/?q=${encodeURIComponent(p.name)}`;
+    const productHref = `${basePath}products/${encodeURIComponent(p.slug)}/`;
+    const isConfigurable = window.GravoraConfigurator
+      ? window.GravoraConfigurator.isConfigurableProduct(p)
+      : Boolean((p.variants && p.variants.length > 0) || p.isPersonalizable || p.assemblyConfig?.enabled || (p.optionGroups && p.optionGroups.length > 0));
+    const ctaLabel = isConfigurable ? 'Choose Options' : 'Add to Cart';
 
     return `
-      <article class="product-card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}" data-material="${escapeHtml(p.materialCategory || 'wood')}" data-price="${p.price}" data-personalizable="${p.isPersonalizable ? 'true' : 'false'}" data-concept="false">
+      <article class="product-card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}" data-family="${escapeHtml(p.familyId || '')}" data-material="${escapeHtml(p.materialCategory || 'wood')}" data-price="${getStartingPrice(p)}" data-personalizable="${p.isPersonalizable ? 'true' : 'false'}" data-concept="false">
         <div class="card-media">
           <a href="${productHref}" aria-label="${escapeHtml(p.name)}">
             <img src="${primaryImg}" alt="${escapeHtml(p.name)}" loading="lazy">
@@ -67,7 +74,7 @@
           </div>
           <div class="card-actions">
             <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(p.id)}'))">
-              Add to Cart
+              ${ctaLabel}
             </button>
           </div>
         </div>
@@ -91,8 +98,9 @@
       }
 
       card.dataset.category = p.category || '';
+      card.dataset.family = p.familyId || '';
       card.dataset.material = p.materialCategory || 'wood';
-      card.dataset.price = String(p.price);
+      card.dataset.price = String(getStartingPrice(p));
       card.dataset.personalizable = p.isPersonalizable ? 'true' : 'false';
 
       const matEl = card.querySelector('.card-material');
@@ -106,6 +114,14 @@
 
       const priceEl = card.querySelector('.card-price');
       if (priceEl) priceEl.textContent = getPriceLabel(p);
+
+      const ctaBtn = card.querySelector('.btn-add-cart');
+      if (ctaBtn) {
+        const isConfigurable = window.GravoraConfigurator
+          ? window.GravoraConfigurator.isConfigurableProduct(p)
+          : Boolean((p.variants && p.variants.length > 0) || p.isPersonalizable || p.assemblyConfig?.enabled || (p.optionGroups && p.optionGroups.length > 0));
+        ctaBtn.textContent = isConfigurable ? 'Choose Options' : 'Add to Cart';
+      }
 
       // Update primary image if changed (e.g. cloud upload or re-ordered primary photo)
       if (p.images && p.images[0] && p.images[0].url) {
@@ -171,6 +187,20 @@
     }
 
     window.GRAVORA_PRODUCTS = products;
+    if (Array.isArray(window.GRAVORA_FAMILIES)) {
+      const famMap = new Map(window.GRAVORA_FAMILIES.map(f => [f.id, f]));
+      products.forEach(p => {
+        if (p.familyId && !famMap.has(p.familyId)) {
+          famMap.set(p.familyId, {
+            id: p.familyId,
+            name: p.familyName || p.familyId.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+            category: p.category || '3D Models & DIY Kits',
+            image: (p.images && p.images[0] && p.images[0].url) ? p.images[0].url : ''
+          });
+        }
+      });
+      window.GRAVORA_FAMILIES = Array.from(famMap.values());
+    }
     syncProductCardsDom(products);
 
     if (typeof window.syncPdpFromCatalog === 'function') {
