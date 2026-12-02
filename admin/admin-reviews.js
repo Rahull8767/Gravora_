@@ -183,6 +183,119 @@
   // =========================================================================
   // DATA FETCHING & SYNCHRONIZATION
   // =========================================================================
+  async function migrateLocalReviewsToSupabase(supabase, existingCloudReviews) {
+    if (!supabase) return 0;
+    let migratedCount = 0;
+    const keysToClean = [];
+    const bucketName = window.GRAVORA_SUPABASE_CONFIG?.storageBucket || 'review-photos';
+    const passkey = window.GravoraSupabase.getAdminPasskey();
+
+    const uploadDataUrlIfNeeded = async (url, productId, idx) => {
+      if (!url || typeof url !== 'string' || !url.startsWith('data:')) return url;
+      try {
+        const res = await fetch(url);
+        const blob = await res.blob();
+        const filePath = `${productId}/migrated_${Date.now()}_${idx}.jpg`;
+        const { data: upData, error: upErr } = await supabase.storage
+          .from(bucketName)
+          .upload(filePath, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
+        if (!upErr && upData) {
+          const { data: pub } = supabase.storage.from(bucketName).getPublicUrl(filePath);
+          if (pub && pub.publicUrl) return pub.publicUrl;
+        }
+      } catch (e) {
+        console.warn('[Admin] Failed to migrate local photo to storage:', e);
+      }
+      return null;
+    };
+
+    const migrateItem = async (item, productId, targetStatus) => {
+      const author = item.author || item.customer_name || 'Customer';
+      const rating = parseInt(item.rating, 10) || 5;
+      const comment = item.comment || '';
+      const isDup = existingCloudReviews.some(c =>
+        c.productId === productId &&
+        (c.author || '').toLowerCase() === author.toLowerCase() &&
+        c.rating === rating &&
+        (c.comment || '') === comment
+      );
+      if (isDup) return;
+
+      const rawPhotos = item.photos || item.photo_urls || [];
+      const cloudPhotos = [];
+      for (let i = 0; i < rawPhotos.length; i++) {
+        const uploaded = await uploadDataUrlIfNeeded(rawPhotos[i], productId, i);
+        if (uploaded) cloudPhotos.push(uploaded);
+      }
+
+      const { data: inserted, error: insErr } = await supabase
+        .from('reviews')
+        .insert([{
+          product_id: productId,
+          customer_name: author,
+          city: item.city || item.location || '',
+          variant: item.variant || '',
+          rating: rating,
+          headline: item.headline || item.title || '',
+          comment: comment,
+          photo_urls: cloudPhotos,
+          status: 'pending',
+          is_verified_purchase: false,
+          helpful_count: item.helpful || item.helpful_count || 0
+        }])
+        .select('id')
+        .single();
+
+      if (!insErr && inserted) {
+        migratedCount++;
+        if (targetStatus === 'approved' || item.verified || item.is_verified_purchase || item.adminReply) {
+          await supabase.rpc('admin_moderate_review', {
+            p_passkey: passkey,
+            p_review_id: inserted.id,
+            p_status: targetStatus,
+            p_is_verified: !!(item.verified || item.is_verified_purchase),
+            p_admin_reply: item.adminReply || item.admin_reply || null,
+            p_admin_reply_at: item.adminReplyAt || item.admin_reply_at || null
+          });
+        }
+      }
+    };
+
+    try {
+      const pendingRaw = localStorage.getItem('gravora_pending_reviews');
+      if (pendingRaw) {
+        const list = JSON.parse(pendingRaw);
+        if (Array.isArray(list)) {
+          for (const r of list) {
+            await migrateItem(r, r.product_id || r.productId, r.status || 'pending');
+          }
+        }
+        keysToClean.push('gravora_pending_reviews');
+      }
+
+      const products = window.GRAVORA_PRODUCTS || [];
+      for (const p of products) {
+        const appKey = 'gravora_approved_reviews_' + p.id;
+        const appRaw = localStorage.getItem(appKey);
+        if (appRaw) {
+          const list = JSON.parse(appRaw);
+          if (Array.isArray(list)) {
+            for (const r of list) {
+              await migrateItem(r, p.id, 'approved');
+            }
+          }
+          keysToClean.push(appKey);
+        }
+      }
+
+      keysToClean.forEach(k => localStorage.removeItem(k));
+    } catch (e) {
+      console.warn('[Admin] Local review migration error:', e);
+    }
+
+    return migratedCount;
+  }
+
   async function loadAllReviews() {
     const listContainer = document.getElementById('adminReviewsList');
     if (listContainer) {
@@ -238,6 +351,13 @@
             createdAt: r.created_at,
             source: 'cloud'
           }));
+
+          // One-time migration of any genuine local-only reviews into Supabase
+          const migrated = await migrateLocalReviewsToSupabase(supabase, cloudReviews);
+          if (migrated > 0) {
+            showAdminToast(`✔ Migrated ${migrated} local review(s) to Supabase Cloud!`);
+            return loadAllReviews();
+          }
         }
       } catch (err) {
         console.warn('[Admin] Cloud fetch failed, falling back to local storage:', err);

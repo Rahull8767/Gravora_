@@ -130,8 +130,99 @@ window.GravoraCart = {
 
     this.saveItems(items);
     this.renderDrawer();
-    this.openDrawer();
-    window.GravoraApp?.showToast(`Added ${product.name} to cart`);
+
+    // Briefly animate cart badge without opening the drawer
+    document.querySelectorAll('.cart-count-badge').forEach(b => {
+      b.classList.remove('bump');
+      void b.offsetWidth;
+      b.classList.add('bump');
+    });
+
+    window.GravoraApp?.showToast('Added to your cart', 2800, {
+      label: 'View Cart',
+      onClick: () => window.GravoraCart?.openDrawer()
+    });
+  },
+
+  addFromCard: function(product) {
+    if (!product) return;
+    const hasMultipleVariants = Array.isArray(product.variants) && product.variants.length > 1;
+    const hasRequiredCustom = Array.isArray(product.personalizationFields) && product.personalizationFields.some(f => f.required);
+
+    if (!hasMultipleVariants && !hasRequiredCustom) {
+      const defaultVariant = (product.variants && product.variants.length > 0) ? product.variants[0] : null;
+      this.addItem(product, defaultVariant, {}, 1);
+      return;
+    }
+
+    this.openQuickOptionModal(product);
+  },
+
+  openQuickOptionModal: function(product) {
+    let modal = document.getElementById('quickCartOptionModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'quickCartOptionModal';
+      modal.className = 'modal-overlay';
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) window.GravoraApp?.closeModal('quickCartOptionModal');
+      });
+      document.body.appendChild(modal);
+    }
+
+    const basePath = this.getBasePath();
+    const variants = Array.isArray(product.variants) ? product.variants : [];
+    const customFields = Array.isArray(product.personalizationFields) ? product.personalizationFields : [];
+    const escape = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width: 460px;">
+        <div class="modal-head">
+          <h3 class="modal-title" style="font-size: 1.2rem;">Select Options</h3>
+          <button type="button" class="modal-close-btn" onclick="GravoraApp.closeModal('quickCartOptionModal')">✕</button>
+        </div>
+        <div style="font-size: 0.9375rem; font-weight: 600; color: var(--charcoal-ink); margin-bottom: 12px;">${escape(product.name)}</div>
+        <form id="quickCartOptionForm">
+          ${variants.length > 1 ? `
+            <div class="checkout-field" style="margin-bottom: 14px;">
+              <label for="qo_variant">Design / Variant *</label>
+              <select id="qo_variant" name="variantId" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff;">
+                ${variants.map(v => `<option value="${escape(v.id)}">${escape(v.name)} — ₹${(product.price || 0) + (v.priceOffset || 0)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          ${customFields.map(f => `
+            <div class="checkout-field" style="margin-bottom: 12px;">
+              <label for="qo_cf_${escape(f.name)}">${escape(f.label)}${f.required ? ' *' : ''}</label>
+              <input id="qo_cf_${escape(f.name)}" name="cf_${escape(f.name)}" type="text" placeholder="${escape(f.placeholder || '')}" ${f.maxLength ? `maxlength="${f.maxLength}"` : ''} ${f.required ? 'required' : ''} style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm);">
+            </div>
+          `).join('')}
+          <div style="display: flex; gap: 10px; margin-top: 16px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Add to Cart</button>
+            <a href="${basePath}products/${escape(product.slug)}/" class="btn btn-ghost">Full Details →</a>
+          </div>
+        </form>
+      </div>
+    `;
+
+    const form = document.getElementById('quickCartOptionForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const selectedVarId = fd.get('variantId');
+        const chosenVariant = variants.find(v => v.id === selectedVarId) || variants[0] || null;
+        const customization = {};
+        customFields.forEach(f => {
+          const val = (fd.get('cf_' + f.name) || '').toString().trim();
+          if (val) customization[f.name] = val;
+        });
+        window.GravoraApp?.closeModal('quickCartOptionModal');
+        this.addItem(product, chosenVariant, customization, 1);
+      });
+    }
+
+    window.GravoraApp?.openModal('quickCartOptionModal');
   },
 
   updateQuantity: function(index, quantity) {

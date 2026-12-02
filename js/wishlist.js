@@ -153,7 +153,7 @@ window.GravoraWishlist = {
           <div class="drawer-item-variant">${p.material}</div>
           <div class="drawer-item-price">₹${p.price}</div>
           <div style="margin-top: 8px; display: flex; gap: 8px;">
-            <button class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 0.75rem;" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.slug === '${p.slug}')); GravoraWishlist.closeDrawer();">Move to Cart</button>
+            <button class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 0.75rem;" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.slug === '${p.slug}')); GravoraWishlist.closeDrawer();">Move to Cart</button>
           </div>
         </div>
         <button class="drawer-item-remove" onclick="GravoraWishlist.toggle('${p.slug}'); GravoraWishlist.renderDrawer();" aria-label="Remove item" title="Remove">✕</button>

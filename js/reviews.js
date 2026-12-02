@@ -207,55 +207,54 @@
 
     fetchApprovedReviews: async function(productId) {
       let reviews = [];
+      this.lastCloudFetchError = null;
 
-      // 1. Try Supabase cloud fetch if configured
+      // Single source of truth: Supabase Cloud database
       const supabase = window.GravoraSupabase?.getClient();
-      if (supabase) {
-        try {
-          const { data, error } = await supabase
-            .from('reviews')
-            .select('*')
-            .eq('product_id', productId)
-            .eq('status', 'approved')
-            .order('created_at', { ascending: false });
-
-          if (!error && Array.isArray(data)) {
-            reviews = data.map(r => ({
-              id: r.id,
-              author: r.customer_name,
-              location: r.city || 'India',
-              rating: parseInt(r.rating, 10) || 5,
-              date: formatDate(r.created_at),
-              verified: !!r.is_verified_purchase,
-              variant: r.variant || '',
-              title: r.headline || '',
-              comment: r.comment || '',
-              photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
-              helpful: r.helpful_count || 0,
-              adminReply: r.admin_reply,
-              adminReplyAt: formatDate(r.admin_reply_at),
-              createdAt: r.created_at
-            }));
-          }
-        } catch (err) {
-          console.warn('[GravoraReviews] Cloud fetch error, using local fallback:', err);
-        }
+      if (!supabase) {
+        this.lastCloudFetchError = 'Cloud database client is not initialized.';
+        return [];
       }
 
-      // 2. Fetch local storage reviews (for local testing / demo mode)
-      let localReviews = [];
       try {
-        const stored = localStorage.getItem('gravora_approved_reviews_' + productId);
-        if (stored) localReviews = JSON.parse(stored);
-      } catch (e) {}
+        const { data, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .eq('product_id', productId)
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false });
 
-      // Combine cloud + local approved reviews (deduplicating by ID)
-      const combinedMap = new Map();
-      [...reviews, ...localReviews].forEach(r => {
-        if (!combinedMap.has(r.id)) combinedMap.set(r.id, r);
-      });
+        if (error) {
+          this.lastCloudFetchError = error.message || 'Unable to reach review database.';
+          console.warn('[GravoraReviews] Cloud fetch error:', error);
+          return [];
+        }
 
-      return Array.from(combinedMap.values());
+        if (Array.isArray(data)) {
+          reviews = data.map(r => ({
+            id: r.id,
+            productId: r.product_id,
+            author: r.customer_name,
+            location: r.city || 'India',
+            rating: parseInt(r.rating, 10) || 5,
+            date: formatDate(r.created_at),
+            verified: !!r.is_verified_purchase,
+            variant: r.variant || '',
+            title: r.headline || '',
+            comment: r.comment || '',
+            photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
+            helpful: r.helpful_count || 0,
+            adminReply: r.admin_reply,
+            adminReplyAt: formatDate(r.admin_reply_at),
+            createdAt: r.created_at
+          }));
+        }
+      } catch (err) {
+        this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
+        console.warn('[GravoraReviews] Cloud fetch exception:', err);
+      }
+
+      return reviews;
     },
 
     collectCustomerPhotos: function(reviews) {
@@ -282,68 +281,51 @@
       let reviews = [];
       this.lastCloudFetchError = null;
 
-      // 1. Try Supabase cloud fetch across ALL products
+      // Single source of truth: Supabase Cloud database
       const supabase = window.GravoraSupabase?.getClient();
-      if (supabase) {
-        try {
-          const { data, error } = await supabase
-            .from('reviews')
-            .select('*')
-            .eq('status', 'approved')
-            .order('created_at', { ascending: false });
-
-          if (error) {
-            this.lastCloudFetchError = error.message || 'Unable to reach review database.';
-            console.warn('[GravoraReviews] Cloud store-wide fetch error:', error);
-          } else if (Array.isArray(data)) {
-            reviews = data.map(r => ({
-              id: r.id,
-              productId: r.product_id,
-              author: r.customer_name,
-              location: r.city || 'India',
-              rating: parseInt(r.rating, 10) || 5,
-              date: formatDate(r.created_at),
-              verified: !!r.is_verified_purchase,
-              variant: r.variant || '',
-              title: r.headline || '',
-              comment: r.comment || '',
-              photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
-              helpful: r.helpful_count || 0,
-              adminReply: r.admin_reply,
-              adminReplyAt: formatDate(r.admin_reply_at),
-              createdAt: r.created_at
-            }));
-          }
-        } catch (err) {
-          this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
-          console.warn('[GravoraReviews] Cloud store-wide fetch exception:', err);
-        }
+      if (!supabase) {
+        this.lastCloudFetchError = 'Cloud database client is not initialized.';
+        return [];
       }
 
-      // 2. Fetch local storage approved reviews across all products
-      let localReviews = [];
       try {
-        const allProducts = window.GRAVORA_PRODUCTS || [];
-        allProducts.forEach(p => {
-          const stored = localStorage.getItem('gravora_approved_reviews_' + p.id);
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed)) {
-              parsed.forEach(r => {
-                localReviews.push(Object.assign({}, r, { productId: r.productId || p.id }));
-              });
-            }
-          }
-        });
-      } catch (e) {}
+        const { data, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false });
 
-      // Combine cloud + local approved reviews (deduplicating by ID)
-      const combinedMap = new Map();
-      [...reviews, ...localReviews].forEach(r => {
-        if (!combinedMap.has(r.id)) combinedMap.set(r.id, r);
-      });
+        if (error) {
+          this.lastCloudFetchError = error.message || 'Unable to reach review database.';
+          console.warn('[GravoraReviews] Cloud store-wide fetch error:', error);
+          return [];
+        }
 
-      return Array.from(combinedMap.values());
+        if (Array.isArray(data)) {
+          reviews = data.map(r => ({
+            id: r.id,
+            productId: r.product_id,
+            author: r.customer_name,
+            location: r.city || 'India',
+            rating: parseInt(r.rating, 10) || 5,
+            date: formatDate(r.created_at),
+            verified: !!r.is_verified_purchase,
+            variant: r.variant || '',
+            title: r.headline || '',
+            comment: r.comment || '',
+            photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
+            helpful: r.helpful_count || 0,
+            adminReply: r.admin_reply,
+            adminReplyAt: formatDate(r.admin_reply_at),
+            createdAt: r.created_at
+          }));
+        }
+      } catch (err) {
+        this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
+        console.warn('[GravoraReviews] Cloud store-wide fetch exception:', err);
+      }
+
+      return reviews;
     },
 
     // Metrics computation
@@ -829,55 +811,44 @@
       try {
         let uploadedPhotoUrls = [];
         const supabase = window.GravoraSupabase?.getClient();
-        let cloudUploadSuccessful = false;
+        if (!supabase) {
+          throw new Error('Review service is temporarily unavailable. Please try again shortly.');
+        }
 
-        // 4. Try upload photos to Supabase Storage if active
-        if (supabase && this.selectedPhotos.length > 0) {
+        // 4. Upload photos to Supabase Storage (required to succeed if photos selected)
+        if (this.selectedPhotos.length > 0) {
           const bucketName = window.GRAVORA_SUPABASE_CONFIG.storageBucket || 'review-photos';
-          let allPhotosUploaded = true;
 
           for (let i = 0; i < this.selectedPhotos.length; i++) {
             const item = this.selectedPhotos[i];
             const timestamp = Date.now();
             const filePath = `${this.activeProductId}/${timestamp}_${i}.jpg`;
 
-            try {
-              const { data: uploadData, error: uploadError } = await supabase.storage
-                .from(bucketName)
-                .upload(filePath, item.blob, {
-                  contentType: 'image/jpeg',
-                  cacheControl: '3600',
-                  upsert: false
-                });
+            const { data: uploadData, error: uploadError } = await supabase.storage
+              .from(bucketName)
+              .upload(filePath, item.blob, {
+                contentType: 'image/jpeg',
+                cacheControl: '3600',
+                upsert: false
+              });
 
-              if (!uploadError && uploadData) {
-                const { data: publicUrlData } = supabase.storage
-                  .from(bucketName)
-                  .getPublicUrl(filePath);
-
-                if (publicUrlData && publicUrlData.publicUrl) {
-                  uploadedPhotoUrls.push(publicUrlData.publicUrl);
-                }
-              } else {
-                console.warn('[GravoraReviews] Supabase storage upload failed:', uploadError);
-                allPhotosUploaded = false;
-                break;
-              }
-            } catch (storageErr) {
-              console.warn('[GravoraReviews] Supabase storage exception:', storageErr);
-              allPhotosUploaded = false;
-              break;
+            if (uploadError || !uploadData) {
+              throw new Error(uploadError?.message || 'Failed to upload customer photo to cloud storage.');
             }
-          }
 
-          if (allPhotosUploaded && uploadedPhotoUrls.length === this.selectedPhotos.length) {
-            cloudUploadSuccessful = true;
-          } else {
-            uploadedPhotoUrls = [];
+            const { data: publicUrlData } = supabase.storage
+              .from(bucketName)
+              .getPublicUrl(filePath);
+
+            if (publicUrlData && publicUrlData.publicUrl) {
+              uploadedPhotoUrls.push(publicUrlData.publicUrl);
+            } else {
+              throw new Error('Could not obtain public URL for uploaded photo.');
+            }
           }
         }
 
-        // 5. Build review record
+        // 5. Build review record & save directly to Supabase
         const reviewPayload = {
           product_id: this.activeProductId,
           customer_name: author,
@@ -892,44 +863,12 @@
           helpful_count: 0
         };
 
-        let savedToCloud = false;
-        if (supabase && (cloudUploadSuccessful || this.selectedPhotos.length === 0)) {
-          try {
-            const { error: insertError } = await supabase
-              .from('reviews')
-              .insert([reviewPayload]);
+        const { error: insertError } = await supabase
+          .from('reviews')
+          .insert([reviewPayload]);
 
-            if (!insertError) {
-              savedToCloud = true;
-            } else {
-              console.warn('[GravoraReviews] Supabase table insert failed (schema may not be run):', insertError);
-            }
-          } catch (cloudErr) {
-            console.warn('[GravoraReviews] Cloud insert exception:', cloudErr);
-          }
-        }
-
-        // Graceful Fallback: If cloud database or storage is not set up yet, save locally
-        // with permanent base64 data URLs so the submission succeeds without errors!
-        if (!savedToCloud) {
-          const localPhotoUrls = [];
-          for (const item of this.selectedPhotos) {
-            const dataUrl = await this.blobToDataUrl(item.blob);
-            if (dataUrl) localPhotoUrls.push(dataUrl);
-          }
-          reviewPayload.photo_urls = localPhotoUrls;
-          reviewPayload.id = 'loc_rev_' + Date.now();
-          reviewPayload.created_at = new Date().toISOString();
-
-          const pendingKey = 'gravora_pending_reviews';
-          let localPending = [];
-          try {
-            const raw = localStorage.getItem(pendingKey);
-            if (raw) localPending = JSON.parse(raw);
-          } catch (e) {}
-
-          localPending.unshift(reviewPayload);
-          localStorage.setItem(pendingKey, JSON.stringify(localPending));
+        if (insertError) {
+          throw new Error(insertError.message || 'Could not save review to database.');
         }
 
         // Set cooldown timestamp
@@ -938,17 +877,11 @@
         // Close modal and reset
         this.closeModal();
 
-        // Show reassuring confirmation message
-        window.GravoraApp?.showToast('★ Review submitted to moderation queue!');
+        // Show reassuring confirmation message ONLY after cloud persistence succeeded
+        window.GravoraApp?.showToast('★ Review submitted! Pending moderation approval.');
 
-        // Show prominent confirmation prompt
         setTimeout(() => {
-          const adminUrl = `${window.location.origin}${window.location.pathname.includes('/Gravora_/') ? '/Gravora_' : ''}/admin/index.html`;
-          if (savedToCloud) {
-            alert(`Thank you, ${author}!\n\nYour review and customer photo have been submitted to your cloud moderation queue.\n\nOpen your Admin Dashboard (${adminUrl}) to approve it.`);
-          } else {
-            alert(`Thank you, ${author}!\n\nYour review and customer photo have been saved to your local moderation queue.\n\n💡 Note: To sync reviews across all devices, run supabase/schema.sql in your Supabase SQL Editor.`);
-          }
+          alert(`Thank you, ${author}!\n\nYour review${uploadedPhotoUrls.length > 0 ? ' and customer photos have' : ' has'} been submitted for moderation.\n\nOnce approved by our team, it will appear on the website across all devices.`);
         }, 300);
 
       } catch (err) {
@@ -1781,18 +1714,20 @@
             productStats[r.product_id].count++;
           });
 
-          // Update cards
+          // Update cards: show rating when available, hide cleanly when 0 reviews
           document.querySelectorAll('.product-card').forEach(card => {
             const pid = card.dataset.id;
             const ratingWrap = card.querySelector('.card-rating');
+            if (!ratingWrap) return;
             if (pid && productStats[pid]) {
               const avg = (productStats[pid].sum / productStats[pid].count).toFixed(1);
               const count = productStats[pid].count;
-              if (ratingWrap) {
-                ratingWrap.innerHTML = `★ <span class="rating-val">${avg}</span> <span class="rating-count">(${count})</span>`;
-              }
-            } else if (ratingWrap) {
-              ratingWrap.innerHTML = `<span class="rating-empty">★ No reviews yet</span>`;
+              ratingWrap.style.display = 'inline-flex';
+              ratingWrap.setAttribute('aria-label', `Rated ${avg} out of 5 from ${count} reviews`);
+              ratingWrap.innerHTML = `★ <span class="rating-val">${avg}</span> <span class="rating-count">(${count})</span>`;
+            } else {
+              ratingWrap.style.display = 'none';
+              ratingWrap.innerHTML = '';
             }
           });
         }

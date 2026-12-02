@@ -44,18 +44,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v15">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v15">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v16">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v16">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v15"></script>
-  <script src="../../js/cart.js?v=20261202_v15"></script>
-  <script src="../../js/wishlist.js?v=20261202_v15"></script>
-  <script src="../../js/delivery.js?v=20261202_v15"></script>
-  <script src="../../js/app.js?v=20261202_v15"></script>
+  <script src="../../data/products.js?v=20261202_v16"></script>
+  <script src="../../js/cart.js?v=20261202_v16"></script>
+  <script src="../../js/wishlist.js?v=20261202_v16"></script>
+  <script src="../../js/delivery.js?v=20261202_v16"></script>
+  <script src="../../js/app.js?v=20261202_v16"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v15"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v15"></script>
-  <script src="../../js/reviews.js?v=20261202_v15"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v16"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v16"></script>
+  <script src="../../js/reviews.js?v=20261202_v16"></script>
 </head>
 <body>
   
@@ -393,9 +393,6 @@
         <a href="../../products/artisan-engraved-wooden-coasters/" aria-label="Artisan engraved-wooden-coaster-set of 4 with Holder">
           <picture><source type="image/webp" srcset="../../assets/webp/engraved-wooden-coaster-set-320w.webp 320w, ../../assets/webp/engraved-wooden-coaster-set-480w.webp 480w, ../../assets/webp/engraved-wooden-coaster-set-768w.webp 768w, ../../assets/webp/engraved-wooden-coaster-set-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/engraved-wooden-coaster-set-768w.webp" alt="Artisan engraved-wooden-coaster-set of 4 with Holder" loading="lazy" decoding="async"></picture>
         </a>
-        <div class="card-badges">
-          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
-        </div>
         <button class="wishlist-toggle" data-slug="artisan-engraved-wooden-coasters" onclick="GravoraWishlist.toggle('artisan-engraved-wooden-coasters')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -403,27 +400,17 @@
         </button>
       </div>
       <div class="card-body">
-        <div class="card-material">WOOD</div>
         <h3 class="card-title">
           <a href="../../products/artisan-engraved-wooden-coasters/">Artisan engraved-wooden-coaster-set of 4 with Holder</a>
         </h3>
-        
-    <a href="../../products/artisan-engraved-wooden-coasters/#customerReviewsSection" class="card-rating" data-product-id="GRV-014" aria-label="No reviews yet" title="No reviews yet">
-      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-    </a>
-    
-        <p class="card-desc">Set of 4 solid wood drink coasters with custom laser engravings, accompanied by a matching handcrafted wooden stand.</p>
+        <a href="../../products/artisan-engraved-wooden-coasters/#customerReviewsSection" class="card-rating" data-product-id="GRV-014" style="display: none;"></a>
         <div class="card-price-row">
-          <span class="card-price-label">From:</span>
           <span class="card-price">₹499</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-014'))">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-014'))">
             Add to Cart
           </button>
-          <a href="../../products/artisan-engraved-wooden-coasters/" class="btn btn-ghost btn-sm btn-view-details">
-            Details →
-          </a>
         </div>
       </div>
     </article>
@@ -433,9 +420,6 @@
         <a href="../../products/engraved-memories-wooden-keepsake-box/" aria-label="Engraved Memories Wooden Keepsake Box">
           <picture><source type="image/webp" srcset="../../assets/webp/engraved-memories-wooden-keepsake-box-320w.webp 320w, ../../assets/webp/engraved-memories-wooden-keepsake-box-480w.webp 480w, ../../assets/webp/engraved-memories-wooden-keepsake-box-768w.webp 768w, ../../assets/webp/engraved-memories-wooden-keepsake-box-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/engraved-memories-wooden-keepsake-box-768w.webp" alt="Engraved Memories Wooden Keepsake Box" loading="lazy" decoding="async"></picture>
         </a>
-        <div class="card-badges">
-          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
-        </div>
         <button class="wishlist-toggle" data-slug="engraved-memories-wooden-keepsake-box" onclick="GravoraWishlist.toggle('engraved-memories-wooden-keepsake-box')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -443,27 +427,17 @@
         </button>
       </div>
       <div class="card-body">
-        <div class="card-material">WOOD</div>
         <h3 class="card-title">
           <a href="../../products/engraved-memories-wooden-keepsake-box/">Engraved Memories Wooden Keepsake Box</a>
         </h3>
-        
-    <a href="../../products/engraved-memories-wooden-keepsake-box/#customerReviewsSection" class="card-rating" data-product-id="GRV-018" aria-label="No reviews yet" title="No reviews yet">
-      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-    </a>
-    
-        <p class="card-desc">Heirloom wooden treasure box with engraved floral corner flourishes, starbursts, and &quot;MEMORIES&quot; lid inscription.</p>
+        <a href="../../products/engraved-memories-wooden-keepsake-box/#customerReviewsSection" class="card-rating" data-product-id="GRV-018" style="display: none;"></a>
         <div class="card-price-row">
-          <span class="card-price-label">From:</span>
           <span class="card-price">₹699</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-018'))">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-018'))">
             Add to Cart
           </button>
-          <a href="../../products/engraved-memories-wooden-keepsake-box/" class="btn btn-ghost btn-sm btn-view-details">
-            Details →
-          </a>
         </div>
       </div>
     </article>

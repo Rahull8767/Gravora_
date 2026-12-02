@@ -299,7 +299,7 @@ window.GravoraApp = {
     }
   },
 
-  showToast: function(message, duration = 3500) {
+  showToast: function(message, duration = 2800, action = null) {
     const container = document.querySelector('.toast-container') || document.body;
     const toast = document.createElement('div');
     toast.className = 'toast-message';
@@ -309,6 +309,17 @@ window.GravoraApp = {
       </svg>
       <span>${message}</span>
     `;
+    if (action && action.label && typeof action.onClick === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-action-btn';
+      btn.textContent = action.label;
+      btn.addEventListener('click', () => {
+        action.onClick();
+        toast.remove();
+      });
+      toast.appendChild(btn);
+    }
     container.appendChild(toast);
 
     setTimeout(() => {

@@ -34,11 +34,6 @@
 
   function buildProductCardHtml(p, basePath) {
     const primaryImg = (p.images && p.images[0]) ? resolveImgUrl(p.images[0].url, basePath) : `${basePath}assets/hero-multi-material.jpg`;
-    let badgeHtml = '<span class="badge badge-available">Available</span>';
-    if (p.isPersonalizable) {
-      badgeHtml += ' <span class="badge badge-custom">Custom</span>';
-    }
-    const priceNote = formatPriceNote(p.priceNote);
     const productHref = `${basePath}products/?q=${encodeURIComponent(p.name)}`;
 
     return `
@@ -47,9 +42,6 @@
           <a href="${productHref}" aria-label="${escapeHtml(p.name)}">
             <img src="${primaryImg}" alt="${escapeHtml(p.name)}" loading="lazy">
           </a>
-          <div class="card-badges">
-            ${badgeHtml}
-          </div>
           <button class="wishlist-toggle" data-slug="${escapeHtml(p.slug)}" onclick="GravoraWishlist.toggle('${escapeHtml(p.slug)}')" aria-label="Save to wishlist">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -57,25 +49,17 @@
           </button>
         </div>
         <div class="card-body">
-          <div class="card-material">${escapeHtml((p.materialCategory || 'wood').toUpperCase())}</div>
           <h3 class="card-title">
             <a href="${productHref}">${escapeHtml(p.name)}</a>
           </h3>
-          <a href="${productHref}#customerReviewsSection" class="card-rating" data-product-id="${escapeHtml(p.id)}" aria-label="No reviews yet" title="No reviews yet">
-            <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-          </a>
-          <p class="card-desc">${escapeHtml(p.shortDescription || '')}</p>
+          <a href="${productHref}#customerReviewsSection" class="card-rating" data-product-id="${escapeHtml(p.id)}" style="display: none;"></a>
           <div class="card-price-row">
-            <span class="card-price-label">${escapeHtml(priceNote)}:</span>
             <span class="card-price">₹${p.price}</span>
           </div>
           <div class="card-actions">
-            <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(p.id)}'))">
+            <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(p.id)}'))">
               Add to Cart
             </button>
-            <a href="${productHref}" class="btn btn-ghost btn-sm btn-view-details">
-              Details →
-            </a>
           </div>
         </div>
       </article>
@@ -150,8 +134,11 @@
 
       products.forEach(p => {
         if (!existingIds.has(p.id)) {
-          if (grid === homeGrid && !p.featured) return;
+          if (grid === homeGrid) {
+            if (!p.featured || existingIds.size >= 8) return;
+          }
           grid.insertAdjacentHTML('beforeend', buildProductCardHtml(p, basePath));
+          existingIds.add(p.id);
           added = true;
         }
       });

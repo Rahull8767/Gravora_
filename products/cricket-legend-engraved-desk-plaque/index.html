@@ -44,18 +44,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v15">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v15">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v16">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v16">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v15"></script>
-  <script src="../../js/cart.js?v=20261202_v15"></script>
-  <script src="../../js/wishlist.js?v=20261202_v15"></script>
-  <script src="../../js/delivery.js?v=20261202_v15"></script>
-  <script src="../../js/app.js?v=20261202_v15"></script>
+  <script src="../../data/products.js?v=20261202_v16"></script>
+  <script src="../../js/cart.js?v=20261202_v16"></script>
+  <script src="../../js/wishlist.js?v=20261202_v16"></script>
+  <script src="../../js/delivery.js?v=20261202_v16"></script>
+  <script src="../../js/app.js?v=20261202_v16"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v15"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v15"></script>
-  <script src="../../js/reviews.js?v=20261202_v15"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v16"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v16"></script>
+  <script src="../../js/reviews.js?v=20261202_v16"></script>
 </head>
 <body>
   
@@ -397,9 +397,6 @@
         <a href="../../products/custom-wooden-desk-nameplate/" aria-label="Custom Engraved Wooden Desk Nameplate">
           <picture><source type="image/webp" srcset="../../assets/webp/layered-wooden-mountain-nameplate-320w.webp 320w, ../../assets/webp/layered-wooden-mountain-nameplate-480w.webp 480w, ../../assets/webp/layered-wooden-mountain-nameplate-768w.webp 768w, ../../assets/webp/layered-wooden-mountain-nameplate-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/layered-wooden-mountain-nameplate-768w.webp" alt="Custom Engraved Wooden Desk Nameplate" loading="lazy" decoding="async"></picture>
         </a>
-        <div class="card-badges">
-          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
-        </div>
         <button class="wishlist-toggle" data-slug="custom-wooden-desk-nameplate" onclick="GravoraWishlist.toggle('custom-wooden-desk-nameplate')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -407,27 +404,17 @@
         </button>
       </div>
       <div class="card-body">
-        <div class="card-material">WOOD</div>
         <h3 class="card-title">
           <a href="../../products/custom-wooden-desk-nameplate/">Custom Engraved Wooden Desk Nameplate</a>
         </h3>
-        
-    <a href="../../products/custom-wooden-desk-nameplate/#customerReviewsSection" class="card-rating" data-product-id="GRV-006" aria-label="No reviews yet" title="No reviews yet">
-      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-    </a>
-    
-        <p class="card-desc">Executive desktop nameplate personalized with your name, job title, and optional 3D layered mountain scenery.</p>
+        <a href="../../products/custom-wooden-desk-nameplate/#customerReviewsSection" class="card-rating" data-product-id="GRV-006" style="display: none;"></a>
         <div class="card-price-row">
-          <span class="card-price-label">From:</span>
           <span class="card-price">₹449</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006'))">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006'))">
             Add to Cart
           </button>
-          <a href="../../products/custom-wooden-desk-nameplate/" class="btn btn-ghost btn-sm btn-view-details">
-            Details →
-          </a>
         </div>
       </div>
     </article>
@@ -437,9 +424,6 @@
         <a href="../../products/romantic-engraved-couple-portrait-plaque/" aria-label="Romantic Engraved Couple Portrait Wood Plaque">
           <picture><source type="image/webp" srcset="../../assets/webp/romantic-engraved-couple-portrait-plaque-320w.webp 320w, ../../assets/webp/romantic-engraved-couple-portrait-plaque-480w.webp 480w, ../../assets/webp/romantic-engraved-couple-portrait-plaque-768w.webp 768w, ../../assets/webp/romantic-engraved-couple-portrait-plaque-1200w.webp 1200w" sizes="(max-width: 480px) 50vw, (max-width: 768px) 50vw, 33vw"><img src="../../assets/webp/romantic-engraved-couple-portrait-plaque-768w.webp" alt="Romantic Engraved Couple Portrait Wood Plaque" loading="lazy" decoding="async"></picture>
         </a>
-        <div class="card-badges">
-          <span class="badge badge-available">Available</span> <span class="badge badge-custom">Custom</span>
-        </div>
         <button class="wishlist-toggle" data-slug="romantic-engraved-couple-portrait-plaque" onclick="GravoraWishlist.toggle('romantic-engraved-couple-portrait-plaque')" aria-label="Save to wishlist">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -447,27 +431,17 @@
         </button>
       </div>
       <div class="card-body">
-        <div class="card-material">WOOD</div>
         <h3 class="card-title">
           <a href="../../products/romantic-engraved-couple-portrait-plaque/">Romantic Engraved Couple Portrait Wood Plaque</a>
         </h3>
-        
-    <a href="../../products/romantic-engraved-couple-portrait-plaque/#customerReviewsSection" class="card-rating" data-product-id="GRV-019" aria-label="No reviews yet" title="No reviews yet">
-      <span class="rating-val" style="font-size: 0.75rem; color: var(--bronze-gold); font-weight: 600;">★ No reviews yet</span>
-    </a>
-    
-        <p class="card-desc">Turn your favorite couple or family photograph into a timeless, tactile laser-engraved wooden artwork.</p>
+        <a href="../../products/romantic-engraved-couple-portrait-plaque/#customerReviewsSection" class="card-rating" data-product-id="GRV-019" style="display: none;"></a>
         <div class="card-price-row">
-          <span class="card-price-label">From:</span>
           <span class="card-price">₹649</span>
         </div>
         <div class="card-actions">
-          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addItem(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-019'))">
+          <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-019'))">
             Add to Cart
           </button>
-          <a href="../../products/romantic-engraved-couple-portrait-plaque/" class="btn btn-ghost btn-sm btn-view-details">
-            Details →
-          </a>
         </div>
       </div>
     </article>

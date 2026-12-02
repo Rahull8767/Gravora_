@@ -12,8 +12,7 @@
 .hero-image-wrap,
 .story-img-wrap,
 .gallery-main-view,
-.gallery-thumb-item,
-.signature-preview-grid img {
+.gallery-thumb-item {
   background-color: var(--sand-soft);
   position: relative;
 }
@@ -225,25 +224,10 @@
     line-height: 1.65;
   }
 
-  /* Signature banner */
-  .signature-banner {
-    grid-template-columns: 1fr !important;
-  }
-  .signature-preview-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-top: 20px;
-  }
-  .signature-preview-grid img {
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-  }
-
   /* Category grid */
   .categories-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
   }
 
   /* Materials strip */
@@ -399,8 +383,10 @@
 
   /* Gift tabs — scrollable row */
   .gift-tabs {
+    justify-content: flex-start;
     flex-wrap: nowrap;
     overflow-x: auto;
+    max-width: 100%;
     padding-bottom: 4px;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -462,7 +448,7 @@
   .trust-features-grid {
     gap: 8px;
   }
-  .signature-preview-grid {
+  .categories-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .section-padding {
