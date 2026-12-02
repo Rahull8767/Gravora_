@@ -86,18 +86,18 @@ def generate_homepage():
     featured_cards = "".join([render_product_card(p, '') for p in products[:8]])
     all_products_cards = "".join([render_product_card(p, '') for p in products])
     
-    # Category cards with bespoke artisanal SVG icons
+    # Category cards with rich duo-tone artisanal SVG icons
     cat_icons = {
-        'personalized-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5" rx="1"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>',
-        'keychains-tags': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>',
-        'photo-frames': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
-        'little-worlds-3d-art': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v2h16V7l-8-5z"></path><path d="M6 9v10"></path><path d="M10 9v10"></path><path d="M14 9v10"></path><path d="M18 9v10"></path><path d="M3 22h18"></path><path d="M4 19h16v3H4z"></path></svg>',
-        '3d-models-diy-kits': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
-        'home-decor': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg>',
-        'desk-essentials': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>',
-        'coasters': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M3 12h4"></path><path d="M17 12h4"></path></svg>',
-        'leather-accessories': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>',
-        'business-corporate-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path><path d="M2 13h20"></path></svg>'
+        'personalized-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect class="ico-accent" x="4" y="12" width="16" height="10" rx="1" fill="rgba(212,154,55,0.22)" stroke="none"></rect><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5" rx="1"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>',
+        'keychains-tags': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle class="ico-accent" cx="7.5" cy="15.5" r="5.5" fill="rgba(212,154,55,0.22)"></circle><circle cx="7.5" cy="15.5" r="2" fill="currentColor" stroke="none"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>',
+        'photo-frames': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2.5"></rect><path class="ico-accent" d="M21 15l-5-5L5 21h14a2 2 0 0 0 2-2v-4z" fill="rgba(212,154,55,0.24)" stroke="none"></path><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
+        'little-worlds-3d-art': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path class="ico-accent" d="M12 2L4 7v2h16V7l-8-5z" fill="rgba(212,154,55,0.25)"></path><path d="M6 9v10"></path><path d="M10 9v10"></path><path d="M14 9v10"></path><path d="M18 9v10"></path><path d="M3 22h18"></path><rect class="ico-accent" x="4" y="19" width="16" height="3" fill="rgba(212,154,55,0.2)"></rect></svg>',
+        '3d-models-diy-kits': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path class="ico-accent" d="M12 2l8 4.5v5L12 16l-8-4.5v-5L12 2z" fill="rgba(212,154,55,0.22)" stroke="none"></path><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
+        'home-decor': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path class="ico-accent" d="M5 9.5L12 3l7 6.5V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9.5z" fill="rgba(212,154,55,0.2)" stroke="none"></path><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg>',
+        'desk-essentials': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path class="ico-accent" d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" fill="rgba(212,154,55,0.22)"></path><path d="m12 19 7-7 3 3-7 7-3-3z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>',
+        'coasters': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle class="ico-accent" cx="12" cy="12" r="9" fill="rgba(212,154,55,0.2)"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M3 12h4"></path><path d="M17 12h4"></path></svg>',
+        'leather-accessories': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path class="ico-accent" d="M3 7h17a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V7z" fill="rgba(212,154,55,0.2)" stroke="none"></path><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>',
+        'business-corporate-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect class="ico-accent" x="2" y="7" width="20" height="14" rx="2" fill="rgba(212,154,55,0.22)"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path><path d="M2 13h20"></path></svg>'
     }
     
     cat_cards_html = ""
@@ -141,18 +141,18 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v13">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v13">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v14">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v14">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v13"></script>
-  <script src="js/cart.js?v=20261202_v13"></script>
-  <script src="js/wishlist.js?v=20261202_v13"></script>
-  <script src="js/delivery.js?v=20261202_v13"></script>
-  <script src="js/app.js?v=20261202_v13"></script>
+  <script src="data/products.js?v=20261202_v14"></script>
+  <script src="js/cart.js?v=20261202_v14"></script>
+  <script src="js/wishlist.js?v=20261202_v14"></script>
+  <script src="js/delivery.js?v=20261202_v14"></script>
+  <script src="js/app.js?v=20261202_v14"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v13"></script>
-  <script src="js/catalog-sync.js?v=20261202_v13"></script>
-  <script src="js/reviews.js?v=20261202_v13"></script>
+  <script src="js/supabase-config.js?v=20261202_v14"></script>
+  <script src="js/catalog-sync.js?v=20261202_v14"></script>
+  <script src="js/reviews.js?v=20261202_v14"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -174,21 +174,33 @@ def generate_homepage():
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#shop">Shop Collection →</a>
-            <a class="btn btn-secondary btn-lg" href="#signature">Explore Little Worlds ✨</a>
+            <a class="btn btn-secondary btn-lg" href="#signature">Explore Little Worlds</a>
           </div>
           <div class="hero-badges-row">
             <div class="hero-badge-item">
-              <div class="hero-badge-icon">✦</div>
-              <span>Custom Names & Dates</span>
+              <div class="hero-badge-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path></svg>
+              </div>
+              <span>Custom Names &amp; Dates</span>
             </div>
             <div class="hero-badge-item">
-              <div class="hero-badge-icon">◇</div>
+              <div class="hero-badge-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 19 9 12 22 5 9 12 2"></polygon></svg>
+              </div>
               <span>Creality Falcon A1C Precision</span>
             </div>
             <div class="hero-badge-item">
-              <div class="hero-badge-icon">💬</div>
+              <div class="hero-badge-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+              </div>
               <span>Direct WhatsApp Ordering</span>
             </div>
+            <a href="#homeReviewsSection" class="hero-badge-item" style="text-decoration: none; border-bottom: 1px dashed var(--bronze-gold); padding-bottom: 2px;">
+              <div class="hero-badge-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+              <span>Customer Reviews ↓</span>
+            </a>
           </div>
         </div>
 
@@ -270,6 +282,13 @@ def generate_homepage():
         <div style="text-align: center; margin-top: 40px;">
           <a href="products/" class="btn btn-primary btn-lg">View Entire Catalog ({len(products)} Products) →</a>
         </div>
+      </div>
+    </section>
+
+    <!-- OVERALL STORE CUSTOMER REVIEWS -->
+    <section class="section-padding" id="homeReviewsSection">
+      <div class="wrap">
+        <div id="homeAllReviewsContainer"></div>
       </div>
     </section>
 
@@ -357,13 +376,6 @@ def generate_homepage():
       </div>
     </section>
 
-    <!-- OVERALL STORE CUSTOMER REVIEWS -->
-    <section class="section-padding" id="homeReviewsSection">
-      <div class="wrap">
-        <div id="homeAllReviewsContainer"></div>
-      </div>
-    </section>
-
     <!-- OUR STORY -->
     <section class="section-padding section-white" id="about">
       <div class="wrap">
@@ -392,22 +404,30 @@ def generate_homepage():
         <!-- Trust Badges Grid -->
         <div class="trust-features-grid">
           <div class="trust-item">
-            <div class="trust-icon">🎯</div>
+            <div class="trust-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
+            </div>
             <div class="trust-title">0.08mm Laser Precision</div>
             <div class="trust-desc">Clean, razor-sharp vector cutting and photo dithering on select timber blanks.</div>
           </div>
           <div class="trust-item">
-            <div class="trust-icon">🌱</div>
+            <div class="trust-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+            </div>
             <div class="trust-title">Sustainable Blanks</div>
             <div class="trust-desc">Grade-A birch plywood, American walnut, natural cork, and non-toxic finishes.</div>
           </div>
           <div class="trust-item">
-            <div class="trust-icon">📦</div>
+            <div class="trust-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
             <div class="trust-title">Pan-India Courier</div>
             <div class="trust-desc">Carefully padded, shock-proof packaging with courier tracking to your PIN.</div>
           </div>
           <div class="trust-item">
-            <div class="trust-icon">💬</div>
+            <div class="trust-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            </div>
             <div class="trust-title">Personal Attention</div>
             <div class="trust-desc">Direct conversation on WhatsApp to verify every customization.</div>
           </div>
@@ -495,18 +515,18 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v13">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v13">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202_v14">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v14">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v13"></script>
-  <script src="../js/cart.js?v=20261202_v13"></script>
-  <script src="../js/wishlist.js?v=20261202_v13"></script>
-  <script src="../js/delivery.js?v=20261202_v13"></script>
-  <script src="../js/app.js?v=20261202_v13"></script>
+  <script src="../data/products.js?v=20261202_v14"></script>
+  <script src="../js/cart.js?v=20261202_v14"></script>
+  <script src="../js/wishlist.js?v=20261202_v14"></script>
+  <script src="../js/delivery.js?v=20261202_v14"></script>
+  <script src="../js/app.js?v=20261202_v14"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v13"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v13"></script>
-  <script src="../js/reviews.js?v=20261202_v13"></script>
+  <script src="../js/supabase-config.js?v=20261202_v14"></script>
+  <script src="../js/catalog-sync.js?v=20261202_v14"></script>
+  <script src="../js/reviews.js?v=20261202_v14"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1019,18 +1039,18 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v13">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v13">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v14">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v14">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v13"></script>
-  <script src="../../js/cart.js?v=20261202_v13"></script>
-  <script src="../../js/wishlist.js?v=20261202_v13"></script>
-  <script src="../../js/delivery.js?v=20261202_v13"></script>
-  <script src="../../js/app.js?v=20261202_v13"></script>
+  <script src="../../data/products.js?v=20261202_v14"></script>
+  <script src="../../js/cart.js?v=20261202_v14"></script>
+  <script src="../../js/wishlist.js?v=20261202_v14"></script>
+  <script src="../../js/delivery.js?v=20261202_v14"></script>
+  <script src="../../js/app.js?v=20261202_v14"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v13"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v13"></script>
-  <script src="../../js/reviews.js?v=20261202_v13"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v14"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v14"></script>
+  <script src="../../js/reviews.js?v=20261202_v14"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1434,9 +1454,9 @@ def generate_404_page():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v13">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v13">
-  <script src="data/products.js?v=20261202_v13"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v14">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v14">
+  <script src="data/products.js?v=20261202_v14"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
     // redirect to the canonical path
