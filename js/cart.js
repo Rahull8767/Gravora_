@@ -400,7 +400,32 @@ window.GravoraCart = {
       return;
     }
 
-    const message = this.generateWhatsAppMessage(customerDetails);
+    const name = (customerDetails?.name || '').trim();
+    const pin = (customerDetails?.pin || '').trim();
+    const city = (customerDetails?.city || '').trim();
+
+    if (!name) {
+      window.GravoraApp?.showToast('Please enter your name to continue.');
+      document.getElementById('co_name')?.focus();
+      return;
+    }
+    if (!/^[1-9][0-9]{5}$/.test(pin)) {
+      window.GravoraApp?.showToast('Please enter a valid 6-digit Indian delivery PIN code.');
+      document.getElementById('co_pin')?.focus();
+      return;
+    }
+    if (!city) {
+      window.GravoraApp?.showToast('Please enter your city and state to continue.');
+      document.getElementById('co_city')?.focus();
+      return;
+    }
+
+    const message = this.generateWhatsAppMessage({
+      name: name,
+      pin: pin,
+      city: city,
+      notes: (customerDetails?.notes || '').trim()
+    });
     const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
     const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
 

@@ -227,11 +227,11 @@ def get_shared_drawers_and_modals(base_path=''):
             </div>
             <div class="checkout-field">
               <label for="co_pin">Delivery PIN Code *</label>
-              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 440001" required>
+              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" title="Please enter a valid 6-digit Indian PIN code" placeholder="e.g. 440001" required>
             </div>
             <div class="checkout-field">
-              <label for="co_city">City / State</label>
-              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra">
+              <label for="co_city">City / State *</label>
+              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra" required>
             </div>
             <div class="checkout-field full-col">
               <label for="co_notes">Special Instructions or Customization Notes</label>

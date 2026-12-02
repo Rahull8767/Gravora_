@@ -44,18 +44,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v17">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v17">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v18">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v18">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v17"></script>
-  <script src="../../js/cart.js?v=20261202_v17"></script>
-  <script src="../../js/wishlist.js?v=20261202_v17"></script>
-  <script src="../../js/delivery.js?v=20261202_v17"></script>
-  <script src="../../js/app.js?v=20261202_v17"></script>
+  <script src="../../data/products.js?v=20261202_v18"></script>
+  <script src="../../js/cart.js?v=20261202_v18"></script>
+  <script src="../../js/wishlist.js?v=20261202_v18"></script>
+  <script src="../../js/delivery.js?v=20261202_v18"></script>
+  <script src="../../js/app.js?v=20261202_v18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v17"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v17"></script>
-  <script src="../../js/reviews.js?v=20261202_v17"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v18"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v18"></script>
+  <script src="../../js/reviews.js?v=20261202_v18"></script>
 </head>
 <body>
   
@@ -586,11 +586,11 @@
             </div>
             <div class="checkout-field">
               <label for="co_pin">Delivery PIN Code *</label>
-              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" placeholder="e.g. 440001" required>
+              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]6" title="Please enter a valid 6-digit Indian PIN code" placeholder="e.g. 440001" required>
             </div>
             <div class="checkout-field">
-              <label for="co_city">City / State</label>
-              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra">
+              <label for="co_city">City / State *</label>
+              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra" required>
             </div>
             <div class="checkout-field full-col">
               <label for="co_notes">Special Instructions or Customization Notes</label>
@@ -963,13 +963,32 @@
       return custom;
     }
 
+    function validatePdpPersonalization() {
+      const requiredInputs = document.querySelectorAll('.custom-input[required]');
+      for (const inp of requiredInputs) {
+        if (!inp.value || !inp.value.trim()) {
+          inp.style.borderColor = '#dc2626';
+          inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inp.focus();
+          const labelEl = inp.closest('.custom-field')?.querySelector('label');
+          const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalization';
+          window.GravoraApp?.showToast(`Please fill in "${labelText}" to continue.`);
+          setTimeout(() => { inp.style.borderColor = ''; }, 3000);
+          return false;
+        }
+      }
+      return true;
+    }
+
     function submitPdpWhatsAppOrder() {
+      if (!validatePdpPersonalization()) return;
       const custom = getPdpCustomization();
       const pin = document.getElementById('pdpPinInput')?.value || '';
       GravoraApp.orderProductOnWhatsApp(currentProduct, selectedVariant, custom, currentQty, pin);
     }
 
     function addPdpToCart() {
+      if (!validatePdpPersonalization()) return;
       const custom = getPdpCustomization();
       GravoraCart.addItem(currentProduct, selectedVariant, custom, currentQty);
     }
