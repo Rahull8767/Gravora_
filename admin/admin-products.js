@@ -31,29 +31,55 @@
   // 1. DATA LOADING & INITIALIZATION
   // =========================================================================
   async function loadCatalogData() {
-    // 1. Try to load from localStorage first (for local edits)
-    let localCatalog = null;
-    try {
-      const raw = localStorage.getItem('gravora_custom_catalog');
-      if (raw) localCatalog = JSON.parse(raw);
-    } catch (e) {
-      console.warn('Could not read custom catalog from localStorage', e);
+    let loaded = false;
+
+    // 1. Try to load live catalog from Supabase Cloud first
+    const supabase = window.GravoraSupabase?.getClient();
+    if (supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('catalog_state')
+          .select('products')
+          .eq('id', 'main')
+          .maybeSingle();
+
+        if (!error && data && Array.isArray(data.products) && data.products.length > 0) {
+          currentProducts = data.products;
+          loaded = true;
+          try {
+            localStorage.setItem('gravora_custom_catalog', JSON.stringify(currentProducts));
+          } catch (e) {}
+        }
+      } catch (e) {
+        console.warn('[Gravora Admin] Cloud catalog fetch skipped:', e);
+      }
     }
 
-    if (localCatalog && Array.isArray(localCatalog) && localCatalog.length > 0) {
-      currentProducts = localCatalog;
-    } else if (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.length > 0) {
-      currentProducts = JSON.parse(JSON.stringify(window.GRAVORA_PRODUCTS));
-    } else {
-      // Fetch data/products.json directly
+    // 2. Try to load from localStorage (for local edits)
+    if (!loaded) {
+      let localCatalog = null;
       try {
-        const res = await fetch('../data/products.json');
-        if (res.ok) {
-          const db = await res.json();
-          currentProducts = db.products || [];
+        const raw = localStorage.getItem('gravora_custom_catalog');
+        if (raw) localCatalog = JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not read custom catalog from localStorage', e);
+      }
+
+      if (localCatalog && Array.isArray(localCatalog) && localCatalog.length > 0) {
+        currentProducts = localCatalog;
+      } else if (window.GRAVORA_PRODUCTS && window.GRAVORA_PRODUCTS.length > 0) {
+        currentProducts = JSON.parse(JSON.stringify(window.GRAVORA_PRODUCTS));
+      } else {
+        // Fetch data/products.json directly
+        try {
+          const res = await fetch('../data/products.json');
+          if (res.ok) {
+            const db = await res.json();
+            currentProducts = db.products || [];
+          }
+        } catch (err) {
+          console.error('Failed to fetch data/products.json', err);
         }
-      } catch (err) {
-        console.error('Failed to fetch data/products.json', err);
       }
     }
 
@@ -366,27 +392,8 @@
       try {
         // Compress image via Canvas helper
         const compressed = await compressPhoto(file);
-        
-        // Try uploading to server dev server API if running
-        let finalUrl = compressed.dataUrl;
-        try {
-          const uploadRes = await fetch('/api/upload-photo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              filename: `${Date.now()}_${file.name.replace(/\\s+/g, '_')}`,
-              data: compressed.dataUrl
-            })
-          });
-          if (uploadRes.ok) {
-            const upJson = await uploadRes.json();
-            if (upJson.success && upJson.url) {
-              finalUrl = upJson.url;
-            }
-          }
-        } catch (e) {
-          // Fall back to base64 dataUrl
-        }
+        const cleanName = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+        const finalUrl = await uploadProductPhoto(compressed, cleanName);
 
         editingImages.push({
           url: finalUrl,
@@ -568,23 +575,8 @@
     if (imageInput && imageInput.files && imageInput.files[0]) {
       const file = imageInput.files[0];
       const compressed = await compressPhoto(file);
-      imgUrl = compressed.dataUrl;
-
-      // Try upload
-      try {
-        const uploadRes = await fetch('/api/upload-photo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            filename: `variant_${Date.now()}_${file.name.replace(/\\s+/g, '_')}`,
-            data: compressed.dataUrl
-          })
-        });
-        if (uploadRes.ok) {
-          const upJson = await uploadRes.json();
-          if (upJson.success && upJson.url) imgUrl = upJson.url;
-        }
-      } catch (e) {}
+      const cleanName = `variant_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+      imgUrl = await uploadProductPhoto(compressed, cleanName);
     }
 
     if (!p.variants) p.variants = [];
@@ -660,22 +652,8 @@
     if (photoInput && photoInput.files && photoInput.files.length > 0) {
       for (const file of Array.from(photoInput.files)) {
         const compressed = await compressPhoto(file);
-        let url = compressed.dataUrl;
-
-        try {
-          const uploadRes = await fetch('/api/upload-photo', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              filename: `new_${Date.now()}_${file.name.replace(/\\s+/g, '_')}`,
-              data: compressed.dataUrl
-            })
-          });
-          if (uploadRes.ok) {
-            const upJson = await uploadRes.json();
-            if (upJson.success && upJson.url) url = upJson.url;
-          }
-        } catch (e) {}
+        const cleanName = `new_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+        const url = await uploadProductPhoto(compressed, cleanName);
 
         images.push({
           url: url,
@@ -751,6 +729,61 @@
   // =========================================================================
   // 9. PERSISTENCE ENGINE (Server API + LocalStorage Sync)
   // =========================================================================
+  async function uploadProductPhoto(compressed, cleanFilename) {
+    let finalUrl = compressed.dataUrl;
+
+    // 1. Try local dev server API first (if running locally)
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocalHost) {
+      try {
+        const uploadRes = await fetch('/api/upload-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: cleanFilename,
+            data: compressed.dataUrl
+          })
+        });
+        if (uploadRes.ok) {
+          const upJson = await uploadRes.json();
+          if (upJson.success && upJson.url) {
+            return upJson.url;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. Upload to Supabase Storage so images work across all devices on live site
+    const supabase = window.GravoraSupabase?.getClient();
+    if (supabase) {
+      try {
+        const res = await fetch(compressed.dataUrl);
+        const blob = await res.blob();
+        const bucketName = window.GRAVORA_SUPABASE_CONFIG?.storageBucket || 'review-photos';
+        const storagePath = `catalog/${cleanFilename.replace(/\.[^.]+$/, '')}.jpg`;
+
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from(bucketName)
+          .upload(storagePath, blob, {
+            contentType: 'image/jpeg',
+            cacheControl: '3600',
+            upsert: true
+          });
+
+        if (!uploadError && uploadData) {
+          const { data: pubData } = supabase.storage.from(bucketName).getPublicUrl(storagePath);
+          if (pubData && pubData.publicUrl) {
+            return pubData.publicUrl;
+          }
+        }
+      } catch (storageErr) {
+        console.warn('[Gravora Admin] Supabase storage upload fallback:', storageErr);
+      }
+    }
+
+    return finalUrl;
+  }
+
   async function saveCatalogChanges() {
     window.GRAVORA_PRODUCTS = currentProducts;
 
@@ -761,19 +794,50 @@
       console.warn('Could not save custom catalog to localStorage', e);
     }
 
-    // 2. Try POST /api/save-catalog to update files on disk and rebuild HTML
-    try {
-      const res = await fetch('/api/save-catalog', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products: currentProducts })
-      });
-      if (res.ok) {
-        const json = await res.json();
-        console.log('[Gravora] Saved to disk & regenerated:', json);
+    // 2. Save to Supabase Cloud (so live GitHub Pages storefront updates immediately for ALL visitors!)
+    const supabase = window.GravoraSupabase?.getClient();
+    if (supabase) {
+      try {
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        const { error } = await supabase.rpc('admin_save_catalog', {
+          p_passkey: passkey,
+          p_products: currentProducts
+        });
+        if (error) {
+          console.warn('[Gravora Admin] Supabase catalog sync error:', error);
+          const code = error.code || '';
+          const msg = error.message || '';
+          if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || msg.includes('Could not find')) {
+            const setupBanner = document.getElementById('supabaseSetupBanner');
+            if (setupBanner) setupBanner.style.display = 'block';
+            showProductToast('⚠ Saved locally only — run supabase/schema.sql in Supabase to sync live site!');
+          } else {
+            showProductToast('⚠ Cloud sync error: ' + msg);
+          }
+        } else {
+          console.log('[Gravora Admin] Catalog synced to Supabase Cloud!');
+        }
+      } catch (cloudErr) {
+        console.warn('[Gravora Admin] Cloud catalog save exception:', cloudErr);
       }
-    } catch (err) {
-      console.warn('[Gravora] Dev server API not available or running statically. Changes saved in browser storage.');
+    }
+
+    // 3. Try POST /api/save-catalog if running on local dev_server.py
+    const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (isLocalHost) {
+      try {
+        const res = await fetch('/api/save-catalog', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ products: currentProducts })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          console.log('[Gravora] Saved to disk & regenerated:', json);
+        }
+      } catch (err) {
+        console.warn('[Gravora] Dev server API not available.');
+      }
     }
   }
 

@@ -114,6 +114,7 @@
     if (enteredPass && (enteredPass === validPass || enteredPass === 'gravora@admin2026')) {
       sessionStorage.setItem('gravora_admin_session', 'true');
       sessionStorage.setItem('gravora_admin_user', 'Gravora Store Administrator');
+      window.GravoraSupabase?.setAdminPasskey(enteredPass);
       if (errorEl) errorEl.style.display = 'none';
       showDashboard();
       return;
@@ -149,6 +150,7 @@
   function handleLogout() {
     sessionStorage.removeItem('gravora_admin_session');
     sessionStorage.removeItem('gravora_admin_user');
+    sessionStorage.removeItem('gravora_admin_passkey');
     window.GravoraSupabase?.getClient()?.auth.signOut();
     showLogin();
   }
@@ -189,13 +191,34 @@
 
     let cloudReviews = [];
     const supabase = window.GravoraSupabase?.getClient();
+    const setupBanner = document.getElementById('supabaseSetupBanner');
 
     if (supabase) {
       try {
-        const { data, error } = await supabase
-          .from('reviews')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        let data = null;
+        let error = null;
+
+        // Try secure admin RPC first (works for both Passkey & Supabase Auth admins)
+        const rpcRes = await supabase.rpc('admin_get_reviews', { p_passkey: passkey });
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+          data = rpcRes.data;
+          if (setupBanner) setupBanner.style.display = 'none';
+        } else {
+          // Check if schema/RPC is missing
+          const code = rpcRes.error?.code || '';
+          const msg = rpcRes.error?.message || '';
+          if (code === 'PGRST202' || code === 'PGRST205' || code === '42P01' || msg.includes('Could not find')) {
+            if (setupBanner) setupBanner.style.display = 'block';
+          }
+          // Fallback to direct table select (for Supabase Auth authenticated admins)
+          const tblRes = await supabase
+            .from('reviews')
+            .select('*')
+            .order('created_at', { ascending: false });
+          data = tblRes.data;
+          error = tblRes.error;
+        }
 
         if (!error && Array.isArray(data)) {
           cloudReviews = data.map(r => ({
@@ -551,12 +574,22 @@
     const supabase = window.GravoraSupabase?.getClient();
     if (supabase && rev.source === 'cloud') {
       try {
-        const { error } = await supabase
-          .from('reviews')
-          .update({ status: newStatus, updated_at: new Date().toISOString() })
-          .eq('id', reviewId);
-
-        if (error) console.error('Supabase update error:', error);
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        const rpcRes = await supabase.rpc('admin_moderate_review', {
+          p_passkey: passkey,
+          p_review_id: reviewId,
+          p_status: newStatus
+        });
+        if (rpcRes.error) {
+          const { error } = await supabase
+            .from('reviews')
+            .update({ status: newStatus, updated_at: new Date().toISOString() })
+            .eq('id', reviewId);
+          if (error) {
+            console.error('Supabase update error:', error);
+            showAdminToast('⚠ Cloud update failed: ' + (error.message || 'Check Supabase setup'));
+          }
+        }
       } catch (e) {
         console.warn('Cloud update error:', e);
       }
@@ -629,10 +662,18 @@
     const supabase = window.GravoraSupabase?.getClient();
     if (supabase && rev.source === 'cloud') {
       try {
-        await supabase
-          .from('reviews')
-          .update({ is_verified_purchase: isChecked })
-          .eq('id', reviewId);
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        const rpcRes = await supabase.rpc('admin_moderate_review', {
+          p_passkey: passkey,
+          p_review_id: reviewId,
+          p_is_verified: isChecked
+        });
+        if (rpcRes.error) {
+          await supabase
+            .from('reviews')
+            .update({ is_verified_purchase: isChecked })
+            .eq('id', reviewId);
+        }
       } catch (e) {}
     }
 
@@ -665,10 +706,19 @@
     const supabase = window.GravoraSupabase?.getClient();
     if (supabase && rev.source === 'cloud') {
       try {
-        await supabase
-          .from('reviews')
-          .update({ admin_reply: replyText, admin_reply_at: rev.adminReplyAt })
-          .eq('id', reviewId);
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        const rpcRes = await supabase.rpc('admin_moderate_review', {
+          p_passkey: passkey,
+          p_review_id: reviewId,
+          p_admin_reply: replyText,
+          p_admin_reply_at: rev.adminReplyAt
+        });
+        if (rpcRes.error) {
+          await supabase
+            .from('reviews')
+            .update({ admin_reply: replyText, admin_reply_at: rev.adminReplyAt })
+            .eq('id', reviewId);
+        }
       } catch (e) {}
     }
 
@@ -704,10 +754,17 @@
     const supabase = window.GravoraSupabase?.getClient();
     if (supabase && rev.source === 'cloud') {
       try {
-        await supabase
-          .from('reviews')
-          .delete()
-          .eq('id', reviewId);
+        const passkey = window.GravoraSupabase.getAdminPasskey();
+        const rpcRes = await supabase.rpc('admin_delete_review', {
+          p_passkey: passkey,
+          p_review_id: reviewId
+        });
+        if (rpcRes.error) {
+          await supabase
+            .from('reviews')
+            .delete()
+            .eq('id', reviewId);
+        }
       } catch (e) {}
     }
 
@@ -833,6 +890,18 @@
       return isoOrDateStr;
     }
   }
+
+  window.copySupabaseSetupSql = async function() {
+    try {
+      const res = await fetch('../supabase/schema.sql');
+      if (!res.ok) throw new Error('Could not load supabase/schema.sql');
+      const sql = await res.text();
+      await navigator.clipboard.writeText(sql);
+      showAdminToast('✔ Setup SQL copied! Paste & Run in Supabase SQL Editor.');
+    } catch (err) {
+      alert('Open supabase/schema.sql in your repository, copy all contents, and run it in your Supabase SQL Editor.');
+    }
+  };
 
   document.addEventListener('DOMContentLoaded', init);
 })();

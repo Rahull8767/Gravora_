@@ -819,10 +819,11 @@
 
         // Show prominent confirmation prompt
         setTimeout(() => {
+          const adminUrl = `${window.location.origin}${window.location.pathname.includes('/Gravora_/') ? '/Gravora_' : ''}/admin/index.html`;
           if (savedToCloud) {
-            alert(`Thank you, ${author}!\n\nYour review and customer photo have been submitted to your cloud moderation queue.\n\nOpen your Admin Dashboard at http://localhost:8000/admin/index.html to approve it.`);
+            alert(`Thank you, ${author}!\n\nYour review and customer photo have been submitted to your cloud moderation queue.\n\nOpen your Admin Dashboard (${adminUrl}) to approve it.`);
           } else {
-            alert(`Thank you, ${author}!\n\nYour review and customer photo have been saved to your moderation queue!\n\nYou can approve it right now in your Admin Dashboard at http://localhost:8000/admin/index.html.\n\n💡 Note: To also sync with Supabase cloud, open your Supabase SQL Editor and run the supabase/schema.sql script.`);
+            alert(`Thank you, ${author}!\n\nYour review and customer photo have been saved to your local moderation queue.\n\n💡 Note: To sync reviews across all devices, run supabase/schema.sql in your Supabase SQL Editor.`);
           }
         }, 300);
 

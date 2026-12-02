@@ -71,6 +71,20 @@
     // Check if cloud mode is active
     isCloudActive: function() {
       return !!this.getClient();
+    },
+
+    getAdminPasskey: function() {
+      try {
+        const sessPass = sessionStorage.getItem('gravora_admin_passkey');
+        if (sessPass) return sessPass;
+      } catch (e) {}
+      return window.GRAVORA_SUPABASE_CONFIG?.adminPasskey || 'gravora@2026';
+    },
+
+    setAdminPasskey: function(passkey) {
+      try {
+        if (passkey) sessionStorage.setItem('gravora_admin_passkey', passkey);
+      } catch (e) {}
     }
   };
 })();

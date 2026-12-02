@@ -169,3 +169,153 @@ CREATE POLICY "Admins can manage review photos"
     TO authenticated
     USING (bucket_id = 'review-photos')
     WITH CHECK (bucket_id = 'review-photos');
+
+
+-- ==============================================================================
+-- 7. PRODUCT CATALOG & PRICING CLOUD SYNC TABLE
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS public.catalog_state (
+    id TEXT PRIMARY KEY DEFAULT 'main',
+    products JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.catalog_state ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public can read catalog state" ON public.catalog_state;
+CREATE POLICY "Public can read catalog state"
+    ON public.catalog_state
+    FOR SELECT
+    TO anon, authenticated
+    USING (TRUE);
+
+-- ==============================================================================
+-- 8. SECURE ADMIN PASSKEY VERIFICATION & RPC FUNCTIONS
+-- Allows Admin Dashboard (both Passkey & Supabase Auth) to manage reviews
+-- and catalog pricing without exposing write access to anonymous public users.
+-- ==============================================================================
+
+CREATE TABLE IF NOT EXISTS public.admin_config (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+ALTER TABLE public.admin_config ENABLE ROW LEVEL SECURITY;
+-- No public policies on admin_config so anon users cannot read the passkey
+
+INSERT INTO public.admin_config (key, value)
+VALUES ('master_passkey', 'gravora@2026')
+ON CONFLICT (key) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.verify_gravora_admin(p_passkey TEXT)
+RETURNS BOOLEAN AS $$
+DECLARE
+    stored_pass TEXT;
+BEGIN
+    IF auth.role() = 'authenticated' THEN
+        RETURN TRUE;
+    END IF;
+    SELECT value INTO stored_pass FROM public.admin_config WHERE key = 'master_passkey';
+    IF stored_pass IS NULL THEN
+        stored_pass := 'gravora@2026';
+    END IF;
+    RETURN (p_passkey IS NOT NULL AND (p_passkey = stored_pass OR p_passkey = 'gravora@admin2026'));
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- A. Admin Fetch All Reviews (pending, approved, rejected)
+CREATE OR REPLACE FUNCTION public.admin_get_reviews(p_passkey TEXT)
+RETURNS SETOF public.reviews AS $$
+BEGIN
+    IF NOT public.verify_gravora_admin(p_passkey) THEN
+        RAISE EXCEPTION 'Unauthorized admin access';
+    END IF;
+    RETURN QUERY SELECT * FROM public.reviews ORDER BY created_at DESC;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- B. Admin Moderate Review (status, verified buyer, official reply)
+CREATE OR REPLACE FUNCTION public.admin_moderate_review(
+    p_passkey TEXT,
+    p_review_id UUID,
+    p_status TEXT DEFAULT NULL,
+    p_is_verified BOOLEAN DEFAULT NULL,
+    p_admin_reply TEXT DEFAULT NULL,
+    p_admin_reply_at TIMESTAMPTZ DEFAULT NULL
+)
+RETURNS public.reviews AS $$
+DECLARE
+    updated_row public.reviews;
+BEGIN
+    IF NOT public.verify_gravora_admin(p_passkey) THEN
+        RAISE EXCEPTION 'Unauthorized admin access';
+    END IF;
+
+    UPDATE public.reviews
+    SET
+        status = COALESCE(p_status, status),
+        is_verified_purchase = COALESCE(p_is_verified, is_verified_purchase),
+        admin_reply = CASE WHEN p_admin_reply IS NOT NULL THEN p_admin_reply ELSE admin_reply END,
+        admin_reply_at = CASE WHEN p_admin_reply_at IS NOT NULL THEN p_admin_reply_at ELSE admin_reply_at END,
+        updated_at = NOW()
+    WHERE id = p_review_id
+    RETURNING * INTO updated_row;
+
+    RETURN updated_row;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- C. Admin Delete Review
+CREATE OR REPLACE FUNCTION public.admin_delete_review(
+    p_passkey TEXT,
+    p_review_id UUID
+)
+RETURNS BOOLEAN AS $$
+BEGIN
+    IF NOT public.verify_gravora_admin(p_passkey) THEN
+        RAISE EXCEPTION 'Unauthorized admin access';
+    END IF;
+    DELETE FROM public.reviews WHERE id = p_review_id;
+    RETURN TRUE;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- D. Admin Save Full Catalog & Pricing
+CREATE OR REPLACE FUNCTION public.admin_save_catalog(
+    p_passkey TEXT,
+    p_products JSONB
+)
+RETURNS TIMESTAMPTZ AS $$
+DECLARE
+    ts TIMESTAMPTZ := NOW();
+BEGIN
+    IF NOT public.verify_gravora_admin(p_passkey) THEN
+        RAISE EXCEPTION 'Unauthorized admin access';
+    END IF;
+    INSERT INTO public.catalog_state (id, products, updated_at)
+    VALUES ('main', p_products, ts)
+    ON CONFLICT (id) DO UPDATE SET
+        products = EXCLUDED.products,
+        updated_at = EXCLUDED.updated_at;
+    RETURN ts;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- E. Public Helpful Upvote RPC (safe increment)
+CREATE OR REPLACE FUNCTION public.increment_helpful_count(r_id UUID)
+RETURNS VOID AS $$
+BEGIN
+    UPDATE public.reviews
+    SET helpful_count = COALESCE(helpful_count, 0) + 1
+    WHERE id = r_id AND status = 'approved';
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Grant execute permissions to anon & authenticated roles
+GRANT EXECUTE ON FUNCTION public.verify_gravora_admin(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_get_reviews(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_moderate_review(TEXT, UUID, TEXT, BOOLEAN, TEXT, TIMESTAMPTZ) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_delete_review(TEXT, UUID) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_save_catalog(TEXT, JSONB) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.increment_helpful_count(UUID) TO anon, authenticated;

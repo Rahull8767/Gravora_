@@ -9,16 +9,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="admin.css?v=20261130_v11">
-  <link rel="stylesheet" href="admin-mobile.css?v=20261130_v11">
+  <link rel="stylesheet" href="admin.css?v=20261202_v12">
+  <link rel="stylesheet" href="admin-mobile.css?v=20261202_v12">
 
   <!-- Supabase JS Client & Storefront Data -->
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../data/products.js?v=20261130_v11"></script>
-  <script src="../js/supabase-config.js?v=20261130_v11"></script>
-  <script src="admin-reviews.js?v=20261130_v11" defer></script>
-  <script src="admin-products.js?v=20261130_v11" defer></script>
+  <script src="../data/products.js?v=20261202_v12"></script>
+  <script src="../js/supabase-config.js?v=20261202_v12"></script>
+  <script src="admin-reviews.js?v=20261202_v12" defer></script>
+  <script src="admin-products.js?v=20261202_v12" defer></script>
 </head>
 <body>
 
@@ -82,6 +82,22 @@
     </header>
 
     <main class="admin-container">
+      <!-- Cloud Setup / Connection Notice Banner (shown only if Supabase tables/RPCs are missing) -->
+      <div id="supabaseSetupBanner" style="display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; color: #78350f;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+          <div>
+            <strong style="font-size: 0.95rem; display: block; margin-bottom: 4px;">⚠️ Supabase Database Tables Not Initialized Yet</strong>
+            <span id="supabaseSetupReason" style="font-size: 0.8125rem; line-height: 1.5; display: block;">
+              Your Supabase project is connected, but <code>reviews</code> / <code>catalog_state</code> tables &amp; admin RPCs have not been created yet. Run <code>supabase/schema.sql</code> in your Supabase SQL Editor so reviews and product/price updates sync live across the website.
+            </span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" onclick="copySupabaseSetupSql()" style="background: #d97706; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8125rem; cursor: pointer;">📋 Copy Setup SQL</button>
+            <a href="https://supabase.com/dashboard/project/ahwksfanhoobmhmxrvqq/sql/new" target="_blank" rel="noopener" style="background: #1f2937; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8125rem;">Open Supabase SQL Editor ↗</a>
+          </div>
+        </div>
+      </div>
+
       <!-- Primary Admin View Switcher -->
       <section class="admin-view-switcher">
         <button id="viewSwitchReviews" class="view-switch-btn active" onclick="switchAdminMainView('reviews')">
