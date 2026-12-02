@@ -9,17 +9,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="admin.css?v=20261202_v19">
-  <link rel="stylesheet" href="admin-mobile.css?v=20261202_v19">
+  <link rel="stylesheet" href="admin.css?v=20261202_v20">
+  <link rel="stylesheet" href="admin-mobile.css?v=20261202_v20">
 
   <!-- Supabase JS Client & Storefront Data -->
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../data/products.js?v=20261202_v19"></script>
-  <script src="../js/configurator.js?v=20261202_v19"></script>
-  <script src="../js/supabase-config.js?v=20261202_v19"></script>
-  <script src="admin-reviews.js?v=20261202_v19" defer></script>
-  <script src="admin-products.js?v=20261202_v19" defer></script>
+  <script src="../data/products.js?v=20261202_v20"></script>
+  <script src="../js/configurator.js?v=20261202_v20"></script>
+  <script src="../js/supabase-config.js?v=20261202_v20"></script>
+  <script src="admin-reviews.js?v=20261202_v20" defer></script>
+  <script src="admin-products.js?v=20261202_v20" defer></script>
 </head>
 <body>
 
@@ -673,22 +673,34 @@
             <input type="text" id="newProdInitialDesign" class="login-input" placeholder="e.g. Standard Handcrafted Finish">
           </div>
 
-          <div class="admin-form-grid-2">
-            <div class="login-field">
-              <label for="newProdFamilySelect">Product Family (Optional)</label>
-              <select id="newProdFamilySelect" class="login-input" onchange="GravoraAdminProducts.onFamilySelectChange('new')">
-                <option value="">None (Standalone Product)</option>
-              </select>
+          <!-- Where to Show & Model Grouping -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <label style="font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut); display: block; margin-bottom: 8px;">
+              Where to Show &amp; Model Grouping
+            </label>
+            <div class="admin-form-grid-3">
+              <div class="login-field">
+                <label for="newProdFamilySelect">Add Model To Family / Switcher</label>
+                <select id="newProdFamilySelect" class="login-input" onchange="GravoraAdminProducts.onFamilySelectChange('new')">
+                  <option value="">None (Standalone Product)</option>
+                </select>
+              </div>
+              <div class="login-field">
+                <label for="newProdModelName">Model Switcher Label</label>
+                <input type="text" id="newProdModelName" class="login-input" placeholder="e.g. Sports Coupe">
+              </div>
+              <div class="login-field">
+                <label for="newProdMfgDays">Workshop Prep Days</label>
+                <input type="number" id="newProdMfgDays" class="login-input" min="1" max="14" value="2">
+              </div>
             </div>
-            <div class="login-field">
-              <label for="newProdModelName">Model Switcher Label (Optional)</label>
-              <input type="text" id="newProdModelName" class="login-input" placeholder="e.g. Vintage Roadster">
+            <div class="login-field" id="newProdNewFamilyWrap" style="display: none;">
+              <label for="newProdNewFamilyName">New Family Name *</label>
+              <input type="text" id="newProdNewFamilyName" class="login-input" placeholder="e.g. Vehicles, Space Rockets">
             </div>
-          </div>
-
-          <div class="login-field" id="newProdNewFamilyWrap" style="display: none;">
-            <label for="newProdNewFamilyName">New Family Name *</label>
-            <input type="text" id="newProdNewFamilyName" class="login-input" placeholder="e.g. Vehicles, Space Rockets">
+            <div id="newProdFamilyPreview" style="font-size: 0.78rem; color: var(--admin-muted); margin-bottom: 10px;">
+              Appears in selected Category. Pick a Product Family above to group this product inside a "Choose Model" switcher.
+            </div>
           </div>
 
           <div class="login-field" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
@@ -698,12 +710,63 @@
             </label>
             <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
               <input type="checkbox" id="newProdFeatured" checked style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
-              <span>Featured on Homepage</span>
+              <span>Show on Homepage (Featured Creations)</span>
             </label>
-            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer;">
-              <input type="checkbox" id="newProdAssemblyEnabled" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);">
-              <span>Enable DIY Kit vs Assembled (Edit after creating for details)</span>
+          </div>
+
+          <!-- DIY Kit & Assembly Configuration on Create -->
+          <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.8125rem; text-transform: uppercase; color: var(--admin-walnut); margin: 0 0 8px; cursor: pointer;">
+              <input type="checkbox" id="newProdAssemblyEnabled" style="width: 18px; height: 18px; accent-color: var(--admin-bronze);" onchange="GravoraAdminProducts.toggleCreateAssemblyEditor()">
+              Offer Build It Yourself (DIY Kit) vs Fully Assembled
             </label>
+            <div id="newAssemblyFieldsWrap" style="display: none; background: #fbf8f3; border: 1px solid var(--admin-border); border-radius: 8px; padding: 12px;">
+              <div class="admin-form-grid-3">
+                <div class="login-field">
+                  <label for="newAssemblyPricingMode">Pricing Mode</label>
+                  <select id="newAssemblyPricingMode" class="login-input" onchange="GravoraAdminProducts.toggleCreateAssemblyEditor()">
+                    <option value="fixed_charge">Fixed Assembly Charge (+₹)</option>
+                    <option value="independent">Independent DIY &amp; Assembled Prices</option>
+                  </select>
+                </div>
+                <div class="login-field">
+                  <label for="newAssemblyDiyPrice">DIY Kit Price (₹)</label>
+                  <input type="number" id="newAssemblyDiyPrice" class="login-input" min="1" step="1" placeholder="Defaults to Base Price">
+                </div>
+                <div class="login-field">
+                  <label for="newAssemblyChargeOrFull" id="newAssemblyChargeLabel">Assembly Charge (+₹)</label>
+                  <input type="number" id="newAssemblyChargeOrFull" class="login-input" min="0" step="1" value="150">
+                </div>
+              </div>
+              <div class="admin-form-grid-3">
+                <div class="login-field">
+                  <label for="newAssemblyPrepDays">Extra Assembled Prep Days</label>
+                  <input type="number" id="newAssemblyPrepDays" class="login-input" min="0" max="14" value="2">
+                </div>
+                <div class="login-field">
+                  <label for="newAssemblyPieces">Piece Count</label>
+                  <input type="number" id="newAssemblyPieces" class="login-input" min="1" placeholder="e.g. 42">
+                </div>
+                <div class="login-field">
+                  <label for="newAssemblyTime">Est. Build Time</label>
+                  <input type="text" id="newAssemblyTime" class="login-input" placeholder="e.g. 30–45 mins">
+                </div>
+              </div>
+              <div class="admin-form-grid-2">
+                <div class="login-field">
+                  <label for="newAssemblyDifficulty">Difficulty</label>
+                  <select id="newAssemblyDifficulty" class="login-input">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Challenging">Challenging</option>
+                  </select>
+                </div>
+                <div class="login-field" style="display: flex; align-items: center; gap: 8px; padding-top: 22px;">
+                  <input type="checkbox" id="newAssemblyGlue" checked style="width: 17px; height: 17px; accent-color: var(--admin-bronze);">
+                  <label for="newAssemblyGlue" style="margin: 0; cursor: pointer;">Wood Glue Included / Snap-fit</label>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="login-field">

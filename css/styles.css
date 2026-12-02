@@ -4393,6 +4393,9 @@ h1, h2, h3, h4, h5, h6 {
   cursor: pointer;
   transition: all var(--transition-fast);
   gap: 8px;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 .assembly-card:hover {
   border-color: var(--bronze-gold);

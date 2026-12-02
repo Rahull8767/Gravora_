@@ -546,6 +546,22 @@
     const wrap = document.getElementById(mode === 'new' ? 'newProdNewFamilyWrap' : 'editProdNewFamilyWrap');
     if (!sel || !wrap) return;
     wrap.style.display = sel.value === '__new__' ? 'block' : 'none';
+
+    if (mode === 'new') {
+      const preview = document.getElementById('newProdFamilyPreview');
+      if (preview) {
+        if (!sel.value) {
+          preview.innerHTML = 'Appears in selected Category as a standalone product.';
+        } else if (sel.value === '__new__') {
+          preview.innerHTML = 'Creates a new Product Family filter and "Choose Model" group.';
+        } else {
+          const siblings = currentProducts.filter(p => p.familyId === sel.value).map(p => escapeHtml(p.modelName || p.name));
+          preview.innerHTML = siblings.length
+            ? `Will appear in <b>"Choose Model:"</b> switcher alongside: <b>${siblings.join(', ')}</b>.`
+            : `Will appear under the <b>${escapeHtml(sel.options[sel.selectedIndex]?.text || sel.value)}</b> family filter.`;
+        }
+      }
+    }
   }
 
   function resolveFamilySelection(mode) {
@@ -570,6 +586,41 @@
     const lbl = document.getElementById('editAssemblyChargeLabel');
     if (lbl) lbl.textContent = mode === 'independent' ? 'Assembled Total Price (₹)' : 'Assembly Charge (+₹)';
     updateV3LivePreview();
+  }
+
+  function toggleCreateAssemblyEditor() {
+    const enabled = document.getElementById('newProdAssemblyEnabled')?.checked || false;
+    const wrap = document.getElementById('newAssemblyFieldsWrap');
+    if (wrap) wrap.style.display = enabled ? 'block' : 'none';
+    const mode = document.getElementById('newAssemblyPricingMode')?.value || 'fixed_charge';
+    const lbl = document.getElementById('newAssemblyChargeLabel');
+    if (lbl) lbl.textContent = mode === 'independent' ? 'Assembled Total Price (₹)' : 'Assembly Charge (+₹)';
+  }
+
+  function readCreateAssemblyFormConfig(basePrice) {
+    const enabled = document.getElementById('newProdAssemblyEnabled')?.checked || false;
+    if (!enabled) return { enabled: false };
+    const pricingMode = document.getElementById('newAssemblyPricingMode')?.value || 'fixed_charge';
+    const diyPrice = parseInt(document.getElementById('newAssemblyDiyPrice')?.value, 10) || basePrice || 0;
+    const chargeOrFull = parseInt(document.getElementById('newAssemblyChargeOrFull')?.value, 10) || 0;
+    const assemblyCharge = pricingMode === 'independent' ? Math.max(0, chargeOrFull - diyPrice) : chargeOrFull;
+    const assembledPrice = pricingMode === 'independent' ? chargeOrFull : (diyPrice + assemblyCharge);
+    return {
+      enabled: true,
+      enableDiy: true,
+      enableAssembled: true,
+      pricingMode,
+      diyPrice,
+      assemblyCharge,
+      assembledCharge: assemblyCharge,
+      assembledPrice,
+      extraPrepDays: parseInt(document.getElementById('newAssemblyPrepDays')?.value, 10) || 2,
+      pieces: parseInt(document.getElementById('newAssemblyPieces')?.value, 10) || null,
+      duration: (document.getElementById('newAssemblyTime')?.value || '').trim(),
+      difficulty: document.getElementById('newAssemblyDifficulty')?.value || 'Beginner',
+      glueIncluded: document.getElementById('newAssemblyGlue')?.checked !== false,
+      toolsRequired: 'None needed'
+    };
   }
 
   function readAssemblyFormConfig(basePrice) {
@@ -871,6 +922,8 @@
     populateFamilyDropdown('newProdFamilySelect', '');
     const newFamWrap = document.getElementById('newProdNewFamilyWrap');
     if (newFamWrap) newFamWrap.style.display = 'none';
+    onFamilySelectChange('new');
+    toggleCreateAssemblyEditor();
 
     const modal = document.getElementById('productCreateModal');
     if (modal) modal.style.display = 'flex';
@@ -895,9 +948,10 @@
     const description = document.getElementById('newProdDescription').value.trim();
     const isPersonalizable = document.getElementById('newProdPersonalizable')?.checked || false;
     const isFeatured = document.getElementById('newProdFeatured')?.checked !== false;
-    const isAssemblyEnabled = document.getElementById('newProdAssemblyEnabled')?.checked || false;
     const fam = resolveFamilySelection('new');
     const modelName = (document.getElementById('newProdModelName')?.value || '').trim();
+    const mfgDays = parseInt(document.getElementById('newProdMfgDays')?.value, 10) || 2;
+    const newAsmConfig = readCreateAssemblyFormConfig(price);
     const initialDesign = document.getElementById('newProdInitialDesign')?.value.trim() || 'Standard Handcrafted Design';
 
     if (!name || !price) {
@@ -954,18 +1008,8 @@
       familyId: fam.familyId,
       familyName: fam.familyName,
       modelName: modelName || name,
-      manufacturingDays: 2,
-      assemblyConfig: isAssemblyEnabled ? {
-        enabled: true,
-        pricingMode: 'fixed_charge',
-        diyPrice: price,
-        assemblyCharge: 150,
-        assembledPrice: price + 150,
-        extraPrepDays: 2,
-        difficulty: 'Beginner',
-        glueIncluded: true,
-        toolsRequired: 'None needed'
-      } : { enabled: false },
+      manufacturingDays: mfgDays,
+      assemblyConfig: newAsmConfig,
       optionGroups: [],
       variants: [
         {
@@ -1207,6 +1251,7 @@
     deleteProduct: deleteProduct,
     onFamilySelectChange: onFamilySelectChange,
     toggleAssemblyEditor: toggleAssemblyEditor,
+    toggleCreateAssemblyEditor: toggleCreateAssemblyEditor,
     refreshEditPriceLabel: function() {
       const price = parseInt(document.getElementById('editProdPrice')?.value, 10) || 0;
       const asm = readAssemblyFormConfig(price);

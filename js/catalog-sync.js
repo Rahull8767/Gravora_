@@ -175,6 +175,19 @@
   function applyLiveCatalog(products) {
     if (!Array.isArray(products) || products.length === 0) return;
 
+    // Preserve bundled V3 metadata when cloud catalog_state still holds an older V2 record
+    const bundledMap = new Map((window.GRAVORA_PRODUCTS || []).map(bp => [bp.id, bp]));
+    products.forEach(p => {
+      const bp = bundledMap.get(p.id);
+      if (!bp) return;
+      if (p.familyId === undefined && bp.familyId) p.familyId = bp.familyId;
+      if (p.familyName === undefined && bp.familyName) p.familyName = bp.familyName;
+      if (p.modelName === undefined && bp.modelName) p.modelName = bp.modelName;
+      if (p.assemblyConfig === undefined && bp.assemblyConfig) p.assemblyConfig = bp.assemblyConfig;
+      if (p.optionGroups === undefined && Array.isArray(bp.optionGroups)) p.optionGroups = bp.optionGroups;
+      if (p.manufacturingDays === undefined && bp.manufacturingDays) p.manufacturingDays = bp.manufacturingDays;
+    });
+
     // Normalize image URLs if helper exists
     if (typeof window.gravoraNormalizeImage === 'function') {
       products.forEach(p => {
