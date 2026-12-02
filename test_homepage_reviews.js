@@ -158,7 +158,7 @@ const GravoraReviews = sandbox.window.GravoraReviews;
   mockSupabaseMode = 'error';
   await GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
   assert(
-    elements.homeAllReviewsContainer.innerHTML.includes('Unable to load customer reviews right now.'),
+    elements.homeAllReviewsContainer.innerHTML.includes('Unable to load customer reviews right now'),
     'Database error must render dedicated error state'
   );
   assert(
@@ -167,16 +167,25 @@ const GravoraReviews = sandbox.window.GravoraReviews;
   );
   console.log('✔ [PASS] Database failure renders dedicated error state with Retry button (not empty state).');
 
-  // Test State 3: Approved reviews loaded
+  // Test State 3: Approved reviews loaded (compact preview)
   mockSupabaseMode = 'loaded';
   await GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
   const cardHtml = elements.homeAllReviewsContainer.innerHTML;
-  const streamHtml = elements.customerReviewsStream.innerHTML;
-  assert(cardHtml.includes('4.5') && cardHtml.includes('Based on <b>2</b> customer reviews'), 'Scorecard metrics must compute accurately');
-  assert(streamHtml.includes('Ananya Verma') && streamHtml.includes('Karan Mehta'), 'Approved reviews must render customer names');
-  assert(streamHtml.includes('products/personalized-walnut-initial-keychain/'), 'Product name must be clickable link to product page');
-  assert(streamHtml.includes('Verified Purchase'), 'Verified purchase badge must render for genuinely verified review');
-  console.log('✔ [PASS] Approved reviews render scorecard, clickable product links, photos, and verified badges.');
+  assert(cardHtml.includes('4.5') && cardHtml.includes('2 Reviews'), 'Compact summary pill must show overall rating and count');
+  assert(cardHtml.includes('Ananya Verma') && cardHtml.includes('Karan Mehta'), 'Compact cards must render customer names');
+  assert(cardHtml.includes('products/personalized-walnut-initial-keychain/'), 'Product name must be clickable link to product page');
+  assert(cardHtml.includes('Verified'), 'Verified purchase badge must render for genuinely verified review');
+  assert(!cardHtml.includes('openAllReviewsPanel()'), 'View All Reviews button must be hidden when <= 3 reviews exist');
+  assert(!cardHtml.includes('rating-bar-row'), 'Large rating distribution bars must not appear in compact homepage preview');
+  console.log('✔ [PASS] Compact homepage reviews render summary pill, 2 centered cards, clickable product links, photos, and verified badges.');
+
+  // Test State 4: openAllReviewsPanel() renders full review experience
+  elements.allReviewsModal = makeEl('allReviewsModal');
+  sandbox.document.getElementById = (id) => elements[id] || null;
+  GravoraReviews.openAllReviewsPanel();
+  assert(elements.allReviewsModal.innerHTML.includes('rating-bar-row'), 'Expanded panel must include rating distribution bars');
+  assert(elements.customerReviewsStream.innerHTML.includes('Ananya Verma'), 'Expanded panel must render full review stream');
+  console.log('✔ [PASS] Expanded View All Reviews panel renders full distribution, filters, and review stream.');
 
   // Test State 4: openModal(null) populates product & variant dropdowns
   GravoraReviews.openModal(null);
