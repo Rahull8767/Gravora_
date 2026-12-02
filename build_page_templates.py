@@ -319,6 +319,10 @@ def get_shared_drawers_and_modals(base_path=''):
               <label for="rev_city">City / State (Optional)</label>
               <input id="rev_city" name="city" type="text" placeholder="e.g. Pune, Maharashtra">
             </div>
+            <div class="checkout-field full-col" id="reviewProductSelectGroup" style="display: none;">
+              <label for="reviewProductSelect">Select Handcrafted Product *</label>
+              <select id="reviewProductSelect" onchange="GravoraReviews.onModalProductChange(this.value)" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.875rem; background: #fff;"></select>
+            </div>
             <div class="checkout-field full-col" id="reviewVariantGroup">
               <label for="reviewVariantSelect">Purchased Product Variant (Optional)</label>
               <select id="reviewVariantSelect" name="variant" style="width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); font-size: 0.875rem; background: #fff;"></select>
@@ -450,7 +454,7 @@ def get_shared_footer(base_path=''):
             <h4>Contact & Workshop</h4>
             <ul>
               <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/917447444973" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 74474 44973</a></li>
-              <li style="color: #c9b9a8;">Email: <a href="mailto:tembharerahul28@gmail.com">tembharerahul28@gmail.com</a></li>
+              <li style="color: #c9b9a8;">Email: <a href="mailto:gravora01@gmail.com">gravora01@gmail.com</a></li>
               <li style="color: #c9b9a8;">Craft Studio: Maharashtra, India</li>
               <li style="margin-top: 10px;">
                 <a class="btn btn-whatsapp btn-sm" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">Chat with us on WhatsApp ↗</a>

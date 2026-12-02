@@ -860,7 +860,7 @@ with open('data/products.js', 'w', encoding='utf-8') as f:
         'brandName': 'GRAVORA',
         'tagline': 'CRAFTED TO LEAVE A MARK.',
         'whatsappNumber': '917447444973',
-        'email': 'tembharerahul28@gmail.com',
+        'email': 'gravora01@gmail.com',
         'currency': '₹',
         'equipment': 'Creality Falcon A1C (10W Blue Diode Laser, ~150×150 mm Working Area)',
         'githubRepo': 'https://github.com/Rahull8767/Gravora_'

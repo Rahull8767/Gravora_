@@ -237,6 +237,69 @@
       return Array.from(combinedMap.values());
     },
 
+    fetchAllApprovedReviews: async function() {
+      let reviews = [];
+
+      // 1. Try Supabase cloud fetch across ALL products
+      const supabase = window.GravoraSupabase?.getClient();
+      if (supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('reviews')
+            .select('*')
+            .eq('status', 'approved')
+            .order('created_at', { ascending: false });
+
+          if (!error && Array.isArray(data)) {
+            reviews = data.map(r => ({
+              id: r.id,
+              productId: r.product_id,
+              author: r.customer_name,
+              location: r.city || 'India',
+              rating: parseInt(r.rating, 10) || 5,
+              date: formatDate(r.created_at),
+              verified: !!r.is_verified_purchase,
+              variant: r.variant || '',
+              title: r.headline || '',
+              comment: r.comment || '',
+              photos: Array.isArray(r.photo_urls) ? r.photo_urls : [],
+              helpful: r.helpful_count || 0,
+              adminReply: r.admin_reply,
+              adminReplyAt: formatDate(r.admin_reply_at),
+              createdAt: r.created_at
+            }));
+          }
+        } catch (err) {
+          console.warn('[GravoraReviews] Cloud store-wide fetch error:', err);
+        }
+      }
+
+      // 2. Fetch local storage approved reviews across all products
+      let localReviews = [];
+      try {
+        const allProducts = window.GRAVORA_PRODUCTS || [];
+        allProducts.forEach(p => {
+          const stored = localStorage.getItem('gravora_approved_reviews_' + p.id);
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed)) {
+              parsed.forEach(r => {
+                localReviews.push(Object.assign({}, r, { productId: r.productId || p.id }));
+              });
+            }
+          }
+        });
+      } catch (e) {}
+
+      // Combine cloud + local approved reviews (deduplicating by ID)
+      const combinedMap = new Map();
+      [...reviews, ...localReviews].forEach(r => {
+        if (!combinedMap.has(r.id)) combinedMap.set(r.id, r);
+      });
+
+      return Array.from(combinedMap.values());
+    },
+
     // Metrics computation
     calculateMetrics: function(reviews) {
       const count = reviews.length;
@@ -456,8 +519,37 @@
     // =========================================================================
     // 3. REVIEW MODAL CONTROLS & SUBMISSION
     // =========================================================================
-    openModal: function(productId) {
+    onModalProductChange: function(productId) {
       this.activeProductId = productId;
+      const allProducts = window.GRAVORA_PRODUCTS || [];
+      const product = allProducts.find(p => p.id === productId);
+
+      const prodNameEl = document.getElementById('reviewModalProductName');
+      if (prodNameEl && product) {
+        prodNameEl.textContent = product.name;
+      }
+
+      const variantGroup = document.getElementById('reviewVariantGroup') || document.getElementById('reviewVariantSelect')?.closest('.checkout-field');
+      const variantSelect = document.getElementById('reviewVariantSelect');
+      if (variantSelect) {
+        if (product && product.variants && product.variants.length > 0) {
+          if (variantGroup) variantGroup.style.display = 'block';
+          let opts = `<option value="">Select purchased variant (Optional)</option>`;
+          opts += product.variants.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join('');
+          variantSelect.innerHTML = opts;
+
+          const activeChip = document.querySelector('.variant-chip.active');
+          if (activeChip && activeChip.dataset.variantName) {
+            variantSelect.value = activeChip.dataset.variantName;
+          }
+        } else {
+          if (variantGroup) variantGroup.style.display = 'none';
+          variantSelect.innerHTML = '';
+        }
+      }
+    },
+
+    openModal: function(productId) {
       this.formOpenTime = Date.now();
       this.selectedPhotos = [];
 
@@ -473,33 +565,19 @@
       this.renderSelectedPhotoPreviews();
 
       const allProducts = window.GRAVORA_PRODUCTS || [];
-      const product = allProducts.find(p => p.id === productId);
+      const prodSelectGroup = document.getElementById('reviewProductSelectGroup');
+      const prodSelect = document.getElementById('reviewProductSelect');
 
-      // 3. Set product name
-      const prodNameEl = document.getElementById('reviewModalProductName');
-      if (prodNameEl && product) {
-        prodNameEl.textContent = product.name;
-      }
-
-      // 4. Populate variant dropdown with correct options or hide cleanly if 0 variants
-      const variantGroup = document.getElementById('reviewVariantGroup') || document.getElementById('reviewVariantSelect')?.closest('.checkout-field');
-      const variantSelect = document.getElementById('reviewVariantSelect');
-      if (variantSelect) {
-        if (product && product.variants && product.variants.length > 0) {
-          if (variantGroup) variantGroup.style.display = 'block';
-          let opts = `<option value="">Select purchased variant (Optional)</option>`;
-          opts += product.variants.map(v => `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join('');
-          variantSelect.innerHTML = opts;
-
-          // Auto-select currently active variant on the page
-          const activeChip = document.querySelector('.variant-chip.active');
-          if (activeChip && activeChip.dataset.variantName) {
-            variantSelect.value = activeChip.dataset.variantName;
-          }
-        } else {
-          if (variantGroup) variantGroup.style.display = 'none';
-          variantSelect.innerHTML = '';
+      if (!productId && allProducts.length > 0) {
+        // Opened from Homepage Overall Reviews: let customer pick any product
+        if (prodSelectGroup) prodSelectGroup.style.display = 'block';
+        if (prodSelect) {
+          prodSelect.innerHTML = allProducts.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
         }
+        this.onModalProductChange(allProducts[0].id);
+      } else {
+        if (prodSelectGroup) prodSelectGroup.style.display = 'none';
+        this.onModalProductChange(productId);
       }
 
       // 5. Ensure button has clean text and is enabled
@@ -1064,6 +1142,185 @@
       `;
 
       // Render first page of filtered reviews
+      this.isStoreWideView = false;
+      this.currentProductFilter = 'all';
+      this.currentPage = 1;
+      this.renderFilteredReviewsStream();
+    },
+
+    // Render Overall Store-Wide Reviews Section (for Homepage)
+    renderAllStoreReviewsSection: async function(containerId = 'homeAllReviewsContainer') {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      this.isStoreWideView = true;
+      this.currentProductFilter = 'all';
+      this.currentFilter = 'all';
+      this.currentSort = 'recent';
+
+      const reviews = await this.fetchAllApprovedReviews();
+      this.loadedReviews = reviews;
+
+      const metrics = this.calculateMetrics(reviews);
+      const customerPhotos = this.getAllCustomerPhotos(reviews);
+      this.currentGalleryPhotos = customerPhotos;
+
+      if (metrics.count === 0) {
+        container.innerHTML = `
+          <div class="reviews-section-card">
+            <div class="reviews-header-block">
+              <div>
+                <span class="reviews-eyebrow">Overall Store Ratings &amp; Experiences</span>
+                <h2 class="reviews-section-title">All Customer Reviews</h2>
+                <p class="reviews-section-sub">Every verified review and unboxing photo across all handcrafted Gravora creations.</p>
+              </div>
+              <button class="btn btn-primary btn-write-review" onclick="GravoraReviews.openModal(null)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                Write a Review
+              </button>
+            </div>
+
+            <div class="empty-reviews-state">
+              <div class="empty-reviews-icon">★</div>
+              <h3 class="empty-reviews-title">No reviews yet. Be the first to review a Gravora creation.</h3>
+              <p class="empty-reviews-desc">Ordered a personalized gift, 3D model, or desk piece? Share your experience and photos for fellow shoppers.</p>
+              <button class="btn btn-primary" onclick="GravoraReviews.openModal(null)">
+                Write the First Customer Review ✎
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const allProducts = window.GRAVORA_PRODUCTS || [];
+      const reviewedProductIds = [...new Set(reviews.map(r => r.productId).filter(Boolean))];
+      const productFilterOptions = reviewedProductIds.map(pid => {
+        const prod = allProducts.find(x => x.id === pid);
+        const label = prod ? prod.name : pid;
+        const cnt = reviews.filter(r => r.productId === pid).length;
+        return `<option value="${escapeHtml(pid)}">${escapeHtml(label)} (${cnt})</option>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="reviews-section-card">
+          <div class="reviews-header-block">
+            <div>
+              <span class="reviews-eyebrow">Overall Store Ratings &amp; Experiences</span>
+              <h2 class="reviews-section-title">All Customer Ratings &amp; Reviews</h2>
+              <p class="reviews-section-sub">Combined authentic feedback and photos from customers across every Gravora creation.</p>
+            </div>
+            <button class="btn btn-primary btn-write-review" onclick="GravoraReviews.openModal(null)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              Write a Customer Review
+            </button>
+          </div>
+
+          <div class="reviews-scorecard-grid">
+            <div class="scorecard-main-box">
+              <div class="scorecard-big-number">${metrics.average}</div>
+              <div class="scorecard-stars">
+                ${this.renderStarsHtml(metrics.average, 24)}
+              </div>
+              <div class="scorecard-total-label">Based on <b>${metrics.count}</b> customer reviews</div>
+              ${metrics.verifiedCount > 0 ? `
+                <div class="scorecard-verified-note">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                  <span>${metrics.verifiedCount} verified buyers</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="scorecard-bars-box">
+              ${[5, 4, 3, 2, 1].map(star => `
+                <div class="rating-bar-row" onclick="GravoraReviews.filterByStar(${star})" title="Filter ${star} star reviews">
+                  <span class="bar-star-label">${star} ★</span>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: ${metrics.percentages[star]}%"></div>
+                  </div>
+                  <span class="bar-percent-label">${metrics.percentages[star]}%</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="scorecard-cta-box">
+              <h4>Bought a Gravora piece?</h4>
+              <p>Help other shoppers see the natural wood grain, laser depth, and unboxing presentation in real life.</p>
+              <div class="scorecard-cta-perks">
+                <div>✦ Upload photos directly from phone or desktop</div>
+                <div>◇ Share your custom names and finish impressions</div>
+                <div>📸 Appears on both product &amp; main store reviews</div>
+              </div>
+              <button class="btn btn-secondary btn-block btn-sm" onclick="GravoraReviews.openModal(null)">
+                Rate &amp; Add Photos ✎
+              </button>
+            </div>
+          </div>
+
+          ${customerPhotos.length > 0 ? `
+            <div class="customer-photos-showcase-block">
+              <div class="customer-photos-header">
+                <div>
+                  <h3 class="customer-photos-title">Customer Photos Across Gravora (${customerPhotos.length})</h3>
+                  <p class="customer-photos-sub">Real pieces photographed by customers after delivery. Click any photo to enlarge.</p>
+                </div>
+              </div>
+              <div class="customer-photos-strip">
+                ${customerPhotos.slice(0, 12).map((p, idx) => `
+                  <div class="customer-photo-thumb" onclick="GravoraReviews.openLightbox(${idx})">
+                    <img src="${p.url}" alt="Customer review photo by ${escapeHtml(p.author)}" loading="lazy">
+                    <div class="photo-thumb-overlay">🔍</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="reviews-stream-wrapper">
+            <div class="reviews-controls-bar">
+              <div class="reviews-count-heading" id="reviewsCountHeading">
+                Showing <b>${Math.min(this.pageSize, reviews.length)}</b> of <b>${reviews.length}</b> customer reviews
+              </div>
+
+              <div class="reviews-filter-sort-group">
+                <select class="reviews-sort-select" id="reviewsProductFilterSelect" onchange="GravoraReviews.onProductFilterChange(this.value)" aria-label="Filter reviews by product">
+                  <option value="all">All Products (${reviews.length})</option>
+                  ${productFilterOptions}
+                </select>
+                <div class="reviews-filter-pills">
+                  <button class="review-tag active" data-filter="all" onclick="GravoraReviews.onFilterChange('all', this)">All (${metrics.count})</button>
+                  <button class="review-tag" data-filter="photos" onclick="GravoraReviews.onFilterChange('photos', this)">📷 With Photos (${customerPhotos.length})</button>
+                  <button class="review-tag" data-filter="5" onclick="GravoraReviews.onFilterChange('5', this)">5 ★ (${metrics.starsBreakdown[5]})</button>
+                  <button class="review-tag" data-filter="4" onclick="GravoraReviews.onFilterChange('4', this)">4 ★ (${metrics.starsBreakdown[4]})</button>
+                  <button class="review-tag" data-filter="verified" onclick="GravoraReviews.onFilterChange('verified', this)">✓ Verified</button>
+                </div>
+
+                <select class="reviews-sort-select" id="reviewsSortSelect" onchange="GravoraReviews.onSortChange(this.value)" aria-label="Sort reviews">
+                  <option value="recent">Sort: Most Recent</option>
+                  <option value="highest">Sort: Highest Rating</option>
+                  <option value="lowest">Sort: Lowest Rating</option>
+                  <option value="photos">Sort: Photos First</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="customer-reviews-stream" id="customerReviewsStream"></div>
+
+            <div id="reviewsLoadMoreWrap" class="reviews-load-more-wrap" style="display: none; text-align: center; margin-top: 24px;">
+              <button class="btn btn-secondary" onclick="GravoraReviews.loadMoreReviews()">
+                Load More Customer Reviews ↓
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      this.currentPage = 1;
+      this.renderFilteredReviewsStream();
+    },
+
+    onProductFilterChange: function(prodId) {
+      this.currentProductFilter = prodId || 'all';
       this.currentPage = 1;
       this.renderFilteredReviewsStream();
     },
@@ -1108,6 +1365,9 @@
 
       // 1. Filter
       let filtered = [...this.loadedReviews];
+      if (this.isStoreWideView && this.currentProductFilter && this.currentProductFilter !== 'all') {
+        filtered = filtered.filter(r => r.productId === this.currentProductFilter);
+      }
       if (this.currentFilter === '5') {
         filtered = filtered.filter(r => r.rating === 5);
       } else if (this.currentFilter === '4') {
@@ -1154,8 +1414,17 @@
       // 3. Paginate
       this.currentFilteredReviews = filtered;
       const visibleReviews = filtered.slice(0, this.currentPage * this.pageSize);
+      const allProducts = window.GRAVORA_PRODUCTS || [];
+      const basePath = window.GRAVORA_BASE_PATH || '';
 
-      stream.innerHTML = visibleReviews.map((r, index) => `
+      stream.innerHTML = visibleReviews.map((r, index) => {
+        const revProd = r.productId ? allProducts.find(x => x.id === r.productId) : null;
+        const prodBadgeHtml = (this.isStoreWideView && revProd) ? `
+          <a href="${basePath}products/${revProd.slug}/" class="review-variant-tag" style="text-decoration: none; color: var(--walnut-deep); font-weight: 600; background: var(--sand-soft); display: inline-flex; align-items: center; gap: 4px; margin-right: 6px;">
+            📦 ${escapeHtml(revProd.name)} ↗
+          </a>
+        ` : '';
+        return `
         <article class="review-item-card" data-id="${r.id}" data-rating="${r.rating}">
           <!-- Review Header Row -->
           <div class="review-top-row">
@@ -1183,8 +1452,13 @@
             ${r.title ? `<h4 class="review-title">${escapeHtml(r.title)}</h4>` : ''}
           </div>
 
-          <!-- Purchased Variant Tag -->
-          ${r.variant ? `<div class="review-variant-tag">Purchased Variant: <span>${escapeHtml(r.variant)}</span></div>` : ''}
+          <!-- Product & Purchased Variant Tag -->
+          ${(prodBadgeHtml || r.variant) ? `
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px;">
+              ${prodBadgeHtml}
+              ${r.variant ? `<div class="review-variant-tag" style="margin-bottom: 0;">Purchased Variant: <span>${escapeHtml(r.variant)}</span></div>` : ''}
+            </div>
+          ` : ''}
 
           <!-- Review Description -->
           ${r.comment ? `<p class="review-comment-text">${escapeHtml(r.comment)}</p>` : ''}
@@ -1220,13 +1494,13 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
               <span>Helpful (<b class="vote-count">${r.helpful || 0}</b>)</span>
             </button>
-            <button class="share-wa-review-btn" onclick="GravoraReviews.shareReviewToWhatsApp('${this.activeProductId}', '${encodeURIComponent(r.title || 'Review')}')">
+            <button class="share-wa-review-btn" onclick="GravoraReviews.shareReviewToWhatsApp('${r.productId || this.activeProductId}', '${encodeURIComponent(r.title || 'Review')}')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.101-.476-.15-.677.15-.2.3-.778.978-.954 1.179-.176.2-.351.226-.652.075-1.579-.787-2.616-1.404-3.66-3.197-.277-.476.277-.442.793-1.474.088-.176.044-.326-.022-.476-.067-.15-.678-1.631-.93-2.235-.244-.588-.493-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.527.075-.803.376-.276.301-1.054 1.03-1.054 2.511s1.079 2.912 1.229 3.113c.151.2 2.124 3.243 5.146 4.549.718.311 1.279.497 1.716.636.722.23 1.379.197 1.9.12.58-.088 1.78-.727 2.031-1.43.25-.702.25-1.304.175-1.43-.075-.126-.276-.201-.577-.351z"/></svg>
               <span>Send photos to Gravora WhatsApp</span>
             </button>
           </div>
         </article>
-      `).join('');
+      `;}).join('');
 
       // Show/hide Load More button strictly when additional reviews exist
       if (loadMoreWrap) {

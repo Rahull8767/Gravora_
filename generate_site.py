@@ -86,18 +86,18 @@ def generate_homepage():
     featured_cards = "".join([render_product_card(p, '') for p in products[:8]])
     all_products_cards = "".join([render_product_card(p, '') for p in products])
     
-    # Category cards
+    # Category cards with bespoke artisanal SVG icons
     cat_icons = {
-        'personalized-gifts': '🎁',
-        'keychains-tags': '🔑',
-        'photo-frames': '🖼️',
-        'little-worlds-3d-art': '🏛️',
-        '3d-models-diy-kits': '🧩',
-        'home-decor': '🏡',
-        'desk-essentials': '✒️',
-        'coasters': '☕',
-        'leather-accessories': '🧳',
-        'business-corporate-gifts': '💼'
+        'personalized-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"></polyline><rect x="2" y="7" width="20" height="5" rx="1"></rect><line x1="12" y1="22" x2="12" y2="7"></line><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>',
+        'keychains-tags': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>',
+        'photo-frames': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="m21 15-5-5L5 21"></path></svg>',
+        'little-worlds-3d-art': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7v2h16V7l-8-5z"></path><path d="M6 9v10"></path><path d="M10 9v10"></path><path d="M14 9v10"></path><path d="M18 9v10"></path><path d="M3 22h18"></path><path d="M4 19h16v3H4z"></path></svg>',
+        '3d-models-diy-kits': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>',
+        'home-decor': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"></path></svg>',
+        'desk-essentials': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19 7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>',
+        'coasters': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><path d="M12 3v4"></path><path d="M12 17v4"></path><path d="M3 12h4"></path><path d="M17 12h4"></path></svg>',
+        'leather-accessories': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>',
+        'business-corporate-gifts': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path><path d="M2 13h20"></path></svg>'
     }
     
     cat_cards_html = ""
@@ -136,23 +136,23 @@ def generate_homepage():
   <meta property="og:image" content="assets/hero-multi-material.jpg">
   <meta property="og:type" content="website">
 
-  <!-- Google Fonts: DM Sans & Playfair Display -->
+  <!-- Google Fonts: Plus Jakarta Sans & Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v12">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v12">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v13">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v13">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v12"></script>
-  <script src="js/cart.js?v=20261202_v12"></script>
-  <script src="js/wishlist.js?v=20261202_v12"></script>
-  <script src="js/delivery.js?v=20261202_v12"></script>
-  <script src="js/app.js?v=20261202_v12"></script>
+  <script src="data/products.js?v=20261202_v13"></script>
+  <script src="js/cart.js?v=20261202_v13"></script>
+  <script src="js/wishlist.js?v=20261202_v13"></script>
+  <script src="js/delivery.js?v=20261202_v13"></script>
+  <script src="js/app.js?v=20261202_v13"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v12"></script>
-  <script src="js/catalog-sync.js?v=20261202_v12"></script>
-  <script src="js/reviews.js?v=20261202_v12"></script>
+  <script src="js/supabase-config.js?v=20261202_v13"></script>
+  <script src="js/catalog-sync.js?v=20261202_v13"></script>
+  <script src="js/reviews.js?v=20261202_v13"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -357,6 +357,13 @@ def generate_homepage():
       </div>
     </section>
 
+    <!-- OVERALL STORE CUSTOMER REVIEWS -->
+    <section class="section-padding" id="homeReviewsSection">
+      <div class="wrap">
+        <div id="homeAllReviewsContainer"></div>
+      </div>
+    </section>
+
     <!-- OUR STORY -->
     <section class="section-padding section-white" id="about">
       <div class="wrap">
@@ -376,7 +383,7 @@ def generate_homepage():
             <p>
               We believe in honest craft: no misleading MRPs, no fake review counts, and no automated payment friction. You explore our storefront, select your options, and finalize everything personally with us on WhatsApp.
             </p>
-            <p style="font-family: 'Playfair Display', serif; font-style: italic; color: var(--walnut-deep); font-size: 1.25rem;">
+            <p style="font-family: 'Cormorant Garamond', 'Playfair Display', serif; font-style: italic; color: var(--walnut-deep); font-size: 1.35rem; font-weight: 600;">
               "Crafted to Leave a Mark."
             </p>
           </div>
@@ -451,6 +458,7 @@ def generate_homepage():
     document.addEventListener('DOMContentLoaded', () => {{
       if (window.GravoraReviews) {{
         window.GravoraReviews.syncProductRatings();
+        window.GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
       }}
     }});
   </script>
@@ -485,20 +493,20 @@ def generate_catalog_page():
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v12">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v12">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202_v13">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v13">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v12"></script>
-  <script src="../js/cart.js?v=20261202_v12"></script>
-  <script src="../js/wishlist.js?v=20261202_v12"></script>
-  <script src="../js/delivery.js?v=20261202_v12"></script>
-  <script src="../js/app.js?v=20261202_v12"></script>
+  <script src="../data/products.js?v=20261202_v13"></script>
+  <script src="../js/cart.js?v=20261202_v13"></script>
+  <script src="../js/wishlist.js?v=20261202_v13"></script>
+  <script src="../js/delivery.js?v=20261202_v13"></script>
+  <script src="../js/app.js?v=20261202_v13"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v12"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v12"></script>
-  <script src="../js/reviews.js?v=20261202_v12"></script>
+  <script src="../js/supabase-config.js?v=20261202_v13"></script>
+  <script src="../js/catalog-sync.js?v=20261202_v13"></script>
+  <script src="../js/reviews.js?v=20261202_v13"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1009,20 +1017,20 @@ def generate_product_pages():
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v12">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v12">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v13">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v13">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v12"></script>
-  <script src="../../js/cart.js?v=20261202_v12"></script>
-  <script src="../../js/wishlist.js?v=20261202_v12"></script>
-  <script src="../../js/delivery.js?v=20261202_v12"></script>
-  <script src="../../js/app.js?v=20261202_v12"></script>
+  <script src="../../data/products.js?v=20261202_v13"></script>
+  <script src="../../js/cart.js?v=20261202_v13"></script>
+  <script src="../../js/wishlist.js?v=20261202_v13"></script>
+  <script src="../../js/delivery.js?v=20261202_v13"></script>
+  <script src="../../js/app.js?v=20261202_v13"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v12"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v12"></script>
-  <script src="../../js/reviews.js?v=20261202_v12"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v13"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v13"></script>
+  <script src="../../js/reviews.js?v=20261202_v13"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1426,9 +1434,9 @@ def generate_404_page():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v12">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v12">
-  <script src="data/products.js?v=20261202_v12"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v13">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v13">
+  <script src="data/products.js?v=20261202_v13"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
     // redirect to the canonical path
@@ -1445,6 +1453,7 @@ def generate_404_page():
     document.addEventListener('DOMContentLoaded', () => {{
       if (window.GravoraReviews) {{
         window.GravoraReviews.syncProductRatings();
+        window.GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
       }}
     }});
   </script>
