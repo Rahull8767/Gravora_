@@ -141,18 +141,18 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v14">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v14">
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v15">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v15">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v14"></script>
-  <script src="js/cart.js?v=20261202_v14"></script>
-  <script src="js/wishlist.js?v=20261202_v14"></script>
-  <script src="js/delivery.js?v=20261202_v14"></script>
-  <script src="js/app.js?v=20261202_v14"></script>
+  <script src="data/products.js?v=20261202_v15"></script>
+  <script src="js/cart.js?v=20261202_v15"></script>
+  <script src="js/wishlist.js?v=20261202_v15"></script>
+  <script src="js/delivery.js?v=20261202_v15"></script>
+  <script src="js/app.js?v=20261202_v15"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v14"></script>
-  <script src="js/catalog-sync.js?v=20261202_v14"></script>
-  <script src="js/reviews.js?v=20261202_v14"></script>
+  <script src="js/supabase-config.js?v=20261202_v15"></script>
+  <script src="js/catalog-sync.js?v=20261202_v15"></script>
+  <script src="js/reviews.js?v=20261202_v15"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -515,18 +515,18 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v14">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v14">
+  <link rel="stylesheet" href="../css/styles.css?v=20261202_v15">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v15">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v14"></script>
-  <script src="../js/cart.js?v=20261202_v14"></script>
-  <script src="../js/wishlist.js?v=20261202_v14"></script>
-  <script src="../js/delivery.js?v=20261202_v14"></script>
-  <script src="../js/app.js?v=20261202_v14"></script>
+  <script src="../data/products.js?v=20261202_v15"></script>
+  <script src="../js/cart.js?v=20261202_v15"></script>
+  <script src="../js/wishlist.js?v=20261202_v15"></script>
+  <script src="../js/delivery.js?v=20261202_v15"></script>
+  <script src="../js/app.js?v=20261202_v15"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v14"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v14"></script>
-  <script src="../js/reviews.js?v=20261202_v14"></script>
+  <script src="../js/supabase-config.js?v=20261202_v15"></script>
+  <script src="../js/catalog-sync.js?v=20261202_v15"></script>
+  <script src="../js/reviews.js?v=20261202_v15"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1039,18 +1039,18 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v14">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v14">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v15">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v15">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v14"></script>
-  <script src="../../js/cart.js?v=20261202_v14"></script>
-  <script src="../../js/wishlist.js?v=20261202_v14"></script>
-  <script src="../../js/delivery.js?v=20261202_v14"></script>
-  <script src="../../js/app.js?v=20261202_v14"></script>
+  <script src="../../data/products.js?v=20261202_v15"></script>
+  <script src="../../js/cart.js?v=20261202_v15"></script>
+  <script src="../../js/wishlist.js?v=20261202_v15"></script>
+  <script src="../../js/delivery.js?v=20261202_v15"></script>
+  <script src="../../js/app.js?v=20261202_v15"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v14"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v14"></script>
-  <script src="../../js/reviews.js?v=20261202_v14"></script>
+  <script src="../../js/supabase-config.js?v=20261202_v15"></script>
+  <script src="../../js/catalog-sync.js?v=20261202_v15"></script>
+  <script src="../../js/reviews.js?v=20261202_v15"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1454,9 +1454,9 @@ def generate_404_page():
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found — GRAVORA</title>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v14">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v14">
-  <script src="data/products.js?v=20261202_v14"></script>
+  <link rel="stylesheet" href="css/styles.css?v=20261202_v15">
+  <link rel="stylesheet" href="css/responsive.css?v=20261202_v15">
+  <script src="data/products.js?v=20261202_v15"></script>
   <script>
     // Intelligent client router: If the user opened a direct slug like /products/laser-cut-mountain-clock
     // redirect to the canonical path
@@ -1473,7 +1473,6 @@ def generate_404_page():
     document.addEventListener('DOMContentLoaded', () => {{
       if (window.GravoraReviews) {{
         window.GravoraReviews.syncProductRatings();
-        window.GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
       }}
     }});
   </script>

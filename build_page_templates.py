@@ -22,6 +22,7 @@ HEADER_CATEGORIES_HTML = """
       <div class="category-nav-item"><a href="{base_path}products/?cat=coasters">Coasters</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=leather-accessories">Leather Accessories</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=business-corporate-gifts">Corporate Gifting</a></div>
+      <div class="category-nav-item"><a href="{base_path}index.html#homeReviewsSection">Customer Reviews</a></div>
     </div>
   </div>
 """
@@ -186,6 +187,7 @@ def get_shared_drawers_and_modals(base_path=''):
           <li><a href="{base_path}products/?cat=coasters">Coasters</a></li>
           <li><a href="{base_path}products/?cat=leather-accessories">Leather Accessories</a></li>
           <li><a href="{base_path}products/?cat=business-corporate-gifts">Corporate Gifting</a></li>
+          <li><a href="{base_path}index.html#homeReviewsSection" onclick="GravoraApp.closeMobileMenu()">Customer Reviews</a></li>
         </ul>
         <hr style="border: 0; border-top: 1px solid var(--sand-soft); margin: 20px 0;">
         <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Customer Care</h4>

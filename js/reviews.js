@@ -162,6 +162,27 @@
           if (e.key === 'ArrowRight') this.nextLightbox();
         }
       });
+
+      // Auto-sync newly approved reviews when returning to tab or when localStorage updates
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          this.refreshActiveReviewSection();
+        }
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key && e.key.startsWith('gravora_approved_reviews_')) {
+          this.refreshActiveReviewSection();
+        }
+      });
+    },
+
+    refreshActiveReviewSection: function() {
+      this.syncProductRatings();
+      if (document.getElementById('homeAllReviewsContainer')) {
+        this.renderAllStoreReviewsSection('homeAllReviewsContainer');
+      } else if (document.getElementById('productReviewsContainer') && this.activeProductId) {
+        this.renderProductReviewsSection(this.activeProductId);
+      }
     },
 
     // =========================================================================
@@ -237,8 +258,29 @@
       return Array.from(combinedMap.values());
     },
 
+    collectCustomerPhotos: function(reviews) {
+      const photos = [];
+      (reviews || []).forEach(r => {
+        if (r.photos && r.photos.length > 0) {
+          r.photos.forEach(url => {
+            photos.push({
+              url: url,
+              author: r.author,
+              rating: r.rating,
+              date: r.date,
+              variant: r.variant,
+              title: r.title,
+              reviewId: r.id
+            });
+          });
+        }
+      });
+      return photos;
+    },
+
     fetchAllApprovedReviews: async function() {
       let reviews = [];
+      this.lastCloudFetchError = null;
 
       // 1. Try Supabase cloud fetch across ALL products
       const supabase = window.GravoraSupabase?.getClient();
@@ -250,7 +292,10 @@
             .eq('status', 'approved')
             .order('created_at', { ascending: false });
 
-          if (!error && Array.isArray(data)) {
+          if (error) {
+            this.lastCloudFetchError = error.message || 'Unable to reach review database.';
+            console.warn('[GravoraReviews] Cloud store-wide fetch error:', error);
+          } else if (Array.isArray(data)) {
             reviews = data.map(r => ({
               id: r.id,
               productId: r.product_id,
@@ -270,7 +315,8 @@
             }));
           }
         } catch (err) {
-          console.warn('[GravoraReviews] Cloud store-wide fetch error:', err);
+          this.lastCloudFetchError = err.message || 'Network error while fetching reviews.';
+          console.warn('[GravoraReviews] Cloud store-wide fetch exception:', err);
         }
       }
 
@@ -937,28 +983,12 @@
         `;
       }
 
-      // Fetch reviews
       const reviews = await this.fetchApprovedReviews(productId);
       this.loadedReviews = reviews;
       const metrics = this.calculateMetrics(reviews);
 
       // Collect all approved customer photos for the gallery
-      const customerPhotos = [];
-      reviews.forEach(r => {
-        if (r.photos && r.photos.length > 0) {
-          r.photos.forEach((url, pIdx) => {
-            customerPhotos.push({
-              url: url,
-              author: r.author,
-              rating: r.rating,
-              date: r.date,
-              variant: r.variant,
-              title: r.title,
-              reviewId: r.id
-            });
-          });
-        }
-      });
+      const customerPhotos = this.collectCustomerPhotos(reviews);
       this.allCustomerPhotos = customerPhotos;
 
       // Update Top Rating Snippet near PDP Title
@@ -1158,20 +1188,74 @@
       this.currentFilter = 'all';
       this.currentSort = 'recent';
 
+      // State 1: Loading reviews
+      container.innerHTML = `
+        <div class="reviews-section-card">
+          <div class="reviews-header-block">
+            <div>
+              <span class="reviews-eyebrow">Overall Store Ratings &amp; Experiences</span>
+              <h2 class="reviews-section-title">Customer Reviews</h2>
+              <p class="reviews-section-sub">Authentic feedback and photos from customers across every Gravora creation.</p>
+            </div>
+            <button class="btn btn-primary btn-write-review" onclick="GravoraReviews.openModal(null)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              Write a Review
+            </button>
+          </div>
+          <div class="empty-reviews-state" style="padding: 36px 20px;">
+            <div style="font-size: 0.9375rem; color: var(--gray-brown-muted); font-weight: 600;">Loading customer reviews...</div>
+          </div>
+        </div>
+      `;
+
       const reviews = await this.fetchAllApprovedReviews();
       this.loadedReviews = reviews;
 
-      const metrics = this.calculateMetrics(reviews);
-      const customerPhotos = this.getAllCustomerPhotos(reviews);
-      this.currentGalleryPhotos = customerPhotos;
+      // State 2: Database connection or retrieval failure (when no cached reviews are available)
+      if (this.lastCloudFetchError && reviews.length === 0) {
+        container.innerHTML = `
+          <div class="reviews-section-card">
+            <div class="reviews-header-block">
+              <div>
+                <span class="reviews-eyebrow">Overall Store Ratings &amp; Experiences</span>
+                <h2 class="reviews-section-title">Customer Reviews</h2>
+                <p class="reviews-section-sub">Authentic feedback and photos from customers across every Gravora creation.</p>
+              </div>
+              <button class="btn btn-primary btn-write-review" onclick="GravoraReviews.openModal(null)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                Write a Review
+              </button>
+            </div>
+            <div class="empty-reviews-state">
+              <div class="empty-reviews-icon" style="color: var(--danger-color);">!</div>
+              <h3 class="empty-reviews-title">Unable to load customer reviews right now.</h3>
+              <p class="empty-reviews-desc">We could not connect to the review database (${escapeHtml(this.lastCloudFetchError)}). Please try again in a moment.</p>
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-secondary" onclick="GravoraReviews.renderAllStoreReviewsSection('${escapeHtml(containerId)}')">
+                  Retry Loading Reviews ↻
+                </button>
+                <button class="btn btn-primary" onclick="GravoraReviews.openModal(null)">
+                  Write a Review ✎
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
 
+      const metrics = this.calculateMetrics(reviews);
+      const customerPhotos = this.collectCustomerPhotos(reviews);
+      this.allCustomerPhotos = customerPhotos;
+
+      // State 3: No approved reviews
       if (metrics.count === 0) {
         container.innerHTML = `
           <div class="reviews-section-card">
             <div class="reviews-header-block">
               <div>
                 <span class="reviews-eyebrow">Overall Store Ratings &amp; Experiences</span>
-                <h2 class="reviews-section-title">All Customer Reviews</h2>
+                <h2 class="reviews-section-title">Customer Reviews</h2>
                 <p class="reviews-section-sub">Every verified review and unboxing photo across all handcrafted Gravora creations.</p>
               </div>
               <button class="btn btn-primary btn-write-review" onclick="GravoraReviews.openModal(null)">
@@ -1182,10 +1266,10 @@
 
             <div class="empty-reviews-state">
               <div class="empty-reviews-icon">★</div>
-              <h3 class="empty-reviews-title">No reviews yet. Be the first to review a Gravora creation.</h3>
+              <h3 class="empty-reviews-title">No reviews yet. Be the first to share your experience with Gravora.</h3>
               <p class="empty-reviews-desc">Ordered a personalized gift, 3D model, or desk piece? Share your experience and photos for fellow shoppers.</p>
               <button class="btn btn-primary" onclick="GravoraReviews.openModal(null)">
-                Write the First Customer Review ✎
+                Write a Review ✎
               </button>
             </div>
           </div>
@@ -1202,6 +1286,7 @@
         return `<option value="${escapeHtml(pid)}">${escapeHtml(label)} (${cnt})</option>`;
       }).join('');
 
+      // State 4: Reviews successfully loaded
       container.innerHTML = `
         <div class="reviews-section-card">
           <div class="reviews-header-block">
@@ -1264,43 +1349,53 @@
                   <h3 class="customer-photos-title">Customer Photos Across Gravora (${customerPhotos.length})</h3>
                   <p class="customer-photos-sub">Real pieces photographed by customers after delivery. Click any photo to enlarge.</p>
                 </div>
+                <button class="btn btn-ghost btn-sm" onclick="GravoraReviews.openLightbox(0)">
+                  View All (${customerPhotos.length}) ↗
+                </button>
               </div>
               <div class="customer-photos-strip">
                 ${customerPhotos.slice(0, 12).map((p, idx) => `
-                  <div class="customer-photo-thumb" onclick="GravoraReviews.openLightbox(${idx})">
-                    <img src="${p.url}" alt="Customer review photo by ${escapeHtml(p.author)}" loading="lazy">
-                    <div class="photo-thumb-overlay">🔍</div>
+                  <div class="customer-photo-thumb-wrap" onclick="GravoraReviews.openLightbox(${idx})">
+                    <img src="${p.url}" alt="Customer review photo by ${escapeHtml(p.author)}" class="customer-photo-thumb" loading="lazy">
+                    <div class="customer-photo-overlay">
+                      <span class="customer-photo-author">${escapeHtml(p.author)}</span>
+                      <span class="customer-photo-rating">${p.rating}★</span>
+                    </div>
                   </div>
                 `).join('')}
               </div>
             </div>
           ` : ''}
 
-          <div class="reviews-stream-wrapper">
-            <div class="reviews-controls-bar">
+          <div class="customer-reviews-list-wrap">
+            <div class="reviews-list-toolbar">
               <div class="reviews-count-heading" id="reviewsCountHeading">
                 Showing <b>${Math.min(this.pageSize, reviews.length)}</b> of <b>${reviews.length}</b> customer reviews
               </div>
 
-              <div class="reviews-filter-sort-group">
-                <select class="reviews-sort-select" id="reviewsProductFilterSelect" onchange="GravoraReviews.onProductFilterChange(this.value)" aria-label="Filter reviews by product">
-                  <option value="all">All Products (${reviews.length})</option>
-                  ${productFilterOptions}
-                </select>
-                <div class="reviews-filter-pills">
+              <div class="reviews-toolbar-controls">
+                <div class="reviews-sort-wrap">
+                  <select class="reviews-sort-select" id="reviewsProductFilterSelect" onchange="GravoraReviews.onProductFilterChange(this.value)" aria-label="Filter reviews by product">
+                    <option value="all">All Products (${reviews.length})</option>
+                    ${productFilterOptions}
+                  </select>
+                </div>
+                <div class="reviews-filter-tags">
                   <button class="review-tag active" data-filter="all" onclick="GravoraReviews.onFilterChange('all', this)">All (${metrics.count})</button>
-                  <button class="review-tag" data-filter="photos" onclick="GravoraReviews.onFilterChange('photos', this)">📷 With Photos (${customerPhotos.length})</button>
+                  ${customerPhotos.length > 0 ? `<button class="review-tag" data-filter="photos" onclick="GravoraReviews.onFilterChange('photos', this)">With Photos 📷 (${customerPhotos.length})</button>` : ''}
                   <button class="review-tag" data-filter="5" onclick="GravoraReviews.onFilterChange('5', this)">5 ★ (${metrics.starsBreakdown[5]})</button>
-                  <button class="review-tag" data-filter="4" onclick="GravoraReviews.onFilterChange('4', this)">4 ★ (${metrics.starsBreakdown[4]})</button>
-                  <button class="review-tag" data-filter="verified" onclick="GravoraReviews.onFilterChange('verified', this)">✓ Verified</button>
+                  ${metrics.starsBreakdown[4] > 0 ? `<button class="review-tag" data-filter="4" onclick="GravoraReviews.onFilterChange('4', this)">4 ★ (${metrics.starsBreakdown[4]})</button>` : ''}
+                  <button class="review-tag" data-filter="verified" onclick="GravoraReviews.onFilterChange('verified', this)">Verified Buyers ✓</button>
                 </div>
 
-                <select class="reviews-sort-select" id="reviewsSortSelect" onchange="GravoraReviews.onSortChange(this.value)" aria-label="Sort reviews">
-                  <option value="recent">Sort: Most Recent</option>
-                  <option value="highest">Sort: Highest Rating</option>
-                  <option value="lowest">Sort: Lowest Rating</option>
-                  <option value="photos">Sort: Photos First</option>
-                </select>
+                <div class="reviews-sort-wrap">
+                  <select class="reviews-sort-select" id="reviewsSortSelect" onchange="GravoraReviews.onSortChange(this.value)" aria-label="Sort reviews">
+                    <option value="recent">Sort: Most Recent</option>
+                    <option value="highest">Sort: Highest Rating</option>
+                    <option value="lowest">Sort: Lowest Rating</option>
+                    <option value="photos">Sort: Photos First</option>
+                  </select>
+                </div>
               </div>
             </div>
 
