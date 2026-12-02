@@ -60,6 +60,9 @@ SELECT r.id::text, to_jsonb(r)
 FROM public.reviews AS r
 ON CONFLICT (review_id) DO NOTHING;
 
+-- Drop legacy update security trigger before normalizing existing rows
+DROP TRIGGER IF EXISTS enforce_review_update_security ON public.reviews;
+
 UPDATE public.reviews SET photo_urls = '{}'::text[] WHERE photo_urls IS NULL;
 UPDATE public.reviews SET helpful_count = 0 WHERE helpful_count IS NULL;
 UPDATE public.reviews SET is_verified_purchase = false WHERE is_verified_purchase IS NULL;
