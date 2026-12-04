@@ -161,6 +161,57 @@
           <h2>Preview Before Engraving</h2>
           <p>For every personalised portrait or custom layout, we share a preview on WhatsApp for your confirmation before starting laser production.</p>
           <p style="margin-top: 20px;"><a href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20looking%20for%20a%20custom%2Fpersonalised%20gift." target="_blank" rel="noopener" class="btn btn-whatsapp">Chat on WhatsApp for a Custom Order ↗</a></p>
+          <hr style="border:0; border-top:1px solid var(--border-light); margin:24px 0;">
+          <h2>Request a Custom Design</h2>
+          <p style="font-size:0.9rem; color:var(--gray-brown-muted);">Have an idea that isn't in our catalogue yet? Share it below and we'll get back to you on WhatsApp.</p>
+          <form id="customDesignRequestForm" onsubmit="submitCustomDesignRequest(event)" style="display:grid; gap:12px; margin-top:14px;">
+            <div class="checkout-form-grid">
+              <div class="checkout-field">
+                <label for="cr_name">Your Name *</label>
+                <input id="cr_name" type="text" required placeholder="e.g. Riya Patel">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_wa">WhatsApp Number *</label>
+                <input id="cr_wa" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_occasion">Occasion (Optional)</label>
+                <input id="cr_occasion" type="text" placeholder="e.g. Anniversary, Housewarming">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_budget">Approx. Budget (Optional)</label>
+                <input id="cr_budget" type="text" placeholder="e.g. ₹500 – ₹1,000">
+              </div>
+            </div>
+            <div class="checkout-field">
+              <label for="cr_idea">Describe Your Custom Idea *</label>
+              <textarea id="cr_idea" rows="3" required placeholder="Material, size, text, or design idea..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Custom Design Request</button>
+          </form>
+          <script>
+            async function submitCustomDesignRequest(e) {
+              e.preventDefault();
+              const payload = {
+                customer_name: document.getElementById('cr_name').value.trim(),
+                whatsapp: document.getElementById('cr_wa').value.trim(),
+                occasion: document.getElementById('cr_occasion').value.trim(),
+                budget: document.getElementById('cr_budget').value.trim(),
+                idea: document.getElementById('cr_idea').value.trim(),
+                status: 'New'
+              };
+              const sb = window.GravoraSupabase?.getClient();
+              if (sb) {
+                const { error } = await sb.from('custom_requests').insert(payload);
+                if (!error) {
+                  window.GravoraApp?.showToast('Custom design request received! We will message you on WhatsApp soon.');
+                  e.target.reset();
+                  return;
+                }
+              }
+              window.GravoraApp?.openWhatsApp('custom');
+            }
+          </script>
         
     </article>
   </main>

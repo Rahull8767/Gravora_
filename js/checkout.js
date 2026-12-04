@@ -383,7 +383,32 @@
     }
 
     saveCustomerDetails(v);
+    const orderRef = currentOrderRef || (currentOrderRef = generateOrderRef());
     const message = buildStructuredWhatsAppMessage(v);
+
+    // Best-effort log order request to Supabase (never blocks WhatsApp)
+    try {
+      const supabase = window.GravoraSupabase?.getClient();
+      if (supabase) {
+        const subtotal = checkoutItems.reduce((s, i) => s + (i.lineTotal || 0), 0);
+        supabase.from('order_requests').insert({
+          order_ref: orderRef,
+          customer_name: v.fullName,
+          customer_phone_last4: v.phone.replace(/\D/g, '').slice(-4),
+          pin_code: v.pin,
+          city: v.city,
+          state: v.state,
+          items: checkoutItems,
+          estimated_subtotal: subtotal,
+          gift_note: v.giftNote,
+          hide_price: v.hidePrice,
+          status: 'Requested'
+        }).then(() => {}).catch(() => {});
+      }
+    } catch (_) {}
+
+    window.GravoraApp?.trackEvent?.('whatsapp_order_click', { order_ref: orderRef, value: checkoutItems.reduce((s, i) => s + (i.lineTotal || 0), 0) });
+
     const waUrl = window.GravoraApp?.buildWhatsAppLink
       ? window.GravoraApp.buildWhatsAppLink('message', { message })
       : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;

@@ -66,6 +66,14 @@ window.GravoraApp = {
     this.showToast('Order request prepared — please send the message in WhatsApp to continue.');
   },
 
+  trackEvent: function(eventName, params) {
+    try {
+      const id = window.GRAVORA_CONFIG?.analyticsId;
+      if (!id || typeof window.gtag !== 'function') return;
+      window.gtag('event', eventName, params || {});
+    } catch (_) {}
+  },
+
   // Single source of truth for all WhatsApp links
   buildWhatsAppLink: function(context, extra) {
     const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
@@ -101,6 +109,7 @@ window.GravoraApp = {
   },
 
   openWhatsApp: function(context, extra) {
+    this.trackEvent('whatsapp_enquiry_click', { context: context || 'general' });
     const url = this.buildWhatsAppLink(context, extra);
     const win = window.open(url, '_blank', 'noopener');
     if (!win) {
@@ -133,20 +142,21 @@ window.GravoraApp = {
           return;
         }
 
-        const products = window.GRAVORA_PRODUCTS || [];
+        const products = (window.GRAVORA_PRODUCTS || []).filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft');
         const matches = products.filter(p => {
-          return p.name.toLowerCase().includes(query) ||
-                 p.category.toLowerCase().includes(query) ||
-                 p.material.toLowerCase().includes(query) ||
+          return (p.name || '').toLowerCase().includes(query) ||
+                 (p.category || '').toLowerCase().includes(query) ||
+                 (p.material || '').toLowerCase().includes(query) ||
                  (p.tags && p.tags.some(t => t.toLowerCase().includes(query))) ||
-                 p.description.toLowerCase().includes(query);
+                 (p.description || '').toLowerCase().includes(query);
         }).slice(0, 5);
 
         if (matches.length === 0) {
+          const customWa = this.buildWhatsAppLink('message', { message: `Hi GRAVORA! I am looking for a custom product: ${query}` });
           dropdown.innerHTML = `
             <div style="padding: 16px; text-align: center; font-size: 0.8125rem; color: var(--gray-brown-muted);">
               No products found matching "<b>${query}</b>".<br>
-              <a href="#" onclick="GravoraApp.openGeneralEnquiry('I am looking for a custom product: ${query}'); return false;" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
+              <a href="${customWa}" target="_blank" rel="noopener" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
             </div>
           `;
           dropdown.classList.add('active');

@@ -140,6 +140,105 @@ PAGES = [
           <h2>Preview Before Engraving</h2>
           <p>For every personalised portrait or custom layout, we share a preview on WhatsApp for your confirmation before starting laser production.</p>
           <p style="margin-top: 20px;"><a href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20looking%20for%20a%20custom%2Fpersonalised%20gift." target="_blank" rel="noopener" class="btn btn-whatsapp">Chat on WhatsApp for a Custom Order ↗</a></p>
+          <hr style="border:0; border-top:1px solid var(--border-light); margin:24px 0;">
+          <h2>Request a Custom Design</h2>
+          <p style="font-size:0.9rem; color:var(--gray-brown-muted);">Have an idea that isn't in our catalogue yet? Share it below and we'll get back to you on WhatsApp.</p>
+          <form id="customDesignRequestForm" onsubmit="submitCustomDesignRequest(event)" style="display:grid; gap:12px; margin-top:14px;">
+            <div class="checkout-form-grid">
+              <div class="checkout-field">
+                <label for="cr_name">Your Name *</label>
+                <input id="cr_name" type="text" required placeholder="e.g. Riya Patel">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_wa">WhatsApp Number *</label>
+                <input id="cr_wa" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_occasion">Occasion (Optional)</label>
+                <input id="cr_occasion" type="text" placeholder="e.g. Anniversary, Housewarming">
+              </div>
+              <div class="checkout-field">
+                <label for="cr_budget">Approx. Budget (Optional)</label>
+                <input id="cr_budget" type="text" placeholder="e.g. ₹500 – ₹1,000">
+              </div>
+            </div>
+            <div class="checkout-field">
+              <label for="cr_idea">Describe Your Custom Idea *</label>
+              <textarea id="cr_idea" rows="3" required placeholder="Material, size, text, or design idea..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Custom Design Request</button>
+          </form>
+          <script>
+            async function submitCustomDesignRequest(e) {
+              e.preventDefault();
+              const payload = {
+                customer_name: document.getElementById('cr_name').value.trim(),
+                whatsapp: document.getElementById('cr_wa').value.trim(),
+                occasion: document.getElementById('cr_occasion').value.trim(),
+                budget: document.getElementById('cr_budget').value.trim(),
+                idea: document.getElementById('cr_idea').value.trim(),
+                status: 'New'
+              };
+              const sb = window.GravoraSupabase?.getClient();
+              if (sb) {
+                const { error } = await sb.from('custom_requests').insert(payload);
+                if (!error) {
+                  window.GravoraApp?.showToast('Custom design request received! We will message you on WhatsApp soon.');
+                  e.target.reset();
+                  return;
+                }
+              }
+              window.GravoraApp?.openWhatsApp('custom');
+            }
+          </script>
+        """
+    },
+    {
+        "path": "track",
+        "depth": "../",
+        "title": "Track Your Order Request",
+        "eyebrow": "Order Status",
+        "description": "Check the live status of your Gravora WhatsApp order request using your GRV-ORD reference number.",
+        "body": """
+          <p>Enter your Order Reference (e.g. <code>GRV-ORD-20261204-1234</code>) to check your current workshop &amp; shipping status.</p>
+          <form onsubmit="lookupGravoraOrder(event)" style="display:flex; gap:10px; flex-wrap:wrap; margin:16px 0;">
+            <input id="trackOrderRefInput" type="text" placeholder="GRV-ORD-YYYYMMDD-XXXX" required style="flex:1; min-width:220px; padding:10px 14px; border:1px solid var(--border-light); border-radius:8px;">
+            <button type="submit" class="btn btn-primary">Check Status</button>
+          </form>
+          <div id="trackOrderResult" style="margin-top:16px;"></div>
+          <script>
+            async function lookupGravoraOrder(e) {
+              if (e) e.preventDefault();
+              const ref = (document.getElementById('trackOrderRefInput')?.value || '').trim();
+              const out = document.getElementById('trackOrderResult');
+              if (!ref || !out) return;
+              out.innerHTML = '<p style="color:var(--gray-brown-muted);">Checking order status...</p>';
+              const sb = window.GravoraSupabase?.getClient();
+              if (!sb) { out.innerHTML = '<p>Status service unavailable. Please message us on WhatsApp.</p>'; return; }
+              const { data, error } = await sb.rpc('get_order_status', { ref_code: ref });
+              const row = Array.isArray(data) ? data[0] : data;
+              if (error || !row) {
+                out.innerHTML = '<p style="color:#b45309;">No order found for that reference yet. Please verify your code or message us on WhatsApp.</p>';
+                return;
+              }
+              out.innerHTML = `
+                <div style="background:var(--cream-clean); border:1px solid var(--border-light); border-radius:10px; padding:16px;">
+                  <div><strong>Order Ref:</strong> ${row.order_ref}</div>
+                  <div style="margin-top:6px;"><strong>Current Status:</strong> <span style="color:var(--bronze-gold); font-weight:700;">${row.status}</span></div>
+                  ${row.city ? `<div style="margin-top:6px;"><strong>Destination:</strong> ${row.city}</div>` : ''}
+                  ${row.tracking_link ? `<div style="margin-top:8px;"><a href="${row.tracking_link}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Track Courier ↗</a></div>` : ''}
+                </div>
+              `;
+            }
+            document.addEventListener('DOMContentLoaded', () => {
+              const q = new URLSearchParams(window.location.search).get('ref');
+              if (q) {
+                const inp = document.getElementById('trackOrderRefInput');
+                if (inp) inp.value = q;
+                lookupGravoraOrder();
+              }
+            });
+          </script>
         """
     },
     {

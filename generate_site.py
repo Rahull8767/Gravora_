@@ -423,7 +423,19 @@ def generate_homepage():
             <p style="font-family: 'Cormorant Garamond', 'Playfair Display', serif; font-style: italic; color: var(--walnut-deep); font-size: 1.35rem; font-weight: 600;">
               "Crafted to Leave a Mark."
             </p>
+            <div style="margin-top: 12px; padding: 10px 14px; background: var(--cream-clean); border: 1px dashed var(--border-light); border-radius: 8px; font-size: 0.8125rem; color: var(--gray-brown-muted);">
+              <strong>Founder &amp; Workshop Photo:</strong> [OWNER TO FILL] — Nagpur, Maharashtra
+            </div>
           </div>
+        </div>
+
+        <!-- Packaging with a Second Life -->
+        <div style="margin-top: 40px; padding: 24px; background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: var(--radius-lg);">
+          <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">Sustainable Craft</span>
+          <h3 style="margin: 6px 0 8px;">Packaging with a Second Life</h3>
+          <p style="color: var(--gray-brown-muted); font-size: 0.9375rem; max-width: 72ch;">
+            We design our protective gift boxes and kraft sleeves to be reused for keepsake storage rather than thrown away. [OWNER TO FILL: add packaging photos]
+          </p>
         </div>
 
         <!-- Trust Badges Grid -->
@@ -457,6 +469,45 @@ def generate_homepage():
             <div class="trust-desc">Direct conversation on WhatsApp to verify every customization.</div>
           </div>
         </div>
+      </div>
+    </section>
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+    <section class="section-padding section-white" id="faq">
+      <div class="wrap" style="max-width: 880px;">
+        <div class="section-header">
+          <span class="eyebrow">Helpful Answers</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="pdp-accordions">
+          <details class="pdp-accordion-item" open>
+            <summary>How long does delivery take?</summary>
+            <div class="pdp-accordion-body">Stock designs dispatch in 1–2 working days and personalised made-to-order pieces dispatch in 2–4 working days from Nagpur. Courier delivery typically takes 1–2 days locally and 4–7 working days pan-India.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Do I get a preview before engraving?</summary>
+            <div class="pdp-accordion-body">Yes! For personalised portraits, names, and custom layouts, we share a preview on WhatsApp for your approval before we start laser engraving.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What photo quality works best for portraits?</summary>
+            <div class="pdp-accordion-body">High-resolution, well-lit, front-facing photos give the sharpest engraving. See our <a href="custom-orders/" style="color: var(--bronze-gold); font-weight: 600;">Custom Orders &amp; Photo Guide</a>.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What is your return &amp; bulk order policy?</summary>
+            <div class="pdp-accordion-body">Personalised pieces are non-returnable unless damaged in transit (report within 24 hours with an unboxing video/photo). For corporate or bulk gifting, message us on WhatsApp for custom pricing.</div>
+          </details>
+        </div>
+        <script type="application/ld+json">
+        {{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{{"@type":"Answer","text":"Stock designs dispatch in 1-2 working days and personalised made-to-order pieces in 2-4 working days from Nagpur, with 1-7 working days courier transit."}}}},
+            {{"@type":"Question","name":"Do I get a preview before engraving?","acceptedAnswer":{{"@type":"Answer","text":"Yes, we share a digital layout preview on WhatsApp for approval before laser production."}}}},
+            {{"@type":"Question","name":"What photo quality works best for portraits?","acceptedAnswer":{{"@type":"Answer","text":"High-resolution, well-lit, front-facing photos give the cleanest laser engraving."}}}},
+            {{"@type":"Question","name":"What is your return policy?","acceptedAnswer":{{"@type":"Answer","text":"Personalised items are non-returnable unless damaged in transit; report within 24 hours with an unboxing photo or video."}}}}
+          ]
+        }}
+        </script>
       </div>
     </section>
   </main>
@@ -1236,7 +1287,19 @@ def generate_product_pages():
 
         <!-- Personalization Fields -->
         {personalization_html}
-        {'''<div style="font-size: 0.78rem; color: var(--walnut-deep); background: var(--sand-soft); padding: 8px 12px; border-radius: var(--radius-sm); margin: -6px 0 14px;">We'll send you a preview on WhatsApp before engraving.</div>''' if p.get('isPersonalizable') else ''}
+        {'''<div style="font-size: 0.78rem; color: var(--walnut-deep); background: var(--sand-soft); padding: 8px 12px; border-radius: var(--radius-sm); margin: -6px 0 12px;">We'll send you a preview on WhatsApp before engraving.</div>
+        <div class="pdp-section-block" id="pdpEngravingPreviewBlock" style="background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:0.8125rem; font-weight:700; color:var(--walnut-deep);">Live Engraving Preview &amp; Font</span>
+            <select id="pdpEngravingFont" onchange="updatePdpEngravingPreview()" style="padding:5px 10px; border:1px solid var(--border-light); border-radius:6px; font-size:0.8125rem; background:#fff;">
+              <option value="Cormorant Garamond, serif">Classic Serif</option>
+              <option value="Cormorant Garamond, serif; font-style: italic">Italic Script</option>
+              <option value="Inter, sans-serif">Clean Sans</option>
+              <option value="Noto Sans Devanagari, sans-serif">Devanagari / Hindi</option>
+            </select>
+          </div>
+          <div id="pdpEngravingPreviewText" style="background:#ebd9be; color:#3d2410; border:1px solid #d4b992; border-radius:6px; padding:14px; text-align:center; font-size:1.35rem; min-height:54px; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond', serif;">Your Text Preview</div>
+        </div>''' if p.get('isPersonalizable') else ''}
 
         <!-- Quantity Stepper -->
         <div class="pdp-section-block" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -1348,6 +1411,45 @@ def generate_product_pages():
       </div>
       <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
         {related_cards}
+      </div>
+    </section>
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+    <section class="section-padding section-white" id="faq">
+      <div class="wrap" style="max-width: 880px;">
+        <div class="section-header">
+          <span class="eyebrow">Helpful Answers</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="pdp-accordions">
+          <details class="pdp-accordion-item" open>
+            <summary>How long does delivery take?</summary>
+            <div class="pdp-accordion-body">Stock designs dispatch in 1–2 working days and personalised made-to-order pieces dispatch in 2–4 working days from Nagpur. Courier delivery typically takes 1–2 days locally and 4–7 working days pan-India.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Do I get a preview before engraving?</summary>
+            <div class="pdp-accordion-body">Yes! For personalised portraits, names, and custom layouts, we share a preview on WhatsApp for your approval before we start laser engraving.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What photo quality works best for portraits?</summary>
+            <div class="pdp-accordion-body">High-resolution, well-lit, front-facing photos give the sharpest engraving. See our <a href="../../custom-orders/" style="color: var(--bronze-gold); font-weight: 600;">Custom Orders &amp; Photo Guide</a>.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What is your return &amp; bulk order policy?</summary>
+            <div class="pdp-accordion-body">Personalised pieces are non-returnable unless damaged in transit (report within 24 hours with an unboxing video/photo). For corporate or bulk gifting, message us on WhatsApp for custom pricing.</div>
+          </details>
+        </div>
+        <script type="application/ld+json">
+        {{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{{"@type":"Answer","text":"Stock designs dispatch in 1-2 working days and personalised made-to-order pieces in 2-4 working days from Nagpur, with 1-7 working days courier transit."}}}},
+            {{"@type":"Question","name":"Do I get a preview before engraving?","acceptedAnswer":{{"@type":"Answer","text":"Yes, we share a digital layout preview on WhatsApp for approval before laser production."}}}},
+            {{"@type":"Question","name":"What photo quality works best for portraits?","acceptedAnswer":{{"@type":"Answer","text":"High-resolution, well-lit, front-facing photos give the cleanest laser engraving."}}}},
+            {{"@type":"Question","name":"What is your return policy?","acceptedAnswer":{{"@type":"Answer","text":"Personalised items are non-returnable unless damaged in transit; report within 24 hours with an unboxing photo or video."}}}}
+          ]
+        }}
+        </script>
       </div>
     </section>
   </main>
@@ -1769,8 +1871,30 @@ def generate_product_pages():
           custom[inp.name] = inp.value.trim();
         }}
       }});
+      const fontSel = document.getElementById('pdpEngravingFont');
+      if (fontSel && Object.keys(custom).length > 0) {{
+        custom['Engraving Font'] = fontSel.options[fontSel.selectedIndex]?.text || 'Classic Serif';
+      }}
       return custom;
     }}
+
+    function updatePdpEngravingPreview() {{
+      const box = document.getElementById('pdpEngravingPreviewText');
+      const fontSel = document.getElementById('pdpEngravingFont');
+      if (!box) return;
+      const vals = Array.from(document.querySelectorAll('.custom-input')).map(i => i.value.trim()).filter(Boolean);
+      box.textContent = vals.length ? vals.join(' · ') : 'Your Text Preview';
+      if (fontSel) {{
+        const v = fontSel.value;
+        box.style.fontFamily = v.split(';')[0];
+        box.style.fontStyle = v.includes('italic') ? 'italic' : 'normal';
+      }}
+    }}
+    document.addEventListener('input', (e) => {{
+      if (e.target && e.target.classList && e.target.classList.contains('custom-input')) {{
+        updatePdpEngravingPreview();
+      }}
+    }});
 
     function validatePdpPersonalization() {{
       document.querySelectorAll('.pdp-field-error').forEach(el => el.remove());

@@ -22,6 +22,7 @@
   <script src="admin-reviews.js?v=20261204_v22" defer></script>
   <script src="admin-products.js?v=20261204_v22" defer></script>
   <script src="admin-presets.js?v=20261204_v22" defer></script>
+  <script src="admin-orders.js?v=20261204_v22" defer></script>
 </head>
 <body>
 
@@ -97,6 +98,11 @@
           <span class="view-icon">🧩</span>
           <span class="view-title">Smart Templates &amp; Presets</span>
           <span class="view-badge">Templates</span>
+        </button>
+        <button id="viewSwitchOrders" class="view-switch-btn" onclick="switchAdminMainView('orders')">
+          <span class="view-icon">🧾</span>
+          <span class="view-title">Order &amp; Custom Requests</span>
+          <span class="view-badge">Orders</span>
         </button>
       </section>
 
@@ -553,6 +559,13 @@
        ===================================================================== -->
   <div id="presetsView" style="display: none;">
     <div id="presetsManagerContainer"></div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 4: ORDER & CUSTOM DESIGN REQUESTS
+       ===================================================================== -->
+  <div id="ordersView" style="display: none;">
+    <div id="ordersManagerContainer"></div>
   </div>
 
   <!-- Quick Add Design Variant Modal -->
