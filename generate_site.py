@@ -604,6 +604,7 @@ def generate_catalog_page():
   <script src="../js/delivery.js?v=20261204_v22"></script>
   <script src="../js/app.js?v=20261204_v22"></script>
   <script src="../js/configurator.js?v=20261204_v22"></script>
+  <script src="../js/product-schema.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase-config.js?v=20261204_v22"></script>
   <script src="../js/catalog-sync.js?v=20261204_v22"></script>
@@ -1200,6 +1201,7 @@ def generate_product_pages():
   <script src="../../js/delivery.js?v=20261204_v22"></script>
   <script src="../../js/app.js?v=20261204_v22"></script>
   <script src="../../js/configurator.js?v=20261204_v22"></script>
+  <script src="../../js/product-schema.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/supabase-config.js?v=20261204_v22"></script>
   <script src="../../js/catalog-sync.js?v=20261204_v22"></script>
@@ -1329,12 +1331,15 @@ def generate_product_pages():
           <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
             Add to Cart
           </button>
-          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
-            Buy Now ↗
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="orderPdpOnWhatsApp()">
+            Order on WhatsApp ↗
           </button>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="buyNowPdp()">
+            Checkout with address →
+          </button>
           <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20interested%20in%20{html.escape(p['name'])}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', {{ name: currentProduct.name, variant: selectedVariant ? selectedVariant.name : '', url: window.location.href }}); return false;">
             Ask a Question on WhatsApp
           </a>
@@ -1462,7 +1467,7 @@ def generate_product_pages():
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="orderPdpOnWhatsApp()">Order on WhatsApp ↗</button>
     </div>
   </div>
 
@@ -1919,6 +1924,20 @@ def generate_product_pages():
         }}
       }}
       return true;
+    }}
+
+    function orderPdpOnWhatsApp() {{
+      if (!validatePdpPersonalization()) return;
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {{
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {{
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+          return;
+        }}
+      }}
+      window.GravoraCart?.orderDirectProductOnWhatsApp(currentProduct, state);
     }}
 
     function buyNowPdp() {{

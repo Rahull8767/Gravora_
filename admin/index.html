@@ -16,9 +16,10 @@
   <!-- Supabase JS Client & Storefront Data -->
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../data/products.js?v=20261202_v21"></script>
-  <script src="../js/configurator.js?v=20261202_v21"></script>
-  <script src="../js/supabase-config.js?v=20261202_v21"></script>
+  <script src="../data/products.js?v=20261204_v22"></script>
+  <script src="../js/configurator.js?v=20261204_v22"></script>
+  <script src="../js/product-schema.js?v=20261204_v22"></script>
+  <script src="../js/supabase-config.js?v=20261204_v22"></script>
   <script src="admin-reviews.js?v=20261204_v22" defer></script>
   <script src="admin-products.js?v=20261204_v22" defer></script>
   <script src="admin-presets.js?v=20261204_v22" defer></script>
@@ -748,6 +749,28 @@
             <label for="newProdInitialDesign">Initial Design / Variant Name</label>
             <input type="text" id="newProdInitialDesign" class="login-input" placeholder="e.g. Standard Handcrafted Finish">
           </div>
+
+          <details style="border:1px solid var(--admin-border); border-radius:8px; padding:10px 12px; margin-bottom:12px; background:#fbf8f3;">
+            <summary style="cursor:pointer; font-size:0.8125rem; font-weight:700; color:var(--admin-walnut);">Specifications, Care, Delivery &amp; Tags (Optional / Auto-filled)</summary>
+            <div style="display:grid; gap:10px; margin-top:10px;">
+              <div class="login-field" style="margin:0;">
+                <label for="newProdLaserDetails">Laser &amp; Craft Process</label>
+                <input type="text" id="newProdLaserDetails" class="login-input" placeholder="e.g. Laser cut & engraved on Falcon A1C 10W diode laser">
+              </div>
+              <div class="login-field" style="margin:0;">
+                <label for="newProdCareInstructions">Care Instructions</label>
+                <input type="text" id="newProdCareInstructions" class="login-input" placeholder="e.g. Wipe gently with a dry cloth; keep away from moisture">
+              </div>
+              <div class="login-field" style="margin:0;">
+                <label for="newProdDeliveryInfo">Delivery &amp; Dispatch Note</label>
+                <input type="text" id="newProdDeliveryInfo" class="login-input" placeholder="e.g. Made to order · Ready to dispatch in 2 working days">
+              </div>
+              <div class="login-field" style="margin:0;">
+                <label for="newProdTags">Tags (comma-separated)</label>
+                <input type="text" id="newProdTags" class="login-input" placeholder="e.g. 3D Model, DIY Kit, Gift">
+              </div>
+            </div>
+          </details>
 
           <!-- Where to Show & Model Grouping -->
           <div style="border-top: 1px solid var(--admin-border); padding-top: 14px;">

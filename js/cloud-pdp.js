@@ -1,7 +1,8 @@
 /**
- * GRAVORA V3 — DYNAMIC CLOUD PRODUCT PAGE RENDERER
- * Renders any product created in the Admin Panel (stored in Supabase catalog_state)
- * when opened via products/?product=<slug> (or redirected from 404.html on GitHub Pages).
+ * GRAVORA V3 — FULL-PARITY DYNAMIC CLOUD PRODUCT PAGE RENDERER (Phase 0.2)
+ * Uses GravoraProductSchema.normalizeProduct() so admin-created products render
+ * section-for-section identically to static PDPs (gallery, variants, DIY/Assembled,
+ * option groups, engraving preview, Order on WhatsApp, specs, accordions, related, reviews, sticky bar).
  */
 (function() {
   'use strict';
@@ -33,11 +34,15 @@
 
   function getConfigState() {
     const cust = {};
-    document.querySelectorAll('#cloudPdpContainer .custom-field-input').forEach(inp => {
+    document.querySelectorAll('#cloudPdpContainer .custom-input').forEach(inp => {
       if (inp.value && inp.value.trim()) {
         cust[inp.dataset.fieldLabel || inp.name] = inp.value.trim();
       }
     });
+    const fontSel = document.getElementById('pdpEngravingFont');
+    if (fontSel && Object.keys(cust).length > 0) {
+      cust['Engraving Font'] = fontSel.options[fontSel.selectedIndex]?.text || 'Classic Serif';
+    }
     return {
       variant: state.variant,
       assembly: state.assembly,
@@ -45,6 +50,31 @@
       customization: cust,
       quantity: state.qty
     };
+  }
+
+  function validatePersonalization() {
+    document.querySelectorAll('#cloudPdpContainer .pdp-field-error').forEach(el => el.remove());
+    const requiredInputs = document.querySelectorAll('#cloudPdpContainer .custom-input[required]');
+    for (const inp of requiredInputs) {
+      if (!inp.value || !inp.value.trim()) {
+        inp.style.borderColor = '#dc2626';
+        const labelEl = inp.closest('.custom-field')?.querySelector('label');
+        const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalisation';
+        const err = document.createElement('div');
+        err.className = 'pdp-field-error';
+        err.setAttribute('role', 'alert');
+        err.style.cssText = 'color:#dc2626;font-size:0.8125rem;font-weight:600;margin-top:4px;';
+        err.textContent = `Please fill in "${labelText}" to continue.`;
+        inp.parentElement?.appendChild(err);
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+        window.GravoraApp?.showToast(err.textContent);
+        const clearErr = () => { inp.style.borderColor = ''; err.remove(); inp.removeEventListener('input', clearErr); };
+        inp.addEventListener('input', clearErr);
+        return false;
+      }
+    }
+    return true;
   }
 
   function updatePricing() {
@@ -62,6 +92,44 @@
 
     if (cfg) {
       cfg.renderSummaryBox(p, getConfigState(), 'pdpCreationSummary');
+    }
+  }
+
+  function renderHowItWorks() {
+    const p = state.product;
+    const ac = p?.assemblyConfig;
+    const block = document.getElementById('pdpHowItWorksBlock');
+    const acc = document.getElementById('pdpAssemblyAccordion');
+    const accBody = document.getElementById('pdpAssemblyAccordionBody');
+    if (!ac || !ac.enabled || !block) return;
+    block.style.display = 'block';
+    if (state.assembly === 'diy') {
+      block.innerHTML = `
+        <div class="diy-how-it-works">
+          <h3 style="font-size: 1.15rem; margin: 0;">How It Works — DIY Assembly Experience</h3>
+          <div class="diy-steps-grid">
+            <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Choose your model</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Receive precision-cut wooden components</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Follow the assembly instructions</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Build and display your creation</div></div>
+          </div>
+        </div>
+      `;
+    } else {
+      block.innerHTML = `
+        <div class="diy-how-it-works">
+          <h3 style="font-size: 1.15rem; margin: 0;">Handcrafted &amp; Ready to Display</h3>
+          <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Our workshop assembles, sands, inspects, and packs your piece in protective cushioning so it arrives ready to gift or display immediately.</p>
+        </div>
+      `;
+    }
+    if (acc && accBody) {
+      acc.style.display = 'block';
+      accBody.innerHTML = `
+        <p><strong>Components:</strong> ${escapeHtml(ac.pieces ? `${ac.pieces} pcs` : 'Precision laser-cut parts')} · <strong>Estimated Time:</strong> ${escapeHtml(ac.duration || ac.buildTime || '30–45 mins')} · <strong>Difficulty:</strong> ${escapeHtml(ac.difficulty || 'Easy–Medium')}</p>
+        <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${ac.glueRequired ? 'Wood glue recommended' : escapeHtml(ac.toolsRequired || 'Snap-fit interlocking slots — no tools required')}</p>
+        ${ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${escapeHtml(ac.tutorialUrl)}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}
+      `;
     }
   }
 
@@ -118,6 +186,7 @@
       `;
     }
     grid.innerHTML = html;
+    renderHowItWorks();
   }
 
   function renderOptionGroups() {
@@ -151,17 +220,24 @@
     }).join('');
   }
 
-  function renderCloudPdp(p) {
+  function renderCloudPdp(rawProd) {
+    const allProds = window.GRAVORA_PRODUCTS || [];
+    const p = window.GravoraProductSchema
+      ? window.GravoraProductSchema.normalizeProduct(rawProd, allProds)
+      : rawProd;
+
     state.product = p;
     state.variant = (p.variants && p.variants.length > 0) ? p.variants[0] : null;
     state.assembly = p.assemblyConfig?.enabled ? (p.assemblyConfig.enableDiy !== false ? 'diy' : 'assembled') : null;
     state.options = {};
     state.qty = 1;
 
+    document.body.classList.add('has-pdp-sticky-bar');
+
     const main = document.querySelector('main.wrap');
     if (!main) return;
 
-    document.title = `${p.name} — GRAVORA`;
+    document.title = `${p.name} — GRAVORA Handcrafted`;
     const cfg = window.GravoraConfigurator;
     const bp = window.GRAVORA_BASE_PATH || '../';
     const images = (p.images && p.images.length > 0) ? p.images : [{ url: 'assets/hero-multi-material.jpg', caption: p.name }];
@@ -170,7 +246,7 @@
     const siblings = cfg ? cfg.getFamilySiblings(p) : [];
 
     const thumbsHtml = images.map((img, i) => `
-      <div class="pdp-thumb ${i === 0 ? 'active' : ''}" onclick="GravoraCloudPdp.setMainImage('${escapeHtml(resolveImg(img.url, bp))}', this)">
+      <div class="gallery-thumb-item ${i === 0 ? 'active' : ''}" onclick="GravoraCloudPdp.setMainImage('${escapeHtml(resolveImg(img.url, bp))}', this)">
         <img src="${escapeHtml(resolveImg(img.url, bp))}" alt="${escapeHtml(img.caption || p.name)}" loading="lazy">
       </div>
     `).join('');
@@ -201,7 +277,7 @@
       <div class="pdp-section-block" id="pdpVariantSection">
         <div class="pdp-block-title">
           <span>Choose Design / Style:</span>
-          <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: 700;">${escapeHtml(cfg ? cfg.cleanLabel(state.variant.name) : state.variant.name)}</span>
+          <span id="selectedVariantLabel" style="color: var(--bronze-gold); font-weight: normal;">${escapeHtml(cfg ? cfg.cleanLabel(state.variant.name) : state.variant.name)}</span>
         </div>
         <div class="pdp-variant-chips">
           ${p.variants.map((v, idx) => {
@@ -217,16 +293,73 @@
     const customFields = Array.isArray(p.personalizationFields) ? p.personalizationFields : [];
     const customHtml = (p.isPersonalizable && customFields.length > 0) ? `
       <div class="pdp-section-block">
-        <div class="pdp-block-title"><span>Personalization Details</span></div>
+        <div class="pdp-block-title"><span>Personalisation Details</span></div>
         <div style="display: flex; flex-direction: column; gap: 10px;">
           ${customFields.map(f => `
-            <div class="checkout-field" style="margin: 0;">
+            <div class="custom-field" style="margin: 0;">
               <label for="custom_${escapeHtml(f.id)}">${escapeHtml(f.label)}${f.required ? ' *' : ''}</label>
-              <input type="text" id="custom_${escapeHtml(f.id)}" name="${escapeHtml(f.id)}" data-field-label="${escapeHtml(f.label)}" class="custom-field-input" placeholder="${escapeHtml(f.placeholder || '')}" ${f.required ? 'required' : ''} oninput="GravoraCloudPdp.onCustomInput()">
+              <input type="text" id="custom_${escapeHtml(f.id)}" name="${escapeHtml(f.id)}" data-field-label="${escapeHtml(f.label)}" class="custom-input" placeholder="${escapeHtml(f.placeholder || '')}" ${f.maxLength ? `maxlength="${f.maxLength}"` : ''} ${f.required ? 'required' : ''} oninput="GravoraCloudPdp.updatePreview()">
             </div>
           `).join('')}
         </div>
+        <div style="font-size: 0.78rem; color: var(--walnut-deep); background: var(--sand-soft); padding: 8px 12px; border-radius: var(--radius-sm); margin-top: 10px;">We'll send you a preview on WhatsApp before engraving.</div>
+        <div style="background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px; margin-top: 10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:0.8125rem; font-weight:700; color:var(--walnut-deep);">Live Engraving Preview &amp; Font</span>
+            <select id="pdpEngravingFont" onchange="GravoraCloudPdp.updatePreview()" style="padding:5px 10px; border:1px solid var(--border-light); border-radius:6px; font-size:0.8125rem; background:#fff;">
+              <option value="Cormorant Garamond, serif">Classic Serif</option>
+              <option value="Cormorant Garamond, serif; font-style: italic">Italic Script</option>
+              <option value="Inter, sans-serif">Clean Sans</option>
+              <option value="Noto Sans Devanagari, sans-serif">Devanagari / Hindi</option>
+            </select>
+          </div>
+          <div id="pdpEngravingPreviewText" style="background:#ebd9be; color:#3d2410; border:1px solid #d4b992; border-radius:6px; padding:14px; text-align:center; font-size:1.35rem; min-height:54px; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond', serif;">Your Text Preview</div>
+        </div>
       </div>
+    ` : '';
+
+    const specsRows = Object.entries(p.specifications || {}).map(([k, v]) => `
+      <tr>
+        <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--border-subtle); color:var(--gray-brown-muted); width:38%;">${escapeHtml(k)}</th>
+        <td style="padding:8px 10px; border-bottom:1px solid var(--border-subtle); color:var(--charcoal-ink);">${escapeHtml(String(v))}</td>
+      </tr>
+    `).join('');
+
+    const relatedProducts = (p.relatedProductSlugs || [])
+      .map(slug => allProds.find(x => x.slug === slug && x.publishStatus !== 'draft' && x.status !== 'draft'))
+      .filter(Boolean)
+      .slice(0, 4);
+
+    const relatedHtml = relatedProducts.length ? `
+      <section class="section-padding" style="border-top: 1px solid var(--border-light); margin-top: 32px;">
+        <div class="section-header">
+          <span class="eyebrow">Complementary Creations</span>
+          <h2>You May Also Like</h2>
+        </div>
+        <div class="product-grid">
+          ${relatedProducts.map(rp => {
+            const rpImg = resolveImg(rp.images?.[0]?.url, bp);
+            const rpMin = cfg ? cfg.getMinPrice(rp) : (Number(rp.price) || 0);
+            const isConf = cfg ? cfg.isConfigurableProduct(rp) : false;
+            return `
+              <article class="product-card" data-id="${escapeHtml(rp.id)}">
+                <div class="card-media">
+                  <a href="${bp}products/${encodeURIComponent(rp.slug)}/">
+                    <img src="${escapeHtml(rpImg)}" alt="${escapeHtml(rp.name)}" loading="lazy">
+                  </a>
+                </div>
+                <div class="card-body">
+                  <h3 class="card-title"><a href="${bp}products/${encodeURIComponent(rp.slug)}/">${escapeHtml(rp.name)}</a></h3>
+                  <div class="card-price-row"><span class="card-price">From ₹${rpMin}</span></div>
+                  <div class="card-actions">
+                    <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(rp.id)}'))">${isConf ? 'Personalise' : 'Add to Cart'}</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      </section>
     ` : '';
 
     main.innerHTML = `
@@ -234,39 +367,38 @@
         <nav class="breadcrumbs" aria-label="Breadcrumb">
           <a href="${bp}index.html">Home</a>
           <span>/</span>
-          <a href="${bp}products/?category=${encodeURIComponent(p.category || '')}">${escapeHtml(p.category || 'Catalog')}</a>
+          <a href="${bp}products/">Catalog</a>
+          <span>/</span>
+          <a href="${bp}products/?cat=${encodeURIComponent((p.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'))}">${escapeHtml(p.category || 'Catalog')}</a>
           <span>/</span>
           <span>${escapeHtml(p.name)}</span>
         </nav>
 
         <div class="pdp-grid">
           <div class="pdp-gallery">
-            <div class="pdp-thumbs">${thumbsHtml}</div>
-            <div class="pdp-main-img-wrap">
-              <img id="pdpMainImage" src="${escapeHtml(primaryUrl)}" alt="${escapeHtml(p.name)}" onclick="if(window.GravoraApp?.openLightbox) GravoraApp.openLightbox(this.src)">
+            <div class="gallery-thumbs">${thumbsHtml}</div>
+            <div class="gallery-main-view" onclick="if(window.GravoraApp?.openLightbox) GravoraApp.openLightbox(document.getElementById('pdpMainImage').src)">
+              <img id="pdpMainImage" class="gallery-main-img" src="${escapeHtml(primaryUrl)}" alt="${escapeHtml(p.name)}">
+              <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
             </div>
             <p style="grid-column: 1 / -1; font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
               Each piece is handcrafted after you order. Natural wood grain, tone and burn shade vary slightly, so your piece will be unique.
             </p>
           </div>
 
-          <div class="pdp-info-panel">
-            <div class="pdp-eyebrow">${escapeHtml(p.category || 'Handcrafted Creation')}</div>
+          <div class="pdp-info">
             <h1 class="pdp-title">${escapeHtml(p.name)}</h1>
             <div style="font-size: 0.8125rem; font-weight: 600; color: var(--bronze-gold); margin: 4px 0 6px;">
               Made to order · Ready to dispatch in ${Number(p.manufacturingDays) || 2} working days
             </div>
-            <a href="#customerReviewsSection" class="pdp-rating-snippet" data-product-id="${escapeHtml(p.id)}" style="display:none; align-items:center; gap:6px; text-decoration:none; margin-bottom:10px;"></a>
+            <div id="pdpTopRatingSnippet"></div>
 
-            <div class="pdp-price-block">
-              <div style="display:flex; align-items:baseline; gap:10px;">
-                <span class="pdp-price-main" id="pdpCurrentPrice">₹${minPrice}</span>
-                <span class="pdp-price-note">${escapeHtml(p.status || 'Available to Order')}</span>
-              </div>
-              <div style="font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 4px;">Delivery charges calculated separately at checkout based on your PIN code.</div>
+            <div class="pdp-price-box" style="margin: 10px 0 14px;">
+              <div class="pdp-price-main"><span id="pdpCurrentPrice">₹${minPrice}</span></div>
+              <div style="font-size: 0.75rem; color: var(--gray-brown-muted); margin-top: 2px;">Delivery charges calculated separately based on your PIN code.</div>
             </div>
 
-            <p class="pdp-short-desc">${escapeHtml(p.shortDescription || p.description || '')}</p>
+            <p style="font-size: 0.9375rem; line-height: 1.6; color: var(--charcoal-ink); margin-bottom: 16px;">${escapeHtml(p.shortDescription || p.description || '')}</p>
 
             ${modelSwitcherHtml}
             ${variantsHtml}
@@ -279,40 +411,86 @@
             <div id="pdpOptionGroupsContainer"></div>
             ${customHtml}
 
+            <div class="pdp-section-block" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+              <label style="font-size: 0.8125rem; font-weight: 700; color: var(--charcoal-ink);">Quantity:</label>
+              <div class="quantity-control">
+                <button type="button" class="qty-btn" onclick="GravoraCloudPdp.stepQty(-1)" aria-label="Decrease quantity">-</button>
+                <input type="number" id="pdpQtyInput" class="qty-input" value="1" min="1" max="50" step="1" oninput="GravoraCloudPdp.onQtyChange(this.value)">
+                <button type="button" class="qty-btn" onclick="GravoraCloudPdp.stepQty(1)" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="pin-checker-box" style="margin-top: 12px;">
+              <label for="pdpPinInput">Check Delivery &amp; Timelines:</label>
+              <div class="pin-input-group">
+                <input class="pin-input" id="pdpPinInput" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit PIN">
+                <button class="btn btn-secondary btn-sm" id="pdpPinBtn" type="button">Check</button>
+              </div>
+              <div id="pdpPinResult" class="pin-result-msg"></div>
+            </div>
+
             <div class="creation-summary-box" id="pdpCreationSummary"></div>
 
             <div class="pdp-purchase-actions">
-              <div class="quantity-control">
-                <button type="button" class="qty-btn" onclick="GravoraCloudPdp.stepQty(-1)" aria-label="Decrease quantity">-</button>
-                <input type="number" id="pdpQtyInput" class="qty-input" value="1" min="1" max="50" oninput="GravoraCloudPdp.onQtyChange(this.value)">
-                <button type="button" class="qty-btn" onclick="GravoraCloudPdp.stepQty(1)" aria-label="Increase quantity">+</button>
-              </div>
-              <button type="button" class="btn btn-primary" onclick="GravoraCloudPdp.addToCart()" style="flex: 1;">Add to Cart</button>
-              <button type="button" class="btn btn-whatsapp" onclick="GravoraCloudPdp.buyNow()" style="flex: 1;">Buy Now ↗</button>
+              <button type="button" class="btn btn-primary btn-lg" onclick="GravoraCloudPdp.addToCart()">Add to Cart</button>
+              <button type="button" class="btn btn-whatsapp btn-lg" onclick="GravoraCloudPdp.orderOnWhatsApp()">Order on WhatsApp ↗</button>
             </div>
 
-            <div class="pdp-delivery-box" style="margin-top: 16px;">
-              <div class="delivery-title">Check Delivery Estimate</div>
-              <div class="pin-checker-row">
-                <input type="text" id="pdpPinInput" class="pin-input" placeholder="Enter 6-digit PIN" maxlength="6" inputmode="numeric">
-                <button type="button" id="pdpPinBtn" class="btn btn-secondary btn-sm">Check</button>
-              </div>
-              <div id="pdpPinResult" class="pin-result"></div>
-            </div>
-
-            <div class="pdp-accordions" style="margin-top: 20px;">
-              <details class="pdp-accordion-item" open>
-                <summary>Product Details &amp; Craftsmanship</summary>
-                <div class="pdp-accordion-body">
-                  <p>${escapeHtml(p.description || p.shortDescription || '')}</p>
-                  <p style="margin-top:8px;"><strong>Material:</strong> ${escapeHtml(p.material || 'Handcrafted Wood')} · <strong>Dimensions:</strong> ${escapeHtml(p.dimensions || 'Approx. 150×150 mm')}</p>
-                </div>
-              </details>
+            <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+              <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraCloudPdp.checkoutWithAddress()">Checkout with address →</button>
+              <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=${encodeURIComponent(`Hi GRAVORA! I'm interested in ${p.name}`)}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', { name: '${escapeHtml(p.name)}', url: window.location.href }); return false;">Ask a Question on WhatsApp</a>
+              <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('${escapeHtml(p.name)}')">Share Product</button>
             </div>
           </div>
         </div>
 
-        <section id="customerReviewsSection" class="customer-reviews-section" data-product-id="${escapeHtml(p.id)}" style="margin-top: 48px;"></section>
+        <section id="pdpHowItWorksBlock" style="display: none;"></section>
+
+        <section class="pdp-accordions">
+          <details class="pdp-accordion-item" open>
+            <summary>Product Details &amp; Specifications</summary>
+            <div class="pdp-accordion-body">
+              <p>${escapeHtml(p.description || p.shortDescription || '')}</p>
+              ${specsRows ? `<table style="width:100%; border-collapse:collapse; margin-top:12px; font-size:0.875rem;">${specsRows}</table>` : ''}
+            </div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What's Included</summary>
+            <div class="pdp-accordion-body">
+              <p>Your handcrafted <strong>${escapeHtml(p.name)}</strong>, protective padded packaging, and care instructions.</p>
+            </div>
+          </details>
+          <details class="pdp-accordion-item" id="pdpAssemblyAccordion" style="display: none;">
+            <summary>Assembly Instructions</summary>
+            <div class="pdp-accordion-body" id="pdpAssemblyAccordionBody"></div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Shipping &amp; Delivery</summary>
+            <div class="pdp-accordion-body">
+              <p>${escapeHtml(p.deliveryInfo || '')}</p>
+            </div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Care Instructions</summary>
+            <div class="pdp-accordion-body">
+              <p>${escapeHtml(p.careInstructions || '')}</p>
+            </div>
+          </details>
+        </section>
+
+        <section id="customerReviewsSection"><div id="productReviewsContainer"></div></section>
+        ${relatedHtml}
+      </div>
+
+      <div class="mobile-sticky-bar">
+        <div class="mobile-sticky-price">
+          <span>Total:</span>
+          <strong id="mobileStickyPrice">₹${minPrice}</strong>
+        </div>
+        <div class="mobile-sticky-actions">
+          <button class="btn btn-primary btn-sm" onclick="GravoraCloudPdp.addToCart()">Add to Cart</button>
+          <button class="btn btn-whatsapp btn-sm" onclick="GravoraCloudPdp.orderOnWhatsApp()">Order on WhatsApp ↗</button>
+        </div>
       </div>
     `;
 
@@ -341,7 +519,7 @@
     const findMatch = (list) => (list || []).find(x => x.slug === slug || x.id.toLowerCase() === slug.toLowerCase());
     let found = findMatch(window.GRAVORA_PRODUCTS);
 
-    if (!found && window.GravoraSupabase?.getClient()) {
+    if ((!found || window.GravoraSupabase?.getClient()) && window.GravoraSupabase?.getClient()) {
       try {
         const { data } = await window.GravoraSupabase.getClient()
           .from('catalog_state')
@@ -350,21 +528,21 @@
           .maybeSingle();
         if (data && Array.isArray(data.products)) {
           window.GRAVORA_PRODUCTS = data.products;
-          found = findMatch(data.products);
+          found = findMatch(data.products) || found;
         }
       } catch (e) {
         console.warn('[Gravora Cloud PDP] Fetch failed:', e);
       }
     }
 
-    if (found) {
+    if (found && found.publishStatus !== 'draft' && found.status !== 'draft') {
       renderCloudPdp(found);
     } else if (main) {
       const bp = window.GRAVORA_BASE_PATH || '../';
       main.innerHTML = `
         <div style="padding: 80px 20px; text-align: center;">
           <h1>Creation Not Found</h1>
-          <p style="color: var(--gray-brown-muted); margin: 12px 0 24px;">This creation may have been removed or renamed.</p>
+          <p style="color: var(--gray-brown-muted); margin: 12px 0 24px;">This creation may have been removed or is not yet published.</p>
           <a href="${bp}products/" class="btn btn-primary">Explore Full Catalog</a>
         </div>
       `;
@@ -375,7 +553,7 @@
     setMainImage(url, thumbEl) {
       const img = document.getElementById('pdpMainImage');
       if (img) img.src = url;
-      document.querySelectorAll('#cloudPdpContainer .pdp-thumb').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('#cloudPdpContainer .gallery-thumb-item').forEach(t => t.classList.remove('active'));
       if (thumbEl) thumbEl.classList.add('active');
     },
     selectVariant(id, btn) {
@@ -399,7 +577,17 @@
       renderOptionGroups();
       updatePricing();
     },
-    onCustomInput() {
+    updatePreview() {
+      const box = document.getElementById('pdpEngravingPreviewText');
+      const fontSel = document.getElementById('pdpEngravingFont');
+      if (box) {
+        const vals = Array.from(document.querySelectorAll('#cloudPdpContainer .custom-input')).map(i => i.value.trim()).filter(Boolean);
+        box.textContent = vals.length ? vals.join(' · ') : 'Your Text Preview';
+        if (fontSel) {
+          box.style.fontFamily = fontSel.value.split(';')[0];
+          box.style.fontStyle = fontSel.value.includes('italic') ? 'italic' : 'normal';
+        }
+      }
       updatePricing();
     },
     stepQty(delta) {
@@ -413,26 +601,32 @@
       updatePricing();
     },
     addToCart() {
+      if (!validatePersonalization()) return;
       const s = getConfigState();
       if (window.GravoraConfigurator) {
         const chk = window.GravoraConfigurator.validateState(state.product, s);
-        if (!chk.valid) {
-          window.GravoraApp?.showToast(chk.message);
-          return;
-        }
+        if (!chk.valid) { window.GravoraApp?.showToast(chk.message); return; }
       }
       window.GravoraCart?.addItem(state.product, state.variant, s.customization, state.qty, state.assembly, state.options);
     },
-    buyNow() {
+    orderOnWhatsApp() {
+      if (!validatePersonalization()) return;
       const s = getConfigState();
       if (window.GravoraConfigurator) {
         const chk = window.GravoraConfigurator.validateState(state.product, s);
-        if (!chk.valid) {
-          window.GravoraApp?.showToast(chk.message);
-          return;
-        }
+        if (!chk.valid) { window.GravoraApp?.showToast(chk.message); return; }
       }
-      window.GravoraCart?.startBuyNow(state.product, state.variant, s.customization, state.qty, state.assembly, state.options);
+      window.GravoraCart?.orderDirectProductOnWhatsApp(state.product, s);
+    },
+    checkoutWithAddress() {
+      if (!validatePersonalization()) return;
+      const s = getConfigState();
+      if (window.GravoraConfigurator) {
+        const chk = window.GravoraConfigurator.validateState(state.product, s);
+        if (!chk.valid) { window.GravoraApp?.showToast(chk.message); return; }
+      }
+      const pin = document.getElementById('pdpPinInput')?.value || '';
+      window.GravoraCart?.startBuyNow(state.product, state.variant, s.customization, state.qty, state.assembly, state.options, pin);
     }
   };
 

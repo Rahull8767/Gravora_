@@ -237,7 +237,7 @@ const roadsterHtml = read('products/3d-wooden-vintage-roadster-kit/index.html');
   'pdpHowItWorksBlock',
   'pdp-accordions',
   'Add to Cart',
-  'Buy Now'
+  'Order on WhatsApp'
 ].forEach(token => {
   assert(roadsterHtml.includes(token), `Generated PDP missing V3 element: ${token}`);
 });

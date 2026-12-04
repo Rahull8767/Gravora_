@@ -66,6 +66,7 @@
   <script src="../../js/delivery.js?v=20261204_v22"></script>
   <script src="../../js/app.js?v=20261204_v22"></script>
   <script src="../../js/configurator.js?v=20261204_v22"></script>
+  <script src="../../js/product-schema.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../../js/supabase-config.js?v=20261204_v22"></script>
   <script src="../../js/catalog-sync.js?v=20261204_v22"></script>
@@ -308,12 +309,15 @@
           <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
             Add to Cart
           </button>
-          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
-            Buy Now ↗
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="orderPdpOnWhatsApp()">
+            Order on WhatsApp ↗
           </button>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+          <button class="btn btn-ghost btn-sm" type="button" onclick="buyNowPdp()">
+            Checkout with address →
+          </button>
           <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20interested%20in%20Tabletop Laser-Cut Wooden Jewelry &amp; Earring Organizer" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', { name: currentProduct.name, variant: selectedVariant ? selectedVariant.name : '', url: window.location.href }); return false;">
             Ask a Question on WhatsApp
           </a>
@@ -519,7 +523,7 @@
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="orderPdpOnWhatsApp()">Order on WhatsApp ↗</button>
     </div>
   </div>
 
@@ -602,8 +606,11 @@
         <div class="drawer-delivery-note">
           No online payment on the website. We'll confirm the final price, shipping and payment on WhatsApp.
         </div>
-        <button id="cartContinueOrderBtn" class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
-          Continue to Order →
+        <button id="cartDirectWaBtn" class="btn btn-whatsapp btn-block" onclick="GravoraCart.orderDirectFromCart()">
+          Order on WhatsApp ↗
+        </button>
+        <button id="cartContinueOrderBtn" class="btn btn-secondary btn-block btn-sm" onclick="GravoraCart.proceedToCheckout()">
+          Checkout with address →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
           Continue Shopping
@@ -1279,6 +1286,20 @@
         }
       }
       return true;
+    }
+
+    function orderPdpOnWhatsApp() {
+      if (!validatePdpPersonalization()) return;
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+      }
+      window.GravoraCart?.orderDirectProductOnWhatsApp(currentProduct, state);
     }
 
     function buyNowPdp() {
