@@ -190,6 +190,16 @@
       } catch (e) {}
     },
 
+    calculateEstimate: function(pin, isMadeToOrder, cityHint) {
+      const isNagpur = this.isNagpurPin(pin, cityHint || '');
+      const known = KNOWN_PIN_DATABASE[(pin || '').trim()];
+      return this.calculateDeliveryEstimate({
+        isNagpur: isNagpur,
+        city: isNagpur ? 'Nagpur' : (known ? known.city : (cityHint || 'India')),
+        state: isNagpur ? 'Maharashtra' : (known ? known.state : '')
+      }, !!isMadeToOrder);
+    },
+
     // Calculate delivery date ranges and messaging
     calculateDeliveryEstimate: function(pinDetails, isMadeToOrder) {
       if (isMadeToOrder === undefined) isMadeToOrder = false;
@@ -204,6 +214,7 @@
 
         return {
           type: 'nagpur',
+          isNagpur: true,
           badgeText: 'Fast Local Delivery Available',
           badgeClass: 'delivery-badge-local',
           headline: 'Delivery by Tomorrow',
@@ -224,6 +235,7 @@
 
         return {
           type: 'national',
+          isNagpur: false,
           badgeText: 'Pan-India Delivery Available',
           badgeClass: 'delivery-badge-pan-india',
           headline: 'Estimated Delivery in 5–7 Working Days',

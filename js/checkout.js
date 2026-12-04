@@ -133,10 +133,15 @@
     const isMadeToOrder = extraPrep > 0 || hasPersonalization;
 
     if (window.GravoraDelivery) {
-      verifiedEstimate = window.GravoraDelivery.calculateEstimate(cleanPin, isMadeToOrder);
-      if (verifiedEstimate.isNagpur && extraPrep > 0) {
-        verifiedEstimate.headline = `Estimated Delivery in ${extraPrep + 1}–${extraPrep + 2} Working Days (Nagpur)`;
-        verifiedEstimate.note = `Includes ${extraPrep} day(s) for handcrafted assembly/finishing after order confirmation.`;
+      const cityHint = cityInput?.value || '';
+      verifiedEstimate = window.GravoraDelivery.calculateEstimate(cleanPin, isMadeToOrder, cityHint);
+      if (verifiedEstimate && verifiedEstimate.isNagpur) {
+        if (extraPrep > 0) {
+          verifiedEstimate.headline = `Estimated Delivery in ${extraPrep + 1}–${extraPrep + 2} Working Days (Nagpur Local)`;
+          verifiedEstimate.note = `Includes ${extraPrep} day(s) for handcrafted assembly/finishing after order confirmation.`;
+        } else {
+          verifiedEstimate.headline = `Delivery by Tomorrow (Nagpur Local · ${verifiedEstimate.dateDisplay})`;
+        }
       }
     }
 
@@ -290,6 +295,7 @@
       return;
     }
 
+    updatePinAutofillAndEstimate(v.pin);
     currentStep = 'review';
     const formPanel = document.getElementById('checkoutFormPanel');
     const reviewPanel = document.getElementById('checkoutReviewPanel');
