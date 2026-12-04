@@ -18,7 +18,7 @@ window.GRAVORA_CATEGORIES = [
   },
   {
     "id": "personalized-gifts",
-    "name": "Personalized Gifts",
+    "name": "Personalised Gifts",
     "description": "Handcrafted keepsakes customized with names, dates & messages.",
     "count": 13
   },
@@ -72,7 +72,7 @@ window.GRAVORA_CATEGORIES = [
   },
   {
     "id": "business-corporate-gifts",
-    "name": "Business & Corporate Gifts",
+    "name": "Corporate Gifting",
     "description": "Café QR stands, metal cards, executive gifts and bulk merchandise.",
     "count": 4
   }
@@ -140,13 +140,13 @@ window.GRAVORA_MATERIALS = [
   },
   {
     "id": "acrylic",
-    "name": "Acrylic",
+    "name": "Black / Opaque Acrylic",
     "badge": "Compatible Cast Acrylic",
     "note": "Laser surface marked café & display signs."
   },
   {
     "id": "metal",
-    "name": "Compatible Coated Metal",
+    "name": "Anodised Aluminium / Coated Metal",
     "badge": "Anodized Aluminium",
     "note": "Surface laser etched (no bare steel deep engraving)."
   }
@@ -249,7 +249,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-002",
@@ -340,7 +341,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-003",
@@ -420,7 +422,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-004",
@@ -499,7 +502,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-005",
@@ -613,7 +617,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "200 × 200 × 35 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-006",
@@ -631,7 +636,7 @@ window.GRAVORA_PRODUCTS = [
     "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.",
     "price": 449,
     "currency": "INR",
-    "dimensions": "Approx. 210 × 60 × 45 mm",
+    "dimensions": "Approx. 210 × 60 × 45 mm (Made in multiple panels)",
     "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.",
     "status": "Available to Order",
     "statusNote": "Personalized and dispatched within 2–4 working days.",
@@ -718,7 +723,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-007",
@@ -825,7 +831,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-008",
@@ -839,7 +846,7 @@ window.GRAVORA_PRODUCTS = [
     "materialCategory": "acrylic",
     "material": "Matte Black Acrylic / Birchwood with Wood Base",
     "shortDescription": "Premium QR code table display for cafes, restaurants, boutiques, and contactless menus.",
-    "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Cast Acrylic tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
+    "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Black / Opaque Acrylic (surface engraved) tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
     "price": 399,
     "currency": "INR",
     "dimensions": "Approx. 120 × 85 mm (Tabletop Display)",
@@ -924,7 +931,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-009",
@@ -1002,7 +1010,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-010",
@@ -1076,7 +1085,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-011",
@@ -1156,7 +1166,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-012",
@@ -1235,7 +1246,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-013",
@@ -1315,11 +1327,12 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-014",
-    "name": "Artisan engraved-wooden-coaster-set of 4 with Holder",
+    "name": "Artisan Engraved Wooden Coaster Set (Set of 4)",
     "slug": "artisan-engraved-wooden-coasters",
     "category": "Coasters",
     "categories": [
@@ -1411,7 +1424,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-015",
@@ -1486,7 +1500,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-016",
@@ -1503,7 +1518,7 @@ window.GRAVORA_PRODUCTS = [
     "description": "Never misplace your keys again. Shaped as a welcoming cottage with chimney silhouette and window cut-out, this wall-mounted organizer is engraved with \"HOME\", delicate olive branches, and fitted with 4 antique brass-plated metal hooks. Pre-slotted on reverse for easy wall hanging.",
     "price": 499,
     "currency": "INR",
-    "dimensions": "Approx. 210 × 125 × 25 mm",
+    "dimensions": "Approx. 210 × 125 × 25 mm (Made in multiple panels)",
     "laserDetails": "Falcon A1C laser contour cutting and surface engraving.",
     "status": "Available to Order",
     "statusNote": "Complete with mounting hardware.",
@@ -1581,7 +1596,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-017",
@@ -1655,7 +1671,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-018",
@@ -1735,7 +1752,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-019",
@@ -1813,7 +1831,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-020",
@@ -1896,7 +1915,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   }
 ];
 

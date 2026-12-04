@@ -12,7 +12,7 @@ HEADER_CATEGORIES_HTML = """
   <div class="category-nav-bar">
     <div class="category-nav-list">
       <div class="category-nav-item"><a href="{base_path}products/">All Products</a></div>
-      <div class="category-nav-item"><a href="{base_path}products/?cat=personalized-gifts">Personalized Gifts</a></div>
+      <div class="category-nav-item"><a href="{base_path}products/?cat=personalized-gifts">Personalised Gifts</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=photo-frames">Photo Frames</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></div>
@@ -177,7 +177,7 @@ def get_shared_drawers_and_modals(base_path=''):
         <ul style="display: flex; flex-direction: column; gap: 12px; font-weight: 600;">
           <li><a href="{base_path}index.html">Home</a></li>
           <li><a href="{base_path}products/">All Products</a></li>
-          <li><a href="{base_path}products/?cat=personalized-gifts">Personalized Gifts</a></li>
+          <li><a href="{base_path}products/?cat=personalized-gifts">Personalised Gifts</a></li>
           <li><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></li>
           <li><a href="{base_path}products/?cat=photo-frames">Photo Frames</a></li>
           <li><a href="{base_path}products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></li>
@@ -332,7 +332,7 @@ def get_shared_drawers_and_modals(base_path=''):
           </div>
 
           <div style="background: var(--sand-soft); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--gray-brown-muted); margin-bottom: 16px; line-height: 1.45;">
-            🔒 <b>Moderated &amp; Verified Community:</b> Submitted reviews are verified to ensure authentic customer feedback. Photos are stored securely in cloud storage.
+            Reviews are published after moderation. Customer photos are displayed only with your permission.
           </div>
 
           <button class="btn btn-primary btn-block btn-lg" type="submit" id="writeReviewSubmitBtn">
@@ -385,11 +385,12 @@ def get_shared_footer(base_path=''):
             <h4>Shop Catalog</h4>
             <ul>
               <li><a href="{base_path}products/">All Creations</a></li>
-              <li><a href="{base_path}products/?cat=personalized-gifts">Personalized Keepsakes</a></li>
-              <li><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></li>
+              <li><a href="{base_path}products/?cat=personalized-gifts">Personalised Keepsakes</a></li>
+              <li><a href="{base_path}products/?cat=keychains-tags">Keychains &amp; Tags</a></li>
               <li><a href="{base_path}products/?cat=3d-models-diy-kits">3D Laser-Cut Models</a></li>
-              <li><a href="{base_path}products/?cat=desk-essentials">Desk Nameplates & Docks</a></li>
-              <li><a href="{base_path}products/?cat=coasters">Coaster Sets & Bookmarks</a></li>
+              <li><a href="{base_path}products/?cat=desk-essentials">Desk Essentials</a></li>
+              <li><a href="{base_path}products/?cat=coasters">Coaster Sets &amp; Bookmarks</a></li>
+              <li><a href="{base_path}products/?cat=business-corporate-gifts">Corporate Gifting</a></li>
             </ul>
           </div>
           <div class="footer-col">

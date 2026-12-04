@@ -172,8 +172,10 @@
     });
   }
 
-  function applyLiveCatalog(products) {
-    if (!Array.isArray(products) || products.length === 0) return;
+  function applyLiveCatalog(rawProducts) {
+    if (!Array.isArray(rawProducts) || rawProducts.length === 0) return;
+    const products = rawProducts.filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft');
+    if (products.length === 0) return;
 
     // Preserve bundled V3 metadata when cloud catalog_state still holds an older V2 record
     const bundledMap = new Map((window.GRAVORA_PRODUCTS || []).map(bp => [bp.id, bp]));

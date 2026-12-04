@@ -245,11 +245,17 @@
             <div class="pdp-main-img-wrap">
               <img id="pdpMainImage" src="${escapeHtml(primaryUrl)}" alt="${escapeHtml(p.name)}" onclick="if(window.GravoraApp?.openLightbox) GravoraApp.openLightbox(this.src)">
             </div>
+            <p style="grid-column: 1 / -1; font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
+              Each piece is handcrafted after you order. Natural wood grain, tone and burn shade vary slightly, so your piece will be unique.
+            </p>
           </div>
 
           <div class="pdp-info-panel">
             <div class="pdp-eyebrow">${escapeHtml(p.category || 'Handcrafted Creation')}</div>
             <h1 class="pdp-title">${escapeHtml(p.name)}</h1>
+            <div style="font-size: 0.8125rem; font-weight: 600; color: var(--bronze-gold); margin: 4px 0 6px;">
+              Made to order · Ready to dispatch in ${Number(p.manufacturingDays) || 2} working days
+            </div>
             <a href="#customerReviewsSection" class="pdp-rating-snippet" data-product-id="${escapeHtml(p.id)}" style="display:none; align-items:center; gap:6px; text-decoration:none; margin-bottom:10px;"></a>
 
             <div class="pdp-price-block">
