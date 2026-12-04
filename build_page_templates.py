@@ -55,7 +55,7 @@ def get_shared_header(base_path=''):
         </button>
 
         <a class="brand-logo" href="{base_path}index.html" aria-label="Gravora Home">
-          <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA — Crafted to Leave a Mark">
+          <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA — Crafted to Leave a Mark" width="140" height="44">
         </a>
 
         <!-- Live Header Search -->
@@ -168,7 +168,7 @@ def get_shared_drawers_and_modals(base_path=''):
     <aside class="slide-drawer slide-drawer-left" id="mobileNavDrawer" aria-label="Mobile Navigation">
       <div class="drawer-header">
         <a href="{base_path}index.html" aria-label="Gravora Home" style="display: flex; align-items: center;">
-          <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA" style="height: 38px;">
+          <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA" style="height: 38px; width: auto;">
         </a>
         <button class="drawer-close" onclick="GravoraApp.closeMobileMenu()" aria-label="Close mobile navigation menu">✕</button>
       </div>
@@ -377,7 +377,7 @@ def get_shared_footer(base_path=''):
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA">
+            <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA" width="140" height="44" loading="lazy">
             <p>Personalized gifts, creative decor, and custom engravings across wood, leather, stone, slate, cork, and compatible coated metals.</p>
             <p style="margin-top: 12px; font-weight: 700; color: #fff;">CRAFTED TO LEAVE A MARK.</p>
           </div>

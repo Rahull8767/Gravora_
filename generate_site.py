@@ -4,6 +4,14 @@ import re
 import html
 from build_page_templates import get_shared_header, get_shared_footer, get_shared_drawers_and_modals
 
+SITE_URL = "https://rahull8767.github.io/Gravora_"
+
+def get_favicons_html(bp=''):
+    return f"""  <link rel="icon" type="image/png" sizes="32x32" href="{bp}assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="{bp}assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{bp}assets/apple-touch-icon.png">
+  <link rel="manifest" href="{bp}site.webmanifest">"""
+
 def load_webp_map():
     map_path = os.path.join(os.path.dirname(__file__), 'data', 'image-webp-map.json')
     if os.path.exists(map_path):
@@ -141,13 +149,42 @@ def generate_homepage():
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>GRAVORA — Crafted to Leave a Mark | Handcrafted Personalized Gifts & Laser Crafts</title>
-  <meta name="description" content="Discover handcrafted personalized gifts, custom engravings, 3D laser-cut models, desk accessories, and decor in wood, leather, slate, acrylic and cork. Pan-India WhatsApp ordering.">
-  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/">
+  <title>GRAVORA — Crafted to Leave a Mark | Handcrafted Personalised Gifts &amp; Laser Crafts</title>
+  <meta name="description" content="Discover handcrafted personalised gifts, custom engravings, 3D laser-cut models, desk accessories, and decor in wood, leather, slate, acrylic and cork. Pan-India WhatsApp ordering.">
+  <link rel="canonical" href="{SITE_URL}/">
   <meta property="og:title" content="GRAVORA — Crafted to Leave a Mark">
-  <meta property="og:description" content="Discover handcrafted personalized gifts, custom engravings, 3D wooden models, and desk accessories. Order directly on WhatsApp.">
-  <meta property="og:image" content="assets/hero-multi-material.jpg">
+  <meta property="og:description" content="Discover handcrafted personalised gifts, custom engravings, 3D wooden models, and desk accessories. Order directly on WhatsApp.">
+  <meta property="og:image" content="{SITE_URL}/assets/hero-multi-material.jpg">
+  <meta property="og:url" content="{SITE_URL}/">
+  <meta property="og:site_name" content="GRAVORA">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+{get_favicons_html('')}
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@graph": [
+      {{
+        "@type": "Organization",
+        "name": "GRAVORA",
+        "url": "{SITE_URL}/",
+        "logo": "{SITE_URL}/assets/gravora-logo.webp",
+        "email": "gravora01@gmail.com",
+        "sameAs": ["https://instagram.com/gravora.co"]
+      }},
+      {{
+        "@type": "WebSite",
+        "name": "GRAVORA",
+        "url": "{SITE_URL}/",
+        "potentialAction": {{
+          "@type": "SearchAction",
+          "target": "{SITE_URL}/products/?q={{search_term_string}}",
+          "query-input": "required name=search_term_string"
+        }}
+      }}
+    ]
+  }}
+  </script>
 
   <!-- Google Fonts: Plus Jakarta Sans & Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1054,38 +1091,48 @@ def generate_product_pages():
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(p['name'])} — GRAVORA Handcrafted</title>
   <meta name="description" content="{html.escape(p['shortDescription'])}">
-  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+  <link rel="canonical" href="{SITE_URL}/products/{p['slug']}/">
+{get_favicons_html('../../')}
   
   <!-- OpenGraph Social Sharing Metadata -->
   <meta property="og:title" content="{html.escape(p['name'])} — GRAVORA">
   <meta property="og:description" content="{html.escape(p['shortDescription'])}">
-  <meta property="og:image" content="../../{primary_img}">
+  <meta property="og:image" content="{SITE_URL}/{primary_img}">
+  <meta property="og:site_name" content="GRAVORA">
   <meta property="og:type" content="product">
-  <meta property="og:url" content="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+  <meta property="og:url" content="{SITE_URL}/products/{p['slug']}/">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <!-- JSON-LD Product Schema -->
+  <!-- JSON-LD Product & Breadcrumb Schema -->
   <script type="application/ld+json">
   {{
     "@context": "https://schema.org/",
-    "@type": "Product",
-    "name": {json.dumps(p['name'])},
-    "image": [
-      {json.dumps(f"https://rahull8767.github.io/Gravora_/{primary_img}")}
-    ],
-    "description": {json.dumps(p['shortDescription'])},
-    "sku": {json.dumps(p['id'])},
-    "brand": {{
-      "@type": "Brand",
-      "name": "GRAVORA"
-    }},
-    "offers": {{
-      "@type": "Offer",
-      "url": {json.dumps(f"https://rahull8767.github.io/Gravora_/products/{p['slug']}/")},
-      "priceCurrency": "INR",
-      "price": "{p['price']}",
-      "availability": "https://schema.org/InStock",
-      "itemCondition": "https://schema.org/NewCondition"
-    }}
+    "@graph": [
+      {{
+        "@type": "Product",
+        "name": {json.dumps(p['name'])},
+        "image": [{json.dumps(f"{SITE_URL}/{primary_img}")}],
+        "description": {json.dumps(p['shortDescription'])},
+        "sku": {json.dumps(p['id'])},
+        "brand": {{ "@type": "Brand", "name": "GRAVORA" }},
+        "offers": {{
+          "@type": "Offer",
+          "url": {json.dumps(f"{SITE_URL}/products/{p['slug']}/")},
+          "priceCurrency": "INR",
+          "price": "{get_starting_price(p):.0f}",
+          "availability": "https://schema.org/MadeToOrder",
+          "itemCondition": "https://schema.org/NewCondition"
+        }}
+      }},
+      {{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {{ "@type": "ListItem", "position": 1, "name": "Home", "item": "{SITE_URL}/" }},
+          {{ "@type": "ListItem", "position": 2, "name": "Catalog", "item": "{SITE_URL}/products/" }},
+          {{ "@type": "ListItem", "position": 3, "name": {json.dumps(p['name'])}, "item": "{SITE_URL}/products/{p['slug']}/" }}
+        ]
+      }}
+    ]
   }}
   </script>
 
@@ -1850,3 +1897,29 @@ generate_404_page()
 
 from generate_extra_pages import generate_extra_pages
 generate_extra_pages("20261204_v22")
+
+def generate_sitemap():
+    urls = [
+        f"{SITE_URL}/",
+        f"{SITE_URL}/products/",
+        f"{SITE_URL}/how-to-order/",
+        f"{SITE_URL}/custom-orders/",
+        f"{SITE_URL}/contact/",
+        f"{SITE_URL}/policies/shipping/",
+        f"{SITE_URL}/policies/returns/",
+        f"{SITE_URL}/policies/privacy/",
+        f"{SITE_URL}/policies/terms/",
+    ]
+    for p in products:
+        urls.append(f"{SITE_URL}/products/{p['slug']}/")
+    items = "\n".join([f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls])
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{items}
+</urlset>
+"""
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(xml)
+    print(f"Generated sitemap.xml with {len(urls)} URLs!")
+
+generate_sitemap()
