@@ -270,7 +270,7 @@
   }
 
   function handleReviewOrderSubmit(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const errBox = document.getElementById('checkoutFormError');
     if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
 
@@ -436,11 +436,10 @@
     loadCheckoutItems();
     renderOrderSummary();
 
-    const savedPin = window.GravoraDelivery?.getSavedPin() || sessionStorage.getItem('gravora_last_pin') || '';
     const pinEl = document.getElementById('co_pin');
     if (pinEl) {
-      if (savedPin && !pinEl.value) pinEl.value = savedPin;
       pinEl.addEventListener('input', (e) => updatePinAutofillAndEstimate(e.target.value));
+      pinEl.addEventListener('change', (e) => updatePinAutofillAndEstimate(e.target.value));
       if (pinEl.value) updatePinAutofillAndEstimate(pinEl.value);
     }
 
@@ -454,6 +453,7 @@
   });
 
   window.GravoraCheckout = {
+    reviewOrder: handleReviewOrderSubmit,
     editCheckoutInfo,
     confirmOrderViaWhatsApp,
     buildStructuredWhatsAppMessage
