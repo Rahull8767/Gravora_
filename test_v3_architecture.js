@@ -193,11 +193,17 @@ assert.strictEqual(cartDrawerEl.classList.contains('active'), false, 'addItem mu
 Cart.renderDrawer();
 assert(cartItemsEl.innerHTML.includes('Edit Options'), 'Cart drawer must render Edit Options action for configurable items');
 
-// Simulate catalog price increase -> stale price notice
+// Simulate catalog price increase -> stale price notice + explicit confirmation required
+const originalDiyUnit = Cart.getItems()[0].unitPrice;
 roadster.assemblyConfig.diyPrice += 90;
 Cart.renderDrawer();
-assert(cartItemsEl.innerHTML.includes('Catalog price updated'), 'Cart drawer must detect stale prices against current catalog');
+assert(cartItemsEl.innerHTML.includes('Price updated: Saved ₹'), 'Cart drawer must detect stale prices against current catalog');
+assert(cartItemsEl.innerHTML.includes('Confirm Updated Prices'), 'Cart drawer must render Confirm Updated Prices button');
+assert.strictEqual(Cart.getItems()[0].unitPrice, originalDiyUnit, 'Cart must NEVER silently mutate saved unitPrice before confirmation');
+assert.strictEqual(Cart.confirmUpdatedPrices(), true, 'confirmUpdatedPrices() must update cart items after confirmation');
+assert.strictEqual(Cart.getItems()[0].unitPrice, originalDiyUnit + 90, 'confirmUpdatedPrices() must sync cart to authoritative price');
 roadster.assemblyConfig.diyPrice -= 90; // restore
+Cart.confirmUpdatedPrices();
 
 // Buy Now must not overwrite existing cart
 Cart.startBuyNow(roadster, roadster.variants[0], null, 1, 'assembled', {});
@@ -230,6 +236,7 @@ assert(stylesCss.includes('@media (max-width: 1023px)') && stylesCss.includes('p
 
 const roadsterHtml = read('products/3d-wooden-vintage-roadster-kit/index.html');
 [
+  'pdp-gallery-col',
   'pdpFamilyModelsBlock',
   'pdpAssemblySection',
   'pdpOptionGroupsContainer',
@@ -237,11 +244,14 @@ const roadsterHtml = read('products/3d-wooden-vintage-roadster-kit/index.html');
   'pdpHowItWorksBlock',
   'pdp-accordions',
   'Add to Cart',
-  'Order on WhatsApp'
+  'Buy Now',
+  'assembly-card-diy-placeholder',
+  'cartProceedCheckoutBtn'
 ].forEach(token => {
   assert(roadsterHtml.includes(token), `Generated PDP missing V3 element: ${token}`);
 });
 assert(!roadsterHtml.includes('pdp-order-box'), 'Legacy 3-column pdp-order-box should be removed from PDP markup');
+assert(!roadsterHtml.includes('cartDirectWaBtn'), 'Competing cartDirectWaBtn should be removed from cart drawer');
 console.log('✔ [PASS] Test 5: PDP 2-column sticky layout, mobile unsticking CSS, and V3 configurator markup verified.');
 
 // ---------------------------------------------------------------------------
@@ -250,8 +260,14 @@ console.log('✔ [PASS] Test 5: PDP 2-column sticky layout, mobile unsticking CS
 const catalogHtml = read('products/index.html');
 assert(catalogHtml.includes('familyFilterBar'), 'Catalog page must include #familyFilterBar');
 assert(catalogHtml.includes('selectCatalogFamily'), 'Catalog page must wire selectCatalogFamily');
-assert(catalogHtml.includes('Personalise'), 'Configurable product cards must display Personalise');
-console.log('✔ [PASS] Test 6: Catalog family filter bar and smart Choose Options / Add to Cart CTAs verified.');
+assert(catalogHtml.includes('Choose Options'), 'Configurable product cards must display Choose Options');
+
+const cartJs = read('js/cart.js');
+assert(cartJs.includes('getPriceAudit'), 'js/cart.js must implement getPriceAudit()');
+assert(cartJs.includes('confirmUpdatedPrices'), 'js/cart.js must implement confirmUpdatedPrices()');
+const checkoutJsAudit = read('js/checkout.js');
+assert(checkoutJsAudit.includes('priceChangePendingConfirmation'), 'js/checkout.js must enforce price change confirmation');
+console.log('✔ [PASS] Test 6: Catalog family filter bar, Choose Options CTAs, and cart/checkout price audit verified.');
 
 // ---------------------------------------------------------------------------
 // 7. Admin Panel V3 Controls

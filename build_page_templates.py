@@ -144,11 +144,8 @@ def get_shared_drawers_and_modals(base_path=''):
         <div class="drawer-delivery-note">
           No online payment on the website. We'll confirm the final price, shipping and payment on WhatsApp.
         </div>
-        <button id="cartDirectWaBtn" class="btn btn-whatsapp btn-block" onclick="GravoraCart.orderDirectFromCart()">
-          Order on WhatsApp ↗
-        </button>
-        <button id="cartContinueOrderBtn" class="btn btn-secondary btn-block btn-sm" onclick="GravoraCart.proceedToCheckout()">
-          Checkout with address →
+        <button id="cartProceedCheckoutBtn" class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
+          Proceed to Checkout →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
           Continue Shopping

@@ -101,35 +101,51 @@
     const block = document.getElementById('pdpHowItWorksBlock');
     const acc = document.getElementById('pdpAssemblyAccordion');
     const accBody = document.getElementById('pdpAssemblyAccordionBody');
+    const includedBody = document.getElementById('pdpWhatsIncludedBody');
     if (!ac || !ac.enabled || !block) return;
     block.style.display = 'block';
     if (state.assembly === 'diy') {
+      const piecesTxt = ac.pieces ? `${ac.pieces} precision-cut pieces` : 'Precision laser-cut pieces';
+      const durTxt = ac.duration || ac.buildTime || '30–45 mins';
+      const diffTxt = ac.difficulty || 'Easy–Medium';
+      const toolsTxt = ac.glueRequired ? 'Wood glue recommended' : (ac.toolsRequired || 'Snap-fit interlocking slots — no tools required');
       block.innerHTML = `
         <div class="diy-how-it-works">
-          <h3 style="font-size: 1.15rem; margin: 0;">How It Works — DIY Assembly Experience</h3>
+          <h3 style="font-size: 1.1rem; margin: 0;">DIY Kit Details &amp; Assembly Experience</h3>
+          <p style="font-size: 0.85rem; color: var(--gray-brown-muted); margin-top: 6px;">
+            <strong>Components:</strong> ${escapeHtml(piecesTxt)} · <strong>Build Time:</strong> ${escapeHtml(durTxt)} · <strong>Difficulty:</strong> ${escapeHtml(diffTxt)} · <strong>Tools:</strong> ${escapeHtml(toolsTxt)}
+          </p>
           <div class="diy-steps-grid">
-            <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Choose your model</div></div>
-            <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Receive precision-cut wooden components</div></div>
-            <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Follow the assembly instructions</div></div>
-            <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Build and display your creation</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Unpack numbered sheets</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Follow the assembly guide</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Slot &amp; interlock pieces</div></div>
+            <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Display your creation</div></div>
           </div>
         </div>
       `;
+      if (includedBody) {
+        includedBody.innerHTML = `<p>Flat-pack <strong>${escapeHtml(p.name)}</strong> laser-cut wooden sheets (${escapeHtml(piecesTxt)}), printed assembly instructions, and care card.</p>`;
+      }
+      if (acc && accBody) {
+        acc.style.display = 'block';
+        accBody.innerHTML = `
+          <p><strong>Components:</strong> ${escapeHtml(piecesTxt)} · <strong>Estimated Time:</strong> ${escapeHtml(durTxt)} · <strong>Difficulty:</strong> ${escapeHtml(diffTxt)}</p>
+          <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${escapeHtml(toolsTxt)}</p>
+          ${ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${escapeHtml(ac.tutorialUrl)}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}
+        `;
+      }
     } else {
+      const prepTxt = ac.extraPrepDays ? `Requires +${ac.extraPrepDays} additional working day(s) for workshop assembly &amp; curing.` : 'Hand-assembled in our workshop before dispatch.';
       block.innerHTML = `
         <div class="diy-how-it-works">
-          <h3 style="font-size: 1.15rem; margin: 0;">Handcrafted &amp; Ready to Display</h3>
-          <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Our workshop assembles, sands, inspects, and packs your piece in protective cushioning so it arrives ready to gift or display immediately.</p>
+          <h3 style="font-size: 1.1rem; margin: 0;">Fully Assembled — Ready to Display</h3>
+          <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Handcrafted, assembled, sanded, and inspected by Gravora. Arrives in protective cushioned packaging, ready to gift or display immediately. ${escapeHtml(prepTxt)}</p>
         </div>
       `;
-    }
-    if (acc && accBody) {
-      acc.style.display = 'block';
-      accBody.innerHTML = `
-        <p><strong>Components:</strong> ${escapeHtml(ac.pieces ? `${ac.pieces} pcs` : 'Precision laser-cut parts')} · <strong>Estimated Time:</strong> ${escapeHtml(ac.duration || ac.buildTime || '30–45 mins')} · <strong>Difficulty:</strong> ${escapeHtml(ac.difficulty || 'Easy–Medium')}</p>
-        <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${ac.glueRequired ? 'Wood glue recommended' : escapeHtml(ac.toolsRequired || 'Snap-fit interlocking slots — no tools required')}</p>
-        ${ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${escapeHtml(ac.tutorialUrl)}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}
-      `;
+      if (includedBody) {
+        includedBody.innerHTML = `<p>Fully assembled &amp; finished <strong>${escapeHtml(p.name)}</strong>, protective cushioned gift packaging, and care card.</p>`;
+      }
+      if (acc) acc.style.display = 'none';
     }
   }
 
@@ -145,28 +161,27 @@
     const assembledPrice = ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0
       ? Number(ac.assembledPrice)
       : diyPrice + (Number(ac.assembledCharge ?? ac.assemblyCharge) || 0);
-    const diyImg = resolveImg(ac.diyImage || p.images?.[0]?.url);
-    const asmImg = resolveImg(ac.assembledImage || ac.diyImage || p.images?.[0]?.url);
+    const defaultProdImg = p.images?.[0]?.url || 'assets/hero-multi-material.jpg';
+    const hasDistinctDiyImg = Boolean(ac.diyImage && ac.diyImage !== ac.assembledImage && ac.diyImage !== defaultProdImg);
+    const diyImg = hasDistinctDiyImg ? resolveImg(ac.diyImage) : '';
+    const asmImg = resolveImg(ac.assembledImage || defaultProdImg);
 
     let html = '';
     if (ac.enableDiy !== false) {
-      const specs = [
-        ac.pieces ? `${ac.pieces} pcs` : 'Pre-cut pieces',
-        ac.duration || ac.buildTime || '30–45 mins',
-        ac.difficulty || 'Easy–Medium',
-        ac.glueRequired ? 'Glue required' : (ac.toolsRequired || 'No glue needed')
-      ].join(' · ');
+      const diyThumbHtml = hasDistinctDiyImg
+        ? `<img src="${diyImg}" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">`
+        : `<div class="assembly-card-diy-placeholder" title="Flat-pack DIY wooden kit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></div>`;
       html += `
         <button type="button" class="assembly-card ${state.assembly === 'diy' ? 'active' : ''}" data-assembly="diy" onclick="GravoraCloudPdp.selectAssembly('diy')">
           <div class="assembly-card-top">
-            <img src="${diyImg}" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">
+            ${diyThumbHtml}
             <div>
               <div class="assembly-card-title">Build It Yourself</div>
               <div class="assembly-card-price">₹${diyPrice}</div>
             </div>
+            <span class="assembly-card-check" aria-hidden="true">✓</span>
           </div>
-          <p class="assembly-card-desc">Enjoy building your own creation with precision-cut wooden pieces and an assembly guide.</p>
-          <div class="assembly-card-specs">${escapeHtml(specs)}</div>
+          <p class="assembly-card-desc">Flat-pack laser-cut kit with step-by-step guide.</p>
         </button>
       `;
     }
@@ -179,9 +194,9 @@
               <div class="assembly-card-title">Fully Assembled</div>
               <div class="assembly-card-price">₹${assembledPrice}</div>
             </div>
+            <span class="assembly-card-check" aria-hidden="true">✓</span>
           </div>
-          <p class="assembly-card-desc">Handcrafted and assembled by Gravora, ready to display or gift.</p>
-          <div class="assembly-card-specs">Ready-to-display · Protective packaging${ac.extraPrepDays ? ` · +${ac.extraPrepDays}d prep` : ''}</div>
+          <p class="assembly-card-desc">Hand-assembled by Gravora, ready to display.</p>
         </button>
       `;
     }
@@ -352,7 +367,7 @@
                   <h3 class="card-title"><a href="${bp}products/${encodeURIComponent(rp.slug)}/">${escapeHtml(rp.name)}</a></h3>
                   <div class="card-price-row"><span class="card-price">From ₹${rpMin}</span></div>
                   <div class="card-actions">
-                    <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(rp.id)}'))">${isConf ? 'Personalise' : 'Add to Cart'}</button>
+                    <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === '${escapeHtml(rp.id)}'))">${isConf ? 'Choose Options' : 'Add to Cart'}</button>
                   </div>
                 </div>
               </article>
@@ -375,13 +390,15 @@
         </nav>
 
         <div class="pdp-grid">
-          <div class="pdp-gallery">
-            <div class="gallery-thumbs">${thumbsHtml}</div>
-            <div class="gallery-main-view" onclick="if(window.GravoraApp?.openLightbox) GravoraApp.openLightbox(document.getElementById('pdpMainImage').src)">
-              <img id="pdpMainImage" class="gallery-main-img" src="${escapeHtml(primaryUrl)}" alt="${escapeHtml(p.name)}">
-              <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
+          <div class="pdp-gallery-col">
+            <div class="pdp-gallery">
+              <div class="gallery-thumbs">${thumbsHtml}</div>
+              <div class="gallery-main-view" onclick="if(window.GravoraApp?.openLightbox) GravoraApp.openLightbox(document.getElementById('pdpMainImage').src)">
+                <img id="pdpMainImage" class="gallery-main-img" src="${escapeHtml(primaryUrl)}" alt="${escapeHtml(p.name)}">
+                <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
+              </div>
             </div>
-            <p style="grid-column: 1 / -1; font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
+            <p style="font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
               Each piece is handcrafted after you order. Natural wood grain, tone and burn shade vary slightly, so your piece will be unique.
             </p>
           </div>
@@ -433,12 +450,11 @@
 
             <div class="pdp-purchase-actions">
               <button type="button" class="btn btn-primary btn-lg" onclick="GravoraCloudPdp.addToCart()">Add to Cart</button>
-              <button type="button" class="btn btn-whatsapp btn-lg" onclick="GravoraCloudPdp.orderOnWhatsApp()">Order on WhatsApp ↗</button>
+              <button type="button" class="btn btn-whatsapp btn-lg" onclick="GravoraCloudPdp.checkoutWithAddress()">Buy Now →</button>
             </div>
 
             <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-              <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraCloudPdp.checkoutWithAddress()">Checkout with address →</button>
-              <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=${encodeURIComponent(`Hi GRAVORA! I'm interested in ${p.name}`)}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', { name: '${escapeHtml(p.name)}', url: window.location.href }); return false;">Ask a Question on WhatsApp</a>
+              <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=${encodeURIComponent(`Hi GRAVORA! I'm interested in ${p.name}`)}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', { name: '${escapeHtml(p.name)}', url: window.location.href }); return false;">Ask a Question</a>
               <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('${escapeHtml(p.name)}')">Share Product</button>
             </div>
           </div>
@@ -456,7 +472,7 @@
           </details>
           <details class="pdp-accordion-item">
             <summary>What's Included</summary>
-            <div class="pdp-accordion-body">
+            <div class="pdp-accordion-body" id="pdpWhatsIncludedBody">
               <p>Your handcrafted <strong>${escapeHtml(p.name)}</strong>, protective padded packaging, and care instructions.</p>
             </div>
           </details>
@@ -489,7 +505,7 @@
         </div>
         <div class="mobile-sticky-actions">
           <button class="btn btn-primary btn-sm" onclick="GravoraCloudPdp.addToCart()">Add to Cart</button>
-          <button class="btn btn-whatsapp btn-sm" onclick="GravoraCloudPdp.orderOnWhatsApp()">Order on WhatsApp ↗</button>
+          <button class="btn btn-whatsapp btn-sm" onclick="GravoraCloudPdp.checkoutWithAddress()">Buy Now →</button>
         </div>
       </div>
     `;

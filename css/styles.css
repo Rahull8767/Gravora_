@@ -1313,15 +1313,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Left Gallery — Sticky strictly within desktop 2-col bounds */
-.pdp-gallery {
+.pdp-gallery-col {
   position: sticky;
   top: 124px;
   align-self: start;
+  min-width: 0;
+  width: 100%;
+  z-index: 1;
+}
+
+.pdp-gallery {
   display: flex;
   gap: 12px;
   min-width: 0;
   width: 100%;
-  z-index: 1;
 }
 
 .gallery-thumbs {
@@ -3468,6 +3473,7 @@ h1, h2, h3, h4, h5, h6 {
     grid-template-columns: 1fr;
     gap: 24px;
   }
+  .pdp-gallery-col,
   .pdp-gallery {
     position: static;
     top: auto;
@@ -4327,17 +4333,17 @@ h1, h2, h3, h4, h5, h6 {
   margin-top: 14px;
 }
 
-/* Model Selector Cards */
+/* Model Selector Cards (Compact) */
 .model-selector-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
 }
 .model-card {
   display: flex;
   flex-direction: column;
   border: 1.5px solid var(--border-light);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: var(--cream-clean);
   text-decoration: none;
@@ -4346,7 +4352,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 .model-card:hover {
   border-color: var(--bronze-gold);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 .model-card.active {
   border-color: var(--bronze-gold);
@@ -4360,27 +4366,27 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--sand-soft);
 }
 .model-card-meta {
-  padding: 8px;
+  padding: 6px 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 .model-card-name {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.25;
 }
 .model-card-price {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--bronze-gold);
   font-weight: 600;
 }
 
-/* Assembly Selection Cards */
+/* Assembly Selection Cards (Compact) */
 .assembly-cards-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
 }
 .assembly-card {
   display: flex;
@@ -4388,11 +4394,11 @@ h1, h2, h3, h4, h5, h6 {
   text-align: left;
   border: 1.5px solid var(--border-light);
   border-radius: var(--radius-md);
-  padding: 10px;
+  padding: 9px 10px;
   background: var(--cream-clean);
   cursor: pointer;
   transition: all var(--transition-fast);
-  gap: 8px;
+  gap: 5px;
   position: relative;
   z-index: 2;
   pointer-events: auto;
@@ -4408,38 +4414,63 @@ h1, h2, h3, h4, h5, h6 {
 .assembly-card-top {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .assembly-card-thumb {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-sm);
   object-fit: cover;
   flex-shrink: 0;
   background: var(--sand-soft);
 }
+.assembly-card-diy-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  background: var(--sand-soft);
+  border: 1px dashed var(--bronze-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--walnut-deep);
+}
+.assembly-card-check {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: transparent;
+  flex-shrink: 0;
+}
+.assembly-card.active .assembly-card-check {
+  background: var(--bronze-gold);
+  border-color: var(--bronze-gold);
+  color: #ffffff;
+}
 .assembly-card-title {
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--charcoal-ink);
+  line-height: 1.2;
 }
 .assembly-card-price {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--walnut-deep);
 }
 .assembly-card-desc {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--gray-brown-muted);
-  line-height: 1.4;
+  line-height: 1.35;
   margin: 0;
-}
-.assembly-card-specs {
-  font-size: 0.6875rem;
-  color: var(--walnut-deep);
-  background: var(--sand-soft);
-  padding: 5px 8px;
-  border-radius: var(--radius-sm);
 }
 
 /* Dynamic Swatch / Option Chips */

@@ -62,7 +62,7 @@ def render_product_card(p, base_path=''):
     primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
     review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
     configurable = is_product_configurable(p)
-    btn_label = 'Personalise' if configurable else 'Add to Cart'
+    btn_label = 'Choose Options' if configurable else 'Add to Cart'
 
     return f"""
     <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-family="{p.get('familyId', '')}" data-material="{p['materialCategory']}" data-price="{get_starting_price(p):.0f}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
@@ -191,19 +191,19 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
-  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v25">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v25">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261204_v22"></script>
-  <script src="js/cart.js?v=20261204_v22"></script>
-  <script src="js/wishlist.js?v=20261204_v22"></script>
-  <script src="js/delivery.js?v=20261204_v22"></script>
-  <script src="js/app.js?v=20261204_v22"></script>
-  <script src="js/configurator.js?v=20261204_v22"></script>
+  <script src="data/products.js?v=20261204_v25"></script>
+  <script src="js/cart.js?v=20261204_v25"></script>
+  <script src="js/wishlist.js?v=20261204_v25"></script>
+  <script src="js/delivery.js?v=20261204_v25"></script>
+  <script src="js/app.js?v=20261204_v25"></script>
+  <script src="js/configurator.js?v=20261204_v25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261204_v22"></script>
-  <script src="js/catalog-sync.js?v=20261204_v22"></script>
-  <script src="js/reviews.js?v=20261204_v22"></script>
+  <script src="js/supabase-config.js?v=20261204_v25"></script>
+  <script src="js/catalog-sync.js?v=20261204_v25"></script>
+  <script src="js/reviews.js?v=20261204_v25"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -595,21 +595,21 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261204_v22">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261204_v22">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204_v25">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261204_v25">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261204_v22"></script>
-  <script src="../js/cart.js?v=20261204_v22"></script>
-  <script src="../js/wishlist.js?v=20261204_v22"></script>
-  <script src="../js/delivery.js?v=20261204_v22"></script>
-  <script src="../js/app.js?v=20261204_v22"></script>
-  <script src="../js/configurator.js?v=20261204_v22"></script>
-  <script src="../js/product-schema.js?v=20261204_v22"></script>
+  <script src="../data/products.js?v=20261204_v25"></script>
+  <script src="../js/cart.js?v=20261204_v25"></script>
+  <script src="../js/wishlist.js?v=20261204_v25"></script>
+  <script src="../js/delivery.js?v=20261204_v25"></script>
+  <script src="../js/app.js?v=20261204_v25"></script>
+  <script src="../js/configurator.js?v=20261204_v25"></script>
+  <script src="../js/product-schema.js?v=20261204_v25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261204_v22"></script>
-  <script src="../js/catalog-sync.js?v=20261204_v22"></script>
-  <script src="../js/reviews.js?v=20261204_v22"></script>
-  <script src="../js/cloud-pdp.js?v=20261204_v22"></script>
+  <script src="../js/supabase-config.js?v=20261204_v25"></script>
+  <script src="../js/catalog-sync.js?v=20261204_v25"></script>
+  <script src="../js/reviews.js?v=20261204_v25"></script>
+  <script src="../js/cloud-pdp.js?v=20261204_v25"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1192,20 +1192,20 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261204_v22">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261204_v22">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261204_v25">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261204_v25">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261204_v22"></script>
-  <script src="../../js/cart.js?v=20261204_v22"></script>
-  <script src="../../js/wishlist.js?v=20261204_v22"></script>
-  <script src="../../js/delivery.js?v=20261204_v22"></script>
-  <script src="../../js/app.js?v=20261204_v22"></script>
-  <script src="../../js/configurator.js?v=20261204_v22"></script>
-  <script src="../../js/product-schema.js?v=20261204_v22"></script>
+  <script src="../../data/products.js?v=20261204_v25"></script>
+  <script src="../../js/cart.js?v=20261204_v25"></script>
+  <script src="../../js/wishlist.js?v=20261204_v25"></script>
+  <script src="../../js/delivery.js?v=20261204_v25"></script>
+  <script src="../../js/app.js?v=20261204_v25"></script>
+  <script src="../../js/configurator.js?v=20261204_v25"></script>
+  <script src="../../js/product-schema.js?v=20261204_v25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261204_v22"></script>
-  <script src="../../js/catalog-sync.js?v=20261204_v22"></script>
-  <script src="../../js/reviews.js?v=20261204_v22"></script>
+  <script src="../../js/supabase-config.js?v=20261204_v25"></script>
+  <script src="../../js/catalog-sync.js?v=20261204_v25"></script>
+  <script src="../../js/reviews.js?v=20261204_v25"></script>
 </head>
 <body class="has-pdp-sticky-bar">
   {get_shared_header('../../')}
@@ -1225,15 +1225,17 @@ def generate_product_pages():
     <!-- Balanced 2-Column Product Detail Layout (Left Gallery | Right Configuration & Purchase) -->
     <div class="pdp-grid">
       <!-- 1. Left Image Gallery -->
-      <div class="pdp-gallery">
-        <div class="gallery-thumbs">
-          {thumbs_html}
+      <div class="pdp-gallery-col">
+        <div class="pdp-gallery">
+          <div class="gallery-thumbs">
+            {thumbs_html}
+          </div>
+          <div class="gallery-main-view" onclick="openPdpImageViewer()">
+            <img id="pdpMainImage" class="gallery-main-img" src="../../{primary_img}" alt="{html.escape(p['name'])}">
+            <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
+          </div>
         </div>
-        <div class="gallery-main-view" onclick="openPdpImageViewer()">
-          <img id="pdpMainImage" class="gallery-main-img" src="../../{primary_img}" alt="{html.escape(p['name'])}">
-          <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
-        </div>
-        <p style="grid-column: 1 / -1; font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
+        <p style="font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
           Each piece is handcrafted after you order. Natural wood grain, tone and burn shade vary slightly, so your piece will be unique.
         </p>
       </div>
@@ -1331,17 +1333,14 @@ def generate_product_pages():
           <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
             Add to Cart
           </button>
-          <button class="btn btn-whatsapp btn-lg" type="button" onclick="orderPdpOnWhatsApp()">
-            Order on WhatsApp ↗
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
+            Buy Now →
           </button>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-          <button class="btn btn-ghost btn-sm" type="button" onclick="buyNowPdp()">
-            Checkout with address →
-          </button>
           <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20interested%20in%20{html.escape(p['name'])}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', {{ name: currentProduct.name, variant: selectedVariant ? selectedVariant.name : '', url: window.location.href }}); return false;">
-            Ask a Question on WhatsApp
+            Ask a Question
           </a>
           <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
             Share Product
@@ -1390,8 +1389,9 @@ def generate_product_pages():
       <details class="pdp-accordion-item">
         <summary>Shipping &amp; Delivery</summary>
         <div class="pdp-accordion-body">
-          <p><strong>Nagpur Delivery:</strong> Estimated next-day delivery after order confirmation (subject to personalization or assembly preparation).</p>
-          <p style="margin-top: 6px;"><strong>Pan-India Delivery:</strong> Estimated delivery within 5–7 working days via shock-proof courier packaging.</p>
+          <p><strong>Preparation &amp; Dispatch:</strong> Made to order in {int(p.get('manufacturingDays') or 2)} working days (plus additional workshop time if Fully Assembled or personalised is selected).</p>
+          <p style="margin-top: 6px;"><strong>Nagpur Eligible PINs:</strong> Estimated next-day delivery once preparation is complete.</p>
+          <p style="margin-top: 6px;"><strong>Outside Nagpur (Pan-India):</strong> Estimated 5–7 working days via padded courier. Exact shipping fee confirmed on WhatsApp.</p>
         </div>
       </details>
 
@@ -1467,7 +1467,7 @@ def generate_product_pages():
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="orderPdpOnWhatsApp()">Order on WhatsApp ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now →</button>
     </div>
   </div>
 
@@ -1610,27 +1610,28 @@ def generate_product_pages():
       const diyPrice = Number(ac.diyPrice) || Number(currentProduct.price) || 0;
       const assembledPrice = ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0
         ? Number(ac.assembledPrice)
-        : diyPrice + (Number(ac.assembledCharge) || 0);
-      const diyImg = resolvePdpAsset(ac.diyImage || (currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg'));
-      const asmImg = resolvePdpAsset(ac.assembledImage || ac.diyImage || (currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg'));
+        : diyPrice + (Number(ac.assembledCharge ?? ac.assemblyCharge) || 0);
+      const defaultProdImg = currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg';
+      const hasDistinctDiyImg = Boolean(ac.diyImage && ac.diyImage !== ac.assembledImage && ac.diyImage !== defaultProdImg);
+      const diyImg = hasDistinctDiyImg ? resolvePdpAsset(ac.diyImage) : '';
+      const asmImg = resolvePdpAsset(ac.assembledImage || defaultProdImg);
 
       let html = '';
       if (ac.enableDiy !== false) {{
-        const piecesTxt = ac.pieces ? `${{ac.pieces}} pcs` : 'Pre-cut pieces';
-        const durTxt = ac.duration || '30–45 mins';
-        const diffTxt = ac.difficulty || 'Easy–Medium';
-        const glueTxt = ac.glueRequired ? 'Glue required' : (ac.toolsRequired || 'No glue needed');
+        const diyThumbHtml = hasDistinctDiyImg
+          ? '<img src="' + diyImg + '" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">'
+          : '<div class="assembly-card-diy-placeholder" title="Flat-pack DIY wooden kit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></div>';
         html += `
           <button type="button" class="assembly-card ${{selectedAssembly === 'diy' ? 'active' : ''}}" data-assembly="diy" onclick="selectPdpAssembly('diy')">
             <div class="assembly-card-top">
-              ` + '<img src="' + diyImg + '" alt="Build It Yourself DIY Kit" class="assembly-card-thumb" loading="lazy">' + `
+              ${{diyThumbHtml}}
               <div>
                 <div class="assembly-card-title">Build It Yourself</div>
                 <div class="assembly-card-price">₹${{diyPrice}}</div>
               </div>
+              <span class="assembly-card-check" aria-hidden="true">✓</span>
             </div>
-            <p class="assembly-card-desc">Enjoy building your own creation with precision-cut wooden pieces and an assembly guide.</p>
-            <div class="assembly-card-specs">${{piecesTxt}} · ${{durTxt}} · ${{diffTxt}} · ${{glueTxt}}</div>
+            <p class="assembly-card-desc">Flat-pack laser-cut kit with step-by-step guide.</p>
           </button>
         `;
       }}
@@ -1643,9 +1644,9 @@ def generate_product_pages():
                 <div class="assembly-card-title">Fully Assembled</div>
                 <div class="assembly-card-price">₹${{assembledPrice}}</div>
               </div>
+              <span class="assembly-card-check" aria-hidden="true">✓</span>
             </div>
-            <p class="assembly-card-desc">Handcrafted and assembled by Gravora, ready to display or gift.</p>
-            <div class="assembly-card-specs">Ready-to-display · Protective packaging${{ac.extraPrepDays ? ` · +${{ac.extraPrepDays}}d prep` : ''}}</div>
+            <p class="assembly-card-desc">Hand-assembled by Gravora, ready to display.</p>
           </button>
         `;
       }}
@@ -1658,7 +1659,8 @@ def generate_product_pages():
       renderPdpHowItWorks();
       const ac = currentProduct.assemblyConfig;
       if (ac) {{
-        const targetImg = mode === 'diy' ? ac.diyImage : ac.assembledImage;
+        const defaultProdImg = currentProduct.images?.[0]?.url || 'assets/hero-multi-material.jpg';
+        const targetImg = mode === 'diy' ? (ac.diyImage || defaultProdImg) : (ac.assembledImage || defaultProdImg);
         if (targetImg) updatePdpMainImage(resolvePdpAsset(targetImg));
       }}
       updatePdpPrice();
@@ -1668,38 +1670,55 @@ def generate_product_pages():
       const block = document.getElementById('pdpHowItWorksBlock');
       const acc = document.getElementById('pdpAssemblyAccordion');
       const accBody = document.getElementById('pdpAssemblyAccordionBody');
+      const includedBody = document.getElementById('pdpWhatsIncludedBody');
       const ac = currentProduct.assemblyConfig;
       if (!ac || !ac.enabled || !block) return;
 
       block.style.display = 'block';
       if (selectedAssembly === 'diy') {{
+        const piecesTxt = ac.pieces ? `${{ac.pieces}} precision-cut pieces` : 'Precision laser-cut pieces';
+        const durTxt = ac.duration || ac.buildTime || '30–45 mins';
+        const diffTxt = ac.difficulty || 'Easy–Medium';
+        const toolsTxt = ac.glueRequired ? 'Wood glue recommended' : (ac.toolsRequired || 'Snap-fit interlocking slots — no tools required');
         block.innerHTML = `
           <div class="diy-how-it-works">
-            <h3 style="font-size: 1.15rem; margin: 0;">How It Works — DIY Assembly Experience</h3>
+            <h3 style="font-size: 1.1rem; margin: 0;">DIY Kit Details &amp; Assembly Experience</h3>
+            <p style="font-size: 0.85rem; color: var(--gray-brown-muted); margin-top: 6px;">
+              <strong>Components:</strong> ${{piecesTxt}} · <strong>Build Time:</strong> ${{durTxt}} · <strong>Difficulty:</strong> ${{diffTxt}} · <strong>Tools:</strong> ${{toolsTxt}}
+            </p>
             <div class="diy-steps-grid">
-              <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Choose your model</div></div>
-              <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Receive precision-cut wooden components</div></div>
-              <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Follow the assembly instructions</div></div>
-              <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Build and display your creation</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 1</div><div class="diy-step-title">Unpack numbered sheets</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 2</div><div class="diy-step-title">Follow the assembly guide</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 3</div><div class="diy-step-title">Slot &amp; interlock pieces</div></div>
+              <div class="diy-step-card"><div class="diy-step-num">Step 4</div><div class="diy-step-title">Display your creation</div></div>
             </div>
           </div>
         `;
+        if (includedBody) {{
+          includedBody.innerHTML = `<p>Flat-pack <strong>${{currentProduct.name}}</strong> laser-cut wooden sheets (${{piecesTxt}}), printed assembly instructions, and care card.</p>`;
+        }}
+        if (acc && accBody) {{
+          acc.style.display = 'block';
+          accBody.innerHTML = `
+            <p><strong>Components:</strong> ${{piecesTxt}} · <strong>Estimated Time:</strong> ${{durTxt}} · <strong>Difficulty:</strong> ${{diffTxt}}</p>
+            <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${{toolsTxt}}</p>
+            ${{ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${{ac.tutorialUrl}}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}}
+          `;
+        }}
       }} else {{
+        const prepTxt = ac.extraPrepDays ? `Requires +${{ac.extraPrepDays}} additional working day(s) for workshop assembly &amp; curing.` : 'Hand-assembled in our workshop before dispatch.';
         block.innerHTML = `
           <div class="diy-how-it-works">
-            <h3 style="font-size: 1.15rem; margin: 0;">Handcrafted &amp; Ready to Display</h3>
-            <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">Our workshop assembles, sands, inspects, and packs your piece in protective cushioning so it arrives ready to gift or display immediately.</p>
+            <h3 style="font-size: 1.1rem; margin: 0;">Fully Assembled — Ready to Display</h3>
+            <p style="font-size: 0.875rem; color: var(--gray-brown-muted); margin-top: 6px;">
+              Handcrafted, assembled, sanded, and inspected by Gravora. Arrives in protective cushioned packaging, ready to gift or display immediately. ${{prepTxt}}
+            </p>
           </div>
         `;
-      }}
-
-      if (acc && accBody) {{
-        acc.style.display = 'block';
-        accBody.innerHTML = `
-          <p><strong>Components:</strong> ${{ac.pieces || 'Precision laser-cut parts'}} · <strong>Estimated Time:</strong> ${{ac.duration || '30–45 mins'}} · <strong>Difficulty:</strong> ${{ac.difficulty || 'Easy–Medium'}}</p>
-          <p style="margin-top: 6px;"><strong>Tools / Glue:</strong> ${{ac.glueRequired ? 'Wood glue recommended' : (ac.toolsRequired || 'Snap-fit interlocking slots — no tools required')}}</p>
-          ${{ac.tutorialUrl ? `<p style="margin-top: 6px;"><a href="${{ac.tutorialUrl}}" target="_blank" rel="noopener" style="color: var(--bronze-gold); font-weight: 700;">View Assembly Guide ↗</a></p>` : ''}}
-        `;
+        if (includedBody) {{
+          includedBody.innerHTML = `<p>Fully assembled &amp; finished <strong>${{currentProduct.name}}</strong>, protective cushioned gift packaging, and care card. ${{prepTxt}}</p>`;
+        }}
+        if (acc) acc.style.display = 'none';
       }}
     }}
 
@@ -2005,8 +2024,8 @@ def generate_404_page():
       window.location.replace(base + 'products/?product=' + encodeURIComponent(slug));
     }}
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
-  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v25">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v25">
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
   <div style="margin: auto; text-align: center; padding: 60px 20px;">

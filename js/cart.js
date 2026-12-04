@@ -36,26 +36,19 @@ window.GravoraCart = {
       const data = localStorage.getItem(CART_STORAGE_KEY);
       const items = data ? JSON.parse(data) : [];
 
-      // Automatically sync latest catalog prices and self-heal image paths
+      // Self-heal image paths only; never silently overwrite saved prices
       if (window.GRAVORA_PRODUCTS && Array.isArray(window.GRAVORA_PRODUCTS)) {
         let modified = false;
         items.forEach(item => {
           const prod = window.GRAVORA_PRODUCTS.find(p => p.id === item.productId || p.slug === item.slug);
           if (prod) {
-            let variantOffset = 0;
             let targetImage = (prod.images && prod.images[0]) ? prod.images[0].url : '';
             if (item.variantId && prod.variants) {
               const v = prod.variants.find(x => x.id === item.variantId || x.name === item.variantName);
-              if (v) {
-                variantOffset = v.priceOffset || 0;
-                if (v.image) targetImage = v.image;
-              }
+              if (v && v.image) targetImage = v.image;
             }
-            const currentUnit = (prod.price || 0) + variantOffset;
-            if (currentUnit > 0 && item.unitPrice !== currentUnit) {
-              item.unitPrice = currentUnit;
-              item.lineTotal = currentUnit * (item.quantity || 1);
-              modified = true;
+            if (item.assembly && prod.assemblyConfig && prod.assemblyConfig[item.assembly] && prod.assemblyConfig[item.assembly].image) {
+              targetImage = prod.assemblyConfig[item.assembly].image;
             }
 
             const cleanTarget = targetImage ? ((typeof window.gravoraNormalizeImage === 'function') ? window.gravoraNormalizeImage(targetImage) : targetImage).replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '') : '';
@@ -409,8 +402,19 @@ window.GravoraCart = {
       alert('Your cart is empty. Please add products to proceed to checkout.');
       return;
     }
+    const audit = this.getPriceAudit();
+    if (audit.hasUnavailable) {
+      window.GravoraApp?.showToast('Please remove unavailable items before proceeding to checkout.');
+      this.renderDrawer();
+      return;
+    }
+    if (audit.hasChanges) {
+      window.GravoraApp?.showToast('Please confirm the updated cart prices before proceeding to checkout.');
+      this.renderDrawer();
+      return;
+    }
     this.closeDrawer();
-    window.location.href = `${this.getBasePath()}checkout.html?mode=cart`;
+    window.GravoraApp?.navigate ? window.GravoraApp.navigate(`${this.getBasePath()}checkout.html?mode=cart`) : (window.location.href = `${this.getBasePath()}checkout.html?mode=cart`);
   },
 
   editCartItemOptions: function(index) {
@@ -711,6 +715,83 @@ window.GravoraCart = {
     window.GravoraApp?.closeModal('checkoutModal');
   },
 
+  getPriceAudit: function() {
+    const items = this.getItems();
+    const catalog = Array.isArray(window.GRAVORA_PRODUCTS) ? window.GRAVORA_PRODUCTS : [];
+    const cfg = window.GravoraConfigurator;
+    const entries = [];
+    let savedSubtotal = 0;
+    let authoritativeSubtotal = 0;
+    let hasChanges = false;
+    let hasUnavailable = false;
+
+    items.forEach((item, idx) => {
+      const qty = Math.max(1, Number(item.quantity) || 1);
+      const savedUnit = Number(item.unitPrice) || 0;
+      const savedLine = Number(item.lineTotal) || (savedUnit * qty);
+      savedSubtotal += savedLine;
+
+      const liveProd = catalog.find(p => p.id === item.productId || p.slug === item.slug);
+      if (catalog.length > 0 && !liveProd) {
+        hasUnavailable = true;
+        authoritativeSubtotal += savedLine;
+        entries.push({ idx, status: 'unavailable', changed: false, savedUnit, currentUnit: savedUnit, savedLine, currentLine: savedLine });
+        return;
+      }
+
+      if (liveProd) {
+        const liveVar = (liveProd.variants || []).find(v => v.id === item.variantId || v.name === item.variantName) || liveProd.variants?.[0] || null;
+        let currentUnit = savedUnit;
+        let currentLine = savedLine;
+
+        if (cfg && typeof cfg.calculatePricing === 'function') {
+          const pricing = cfg.calculatePricing(liveProd, {
+            variant: liveVar,
+            assembly: item.assembly,
+            options: item.options || {},
+            customization: item.customization || {},
+            quantity: qty
+          });
+          currentUnit = pricing.unitPrice;
+          currentLine = pricing.lineTotal;
+        } else {
+          currentUnit = (liveProd.price || 0) + (liveVar?.priceOffset || 0);
+          currentLine = currentUnit * qty;
+        }
+
+        const changed = currentUnit !== savedUnit || currentLine !== savedLine;
+        if (changed) hasChanges = true;
+        authoritativeSubtotal += currentLine;
+        entries.push({ idx, status: changed ? 'changed' : 'ok', changed, savedUnit, currentUnit, savedLine, currentLine });
+        return;
+      }
+
+      authoritativeSubtotal += savedLine;
+      entries.push({ idx, status: 'ok', changed: false, savedUnit, currentUnit: savedUnit, savedLine, currentLine: savedLine });
+    });
+
+    return { entries, hasChanges, hasUnavailable, savedSubtotal, authoritativeSubtotal };
+  },
+
+  confirmUpdatedPrices: function() {
+    const items = this.getItems();
+    const audit = this.getPriceAudit();
+    if (!audit.hasChanges) return false;
+
+    audit.entries.forEach((entry) => {
+      if (entry.changed && items[entry.idx]) {
+        const qty = Math.max(1, Number(items[entry.idx].quantity) || 1);
+        items[entry.idx].unitPrice = entry.currentUnit;
+        items[entry.idx].lineTotal = entry.currentUnit * qty;
+      }
+    });
+
+    this.saveItems(items);
+    this.renderDrawer();
+    window.GravoraApp?.showToast('Cart prices updated to current catalog pricing.');
+    return true;
+  },
+
   renderDrawer: function() {
     const container = document.getElementById('cartDrawerItems');
     const footer = document.getElementById('cartDrawerFooter');
@@ -719,9 +800,12 @@ window.GravoraCart = {
     const items = this.getItems();
     this.updateBadges();
 
+    const proceedBtn = document.getElementById('cartProceedCheckoutBtn');
+    const continueBtn = document.getElementById('cartContinueOrderBtn');
+    const directBtn = document.getElementById('cartDirectWaBtn');
+
     if (items.length === 0) {
-      const continueBtn = document.getElementById('cartContinueOrderBtn');
-      const directBtn = document.getElementById('cartDirectWaBtn');
+      if (proceedBtn) proceedBtn.disabled = true;
       if (continueBtn) continueBtn.disabled = true;
       if (directBtn) directBtn.disabled = true;
       container.innerHTML = `
@@ -740,32 +824,37 @@ window.GravoraCart = {
       return;
     }
 
-    const continueBtn = document.getElementById('cartContinueOrderBtn');
-    const directBtn = document.getElementById('cartDirectWaBtn');
-    if (continueBtn) continueBtn.disabled = false;
-    if (directBtn) directBtn.disabled = false;
+    const audit = this.getPriceAudit();
+    const blocked = audit.hasChanges || audit.hasUnavailable;
+    if (proceedBtn) proceedBtn.disabled = blocked;
+    if (continueBtn) continueBtn.disabled = blocked;
+    if (directBtn) directBtn.disabled = blocked;
     if (footer) footer.style.display = 'flex';
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";
 
-    container.innerHTML = items.map((item, idx) => {
+    let auditBannerHtml = '';
+    if (audit.hasChanges || audit.hasUnavailable) {
+      auditBannerHtml = `
+        <div class="drawer-price-audit-banner" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 0.8125rem; color: #78350f;">
+          ${audit.hasChanges ? `
+            <div style="font-weight: 700; margin-bottom: 4px;">Catalog prices have changed</div>
+            <div style="margin-bottom: 8px;">Saved subtotal: <strong>₹${audit.savedSubtotal}</strong> → Current subtotal: <strong>₹${audit.authoritativeSubtotal}</strong>. Confirm updated prices to proceed to checkout.</div>
+            <button type="button" id="cartConfirmPricesBtn" class="btn btn-primary btn-sm" onclick="GravoraCart.confirmUpdatedPrices()">Confirm Updated Prices</button>
+          ` : ''}
+          ${audit.hasUnavailable ? `<div style="margin-top: ${audit.hasChanges ? '8px' : '0'}; font-weight: 600; color: #b91c1c;">Some items in your cart are no longer available. Please remove them to continue.</div>` : ''}
+        </div>
+      `;
+    }
+
+    container.innerHTML = auditBannerHtml + items.map((item, idx) => {
       const customEntries = Object.values(item.customization || {}).filter(v => v);
-      const liveProd = (window.GRAVORA_PRODUCTS || []).find(p => p.id === item.productId || p.slug === item.slug);
+      const entry = audit.entries[idx] || { status: 'ok', changed: false, savedUnit: item.unitPrice, currentUnit: item.unitPrice };
       let priceNotice = '';
-      if (liveProd && window.GravoraConfigurator) {
-        const liveVar = (liveProd.variants || []).find(v => v.id === item.variantId) || liveProd.variants?.[0] || null;
-        const livePricing = window.GravoraConfigurator.calculatePricing(liveProd, {
-          variant: liveVar,
-          assembly: item.assembly,
-          options: item.options || {},
-          customization: item.customization || {},
-          quantity: item.quantity
-        });
-        if (livePricing.unitPrice !== item.unitPrice) {
-          priceNotice = `<div style="font-size: 0.6875rem; color: #b45309; font-weight: 600; margin-top: 2px;">Catalog price updated to ₹${livePricing.unitPrice}</div>`;
-        }
-      } else if (Array.isArray(window.GRAVORA_PRODUCTS) && window.GRAVORA_PRODUCTS.length > 0 && !liveProd) {
-        priceNotice = `<div style="font-size: 0.6875rem; color: #dc2626; font-weight: 600; margin-top: 2px;">Configuration no longer available</div>`;
+      if (entry.changed) {
+        priceNotice = `<div style="font-size: 0.75rem; color: #b45309; font-weight: 700; margin-top: 3px;">Price updated: Saved ₹${entry.savedUnit} → Current ₹${entry.currentUnit}</div>`;
+      } else if (entry.status === 'unavailable') {
+        priceNotice = `<div style="font-size: 0.75rem; color: #dc2626; font-weight: 700; margin-top: 3px;">Configuration no longer available</div>`;
       }
 
       return `

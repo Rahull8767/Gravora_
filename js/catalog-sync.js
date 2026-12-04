@@ -50,7 +50,7 @@
     const isConfigurable = window.GravoraConfigurator
       ? window.GravoraConfigurator.isConfigurableProduct(p)
       : Boolean((p.variants && p.variants.length > 0) || p.isPersonalizable || p.assemblyConfig?.enabled || (p.optionGroups && p.optionGroups.length > 0));
-    const ctaLabel = isConfigurable ? 'Personalise' : 'Add to Cart';
+    const ctaLabel = isConfigurable ? 'Choose Options' : 'Add to Cart';
 
     return `
       <article class="product-card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}" data-family="${escapeHtml(p.familyId || '')}" data-material="${escapeHtml(p.materialCategory || 'wood')}" data-price="${getStartingPrice(p)}" data-personalizable="${p.isPersonalizable ? 'true' : 'false'}" data-concept="false">
@@ -120,7 +120,7 @@
         const isConfigurable = window.GravoraConfigurator
           ? window.GravoraConfigurator.isConfigurableProduct(p)
           : Boolean((p.variants && p.variants.length > 0) || p.isPersonalizable || p.assemblyConfig?.enabled || (p.optionGroups && p.optionGroups.length > 0));
-        ctaBtn.textContent = isConfigurable ? 'Personalise' : 'Add to Cart';
+        ctaBtn.textContent = isConfigurable ? 'Choose Options' : 'Add to Cart';
       }
 
       // Update primary image if changed (e.g. cloud upload or re-ordered primary photo)
@@ -174,7 +174,7 @@
 
   function applyLiveCatalog(rawProducts) {
     if (!Array.isArray(rawProducts) || rawProducts.length === 0) return;
-    const products = rawProducts.filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft');
+    const products = rawProducts.filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft' && p.slug !== '3d-toy-truck' && Number(p.price) > 0);
     if (products.length === 0) return;
 
     // Preserve bundled V3 metadata when cloud catalog_state still holds an older V2 record

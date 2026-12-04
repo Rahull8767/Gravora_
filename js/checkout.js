@@ -12,6 +12,7 @@
   let checkoutItems = [];
   let currentStep = 'form'; // 'form' | 'review'
   let verifiedEstimate = null;
+  let priceChangePendingConfirmation = false;
 
   const PIN_REGION_HINTS = [
     { prefix: '440', city: 'Nagpur', state: 'Maharashtra' },
@@ -61,33 +62,86 @@
   function revalidateItemsAgainstCatalog() {
     const products = window.GRAVORA_PRODUCTS || [];
     const cfg = window.GravoraConfigurator;
-    let priceChangedWarning = false;
+    const changedItems = [];
 
     checkoutItems = checkoutItems.map(item => {
       const prod = products.find(p => p.id === item.productId || p.slug === item.slug);
       if (!prod || !cfg) return item;
       const variant = (prod.variants || []).find(v => v.id === item.variantId) || prod.variants?.[0] || null;
+      const qty = Math.max(1, Number(item.quantity) || 1);
       const pricing = cfg.calculatePricing(prod, {
         variant,
         assembly: item.assembly,
         options: item.options || {},
         customization: item.customization || {},
-        quantity: item.quantity
+        quantity: qty
       });
-      if (pricing.unitPrice !== item.unitPrice) {
-        priceChangedWarning = true;
+      const authUnit = pricing.unitPrice;
+      const authLine = pricing.lineTotal ?? pricing.totalPrice ?? (authUnit * qty);
+      const changed = authUnit !== item.unitPrice || authLine !== item.lineTotal;
+      if (changed) {
+        changedItems.push({
+          name: item.name,
+          savedUnit: item.unitPrice,
+          currentUnit: authUnit
+        });
       }
       return Object.assign({}, item, {
-        unitPrice: pricing.unitPrice,
-        lineTotal: pricing.totalPrice,
+        authoritativeUnitPrice: authUnit,
+        authoritativeLineTotal: authLine,
+        priceChanged: changed,
         extraPrepDays: pricing.extraPrepDays || item.extraPrepDays || 0
       });
     });
 
+    priceChangePendingConfirmation = changedItems.length > 0;
     const noticeEl = document.getElementById('checkoutPriceNotice');
     if (noticeEl) {
-      noticeEl.style.display = priceChangedWarning ? 'block' : 'none';
+      if (priceChangePendingConfirmation) {
+        const savedSub = checkoutItems.reduce((s, i) => s + (i.lineTotal || 0), 0);
+        const authSub = checkoutItems.reduce((s, i) => s + (i.authoritativeLineTotal || i.lineTotal || 0), 0);
+        noticeEl.innerHTML = `
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div>
+              <strong>Catalog prices have changed:</strong>
+              ${changedItems.map(c => `${c.name} (Saved ₹${c.savedUnit} → Current ₹${c.currentUnit})`).join(' · ')}.
+              Subtotal: <strong>₹${savedSub} → ₹${authSub}</strong>.
+            </div>
+            <button type="button" id="checkoutConfirmPricesBtn" class="btn btn-primary btn-sm" onclick="GravoraCheckout.confirmUpdatedPrices()">Confirm Updated Prices</button>
+          </div>
+        `;
+        noticeEl.style.display = 'block';
+      } else {
+        noticeEl.style.display = 'none';
+      }
     }
+  }
+
+  function confirmUpdatedPrices() {
+    checkoutItems = checkoutItems.map(item => {
+      if (!item.priceChanged) return item;
+      const unit = item.authoritativeUnitPrice ?? item.unitPrice;
+      const line = item.authoritativeLineTotal ?? (unit * (item.quantity || 1));
+      return Object.assign({}, item, {
+        unitPrice: unit,
+        lineTotal: line,
+        priceChanged: false
+      });
+    });
+    if (checkoutMode !== 'buynow' && window.GravoraCart && typeof window.GravoraCart.confirmUpdatedPrices === 'function') {
+      window.GravoraCart.confirmUpdatedPrices();
+    } else if (checkoutMode === 'buynow') {
+      try {
+        if (checkoutItems[0]) {
+          sessionStorage.setItem('gravora_buy_now_item', JSON.stringify(checkoutItems[0]));
+        }
+      } catch (e) {}
+    }
+    priceChangePendingConfirmation = false;
+    const noticeEl = document.getElementById('checkoutPriceNotice');
+    if (noticeEl) noticeEl.style.display = 'none';
+    renderOrderSummary();
+    window.GravoraApp?.showToast('Updated catalog prices confirmed.');
   }
 
   function getMaxExtraPrepDays() {
@@ -279,6 +333,18 @@
     const errBox = document.getElementById('checkoutFormError');
     if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
 
+    revalidateItemsAgainstCatalog();
+    if (priceChangePendingConfirmation) {
+      const msg = 'Please confirm the updated catalog prices at the top before reviewing your order.';
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+      window.GravoraApp?.showToast(msg);
+      document.getElementById('checkoutPriceNotice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     const v = getFormValues();
     const check = validateCheckoutForm(v);
     if (!check.valid) {
@@ -391,6 +457,15 @@
   }
 
   function confirmOrderViaWhatsApp() {
+    revalidateItemsAgainstCatalog();
+    if (priceChangePendingConfirmation) {
+      renderOrderSummary();
+      window.GravoraApp?.showToast('Catalog prices changed. Please confirm updated prices before sending your order.');
+      editCheckoutInfo();
+      document.getElementById('checkoutPriceNotice')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     const v = getFormValues();
     const check = validateCheckoutForm(v);
     if (!check.valid) {
@@ -462,6 +537,7 @@
     reviewOrder: handleReviewOrderSubmit,
     editCheckoutInfo,
     confirmOrderViaWhatsApp,
+    confirmUpdatedPrices,
     buildStructuredWhatsAppMessage
   };
 })();

@@ -48,19 +48,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
-  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v25">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v25">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261204_v22"></script>
-  <script src="js/cart.js?v=20261204_v22"></script>
-  <script src="js/wishlist.js?v=20261204_v22"></script>
-  <script src="js/delivery.js?v=20261204_v22"></script>
-  <script src="js/app.js?v=20261204_v22"></script>
-  <script src="js/configurator.js?v=20261204_v22"></script>
+  <script src="data/products.js?v=20261204_v25"></script>
+  <script src="js/cart.js?v=20261204_v25"></script>
+  <script src="js/wishlist.js?v=20261204_v25"></script>
+  <script src="js/delivery.js?v=20261204_v25"></script>
+  <script src="js/app.js?v=20261204_v25"></script>
+  <script src="js/configurator.js?v=20261204_v25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261204_v22"></script>
-  <script src="js/catalog-sync.js?v=20261204_v22"></script>
-  <script src="js/reviews.js?v=20261204_v22"></script>
+  <script src="js/supabase-config.js?v=20261204_v25"></script>
+  <script src="js/catalog-sync.js?v=20261204_v25"></script>
+  <script src="js/reviews.js?v=20261204_v25"></script>
 </head>
 <body>
   
@@ -366,7 +366,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-001'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -393,7 +393,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-002'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -420,7 +420,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-004'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -447,7 +447,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-005'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -474,7 +474,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-006'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -501,7 +501,7 @@
         </div>
         <div class="card-actions">
           <button class="btn btn-primary btn-sm btn-add-cart" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.id === 'GRV-007'))">
-            Personalise
+            Choose Options
           </button>
         </div>
       </div>
@@ -853,11 +853,8 @@
         <div class="drawer-delivery-note">
           No online payment on the website. We'll confirm the final price, shipping and payment on WhatsApp.
         </div>
-        <button id="cartDirectWaBtn" class="btn btn-whatsapp btn-block" onclick="GravoraCart.orderDirectFromCart()">
-          Order on WhatsApp ↗
-        </button>
-        <button id="cartContinueOrderBtn" class="btn btn-secondary btn-block btn-sm" onclick="GravoraCart.proceedToCheckout()">
-          Checkout with address →
+        <button id="cartProceedCheckoutBtn" class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
+          Proceed to Checkout →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
           Continue Shopping
