@@ -903,7 +903,7 @@
             <a href="#customerReviewsSection" class="pdp-top-rating-link">
               ${this.renderStarsHtml(metrics.average, 15)}
               <span class="pdp-top-rating-num">${metrics.average}</span>
-              <span class="pdp-top-rating-count">(${metrics.count} customer ratings)</span>
+              <span class="pdp-top-rating-count">(${metrics.count} ${metrics.count === 1 ? 'rating' : 'ratings'})</span>
               ${metrics.verifiedCount > 0 ? `<span class="pdp-top-rating-badge">✓ Verified Buyer Feedback</span>` : ''}
             </a>
           `;
@@ -1137,7 +1137,7 @@
               </div>
             </div>
             <div class="home-reviews-empty-compact">
-              <p>No reviews yet. Be the first to share your experience with Gravora.</p>
+              <p>No reviews yet. Ordered from us? Be the first to share your experience.</p>
               <button class="btn btn-primary btn-sm" onclick="GravoraReviews.openModal(null)">Write a Review</button>
             </div>
           </div>

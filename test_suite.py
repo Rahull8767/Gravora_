@@ -25,7 +25,8 @@ print(f'Checked {len(products)} products and all their images.')
 print('\n=== 2. CHECKING GENERATED HTML FILES & RELATIVE LINKS ===')
 html_files = ['index.html', '404.html', 'products/index.html']
 for p in products:
-    html_files.append(f'products/{p["slug"]}/index.html')
+    if p.get('publishStatus') != 'draft' and p.get('status') != 'draft':
+        html_files.append(f'products/{p["slug"]}/index.html')
 
 for hf in html_files:
     if not os.path.exists(hf):

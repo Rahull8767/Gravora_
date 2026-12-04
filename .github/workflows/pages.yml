@@ -1,0 +1,49 @@
+name: Deploy Gravora Storefront to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assemble clean public storefront (_site)
+        run: |
+          mkdir -p _site/data
+          cp index.html 404.html checkout.html robots.txt _site/
+          [ -f sitemap.xml ] && cp sitemap.xml _site/ || true
+          [ -f site.webmanifest ] && cp site.webmanifest _site/ || true
+          cp -r css js admin products _site/
+          for dir in policies how-to-order custom-orders contact track; do
+            [ -d "$dir" ] && cp -r "$dir" _site/ || true
+          done
+          cp data/products.js data/products.json _site/data/
+          [ -f data/image-webp-map.json ] && cp data/image-webp-map.json _site/data/ || true
+          mkdir -p _site/assets
+          rsync -av --exclude='originals/' assets/ _site/assets/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

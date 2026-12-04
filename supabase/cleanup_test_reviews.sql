@@ -11,13 +11,17 @@ SELECT * FROM public.reviews;
 DELETE FROM public.reviews 
 WHERE 
     LOWER(customer_name) LIKE '%test%'
+    OR LOWER(customer_name) LIKE '%tesing%'
     OR LOWER(customer_name) LIKE '%demo%'
     OR LOWER(customer_name) LIKE '%sample%'
     OR LOWER(customer_name) = 't'
     OR LOWER(headline) LIKE '%test%'
+    OR LOWER(headline) LIKE '%tesing%'
     OR LOWER(headline) LIKE '%hjntjnhj%'
     OR LOWER(headline) LIKE '%22was good%'
     OR LOWER(comment) LIKE '%test%'
+    OR LOWER(comment) LIKE '%tesing%'
+    OR LOWER(comment) LIKE '%handsome hai%'
     OR LOWER(comment) LIKE '%ytjntnj%'
     OR LOWER(comment) LIKE '%good producttt%'
     OR LOWER(comment) LIKE '%nicee ll loved it%';

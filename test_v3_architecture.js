@@ -25,7 +25,7 @@ assert(Array.isArray(families) && families.length >= 4, 'Catalog must define at 
   assert(families.some(f => f.id === fid), `Missing expected family: ${fid}`);
 });
 
-assert.strictEqual(products.length, 20, 'Catalog must preserve all 20 existing products');
+assert.strictEqual(products.length, 24, 'Catalog must contain 20 published + 4 draft keychain products');
 products.forEach(p => {
   assert(!p.priceNote, `Product ${p.id} should not carry stale priceNote`);
   (p.variants || []).forEach(v => {
@@ -217,7 +217,7 @@ assert(checkoutHtml.includes('Confirm Order via WhatsApp'), 'checkout.html must 
 const checkoutJs = read('js/checkout.js');
 assert(checkoutJs.includes("checkoutMode === 'buynow'"), 'checkout.js must support buynow mode');
 assert(checkoutJs.includes('extraPrepDays'), 'checkout.js must factor assembly extraPrepDays into delivery estimates');
-assert(checkoutJs.includes('917447444973') && checkoutJs.includes('https://wa.me/${whatsappNum}?text='), 'checkout.js must target official WhatsApp order endpoint');
+assert(checkoutJs.includes("buildWhatsAppLink('message'") && checkoutJs.includes('917447444973'), 'checkout.js must target official WhatsApp order endpoint');
 console.log('✔ [PASS] Test 4: Dedicated checkout.html and js/checkout.js order & delivery logic verified.');
 
 // ---------------------------------------------------------------------------
@@ -237,7 +237,7 @@ const roadsterHtml = read('products/3d-wooden-vintage-roadster-kit/index.html');
   'pdpHowItWorksBlock',
   'pdp-accordions',
   'Add to Cart',
-  'Buy Now'
+  'Order on WhatsApp'
 ].forEach(token => {
   assert(roadsterHtml.includes(token), `Generated PDP missing V3 element: ${token}`);
 });
@@ -250,7 +250,7 @@ console.log('✔ [PASS] Test 5: PDP 2-column sticky layout, mobile unsticking CS
 const catalogHtml = read('products/index.html');
 assert(catalogHtml.includes('familyFilterBar'), 'Catalog page must include #familyFilterBar');
 assert(catalogHtml.includes('selectCatalogFamily'), 'Catalog page must wire selectCatalogFamily');
-assert(catalogHtml.includes('Choose Options'), 'Configurable product cards must display Choose Options');
+assert(catalogHtml.includes('Personalise'), 'Configurable product cards must display Personalise');
 console.log('✔ [PASS] Test 6: Catalog family filter bar and smart Choose Options / Add to Cart CTAs verified.');
 
 // ---------------------------------------------------------------------------

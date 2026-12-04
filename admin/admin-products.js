@@ -49,7 +49,12 @@
       currentProducts = data?.products && Array.isArray(data.products)
         ? data.products
         : JSON.parse(JSON.stringify(bundled));
-      currentProducts.forEach(product => { delete product.priceNote; });
+      currentProducts = currentProducts.map(product => {
+        delete product.priceNote;
+        return window.GravoraProductSchema
+          ? window.GravoraProductSchema.normalizeProduct(product, currentProducts)
+          : product;
+      });
       catalogReady = true;
       window.GRAVORA_PRODUCTS = currentProducts;
       populateCatalogFilterDropdowns();
@@ -237,7 +242,11 @@
 
           <div class="prod-row-info">
             <div class="prod-row-top-tags">
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <input type="checkbox" class="bulk-prod-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--admin-bronze);">
+              </label>
               <span class="badge-sku">${p.id}</span>
+              ${(p.publishStatus === 'draft' || p.status === 'draft') ? '<span class="badge-mat" style="background:#fee2e2; color:#991b1b;">📝 DRAFT</span>' : '<span class="badge-mat" style="background:#dcfce7; color:#166534;">● PUBLISHED</span>'}
               <span class="badge-status ${p.status ? p.status.toLowerCase().replace(/\\s+/g, '-') : 'ready'}">${escapeHtml(p.status || 'Ready to Ship')}</span>
               <span class="badge-mat">${escapeHtml(p.materialCategory ? p.materialCategory.toUpperCase() : 'WOOD')}</span>
               ${p.featured ? '<span class="badge-mat" style="background: #fef3c7; color: #92400e;">★ Featured</span>' : ''}
@@ -541,6 +550,8 @@
     sel.value = selectedId || '';
   }
 
+  let createAutofillExtras = { optionGroups: [], personalizationFields: [], specifications: {} };
+
   function onFamilySelectChange(mode) {
     const sel = document.getElementById(mode === 'new' ? 'newProdFamilySelect' : 'editProdFamilySelect');
     const wrap = document.getElementById(mode === 'new' ? 'newProdNewFamilyWrap' : 'editProdNewFamilyWrap');
@@ -555,10 +566,57 @@
         } else if (sel.value === '__new__') {
           preview.innerHTML = 'Creates a new Product Family filter and "Choose Model" group.';
         } else {
-          const siblings = currentProducts.filter(p => p.familyId === sel.value).map(p => escapeHtml(p.modelName || p.name));
+          const familyMatches = currentProducts.filter(p => p.familyId === sel.value);
+          const siblings = familyMatches.map(p => escapeHtml(p.modelName || p.name));
           preview.innerHTML = siblings.length
             ? `Will appear in <b>"Choose Model:"</b> switcher alongside: <b>${siblings.join(', ')}</b>.`
             : `Will appear under the <b>${escapeHtml(sel.options[sel.selectedIndex]?.text || sel.value)}</b> family filter.`;
+
+          // Auto-fill from reference product in this family (never overwriting Edited fields, name, slug, id, images, or price)
+          const ref = familyMatches.find(p => p.publishStatus !== 'draft' && p.status !== 'draft') || familyMatches[0];
+          if (ref) {
+            const srcs = window.GravoraAdminPresets?.getFieldSources?.() || {};
+            const setIfAuto = (key, inputId, val) => {
+              if (srcs[key] === 'edited' || val === undefined || val === null || val === '') return;
+              const el = document.getElementById(inputId);
+              if (el) el.value = val;
+            };
+            setIfAuto('category', 'newProdCategory', ref.category);
+            setIfAuto('materialCategory', 'newProdMaterialCategory', ref.materialCategory);
+            setIfAuto('material', 'newProdMaterialDetails', ref.material);
+            setIfAuto('dimensions', 'newProdDimensions', ref.dimensions);
+            setIfAuto('manufacturingDays', 'newProdMfgDays', ref.manufacturingDays || 2);
+            setIfAuto('shortDescription', 'newProdShortDesc', ref.shortDescription);
+            setIfAuto('description', 'newProdDescription', ref.description);
+            setIfAuto('laserDetails', 'newProdLaserDetails', ref.laserDetails);
+            setIfAuto('careInstructions', 'newProdCareInstructions', ref.careInstructions);
+            setIfAuto('deliveryInfo', 'newProdDeliveryInfo', ref.deliveryInfo);
+            if (Array.isArray(ref.tags) && ref.tags.length && srcs.tags !== 'edited') {
+              setInputValue('newProdTags', ref.tags.join(', '));
+            }
+            if (ref.assemblyConfig?.enabled) {
+              const asmCb = document.getElementById('newProdAssemblyEnabled');
+              if (asmCb) {
+                asmCb.checked = true;
+                toggleCreateAssemblyEditor();
+                setInputValue('newAssemblyPricingMode', ref.assemblyConfig.pricingMode || 'fixed_charge');
+                setInputValue('newAssemblyChargeOrFull', ref.assemblyConfig.assembledCharge ?? ref.assemblyConfig.assemblyCharge ?? 150);
+                setInputValue('newAssemblyPrepDays', ref.assemblyConfig.extraPrepDays ?? 2);
+                setInputValue('newAssemblyPieces', ref.assemblyConfig.pieces || '');
+                setInputValue('newAssemblyTime', ref.assemblyConfig.duration || ref.assemblyConfig.buildTime || '');
+                setInputValue('newAssemblyDifficulty', ref.assemblyConfig.difficulty || 'Beginner');
+              }
+            }
+            const persCb = document.getElementById('newProdPersonalizable');
+            if (persCb) persCb.checked = !!ref.isPersonalizable;
+            createAutofillExtras = {
+              optionGroups: JSON.parse(JSON.stringify(ref.optionGroups || [])),
+              personalizationFields: JSON.parse(JSON.stringify(ref.personalizationFields || [])),
+              specifications: JSON.parse(JSON.stringify(ref.specifications || {}))
+            };
+            window.GravoraAdminPresets?.updateCreateAutoMetadata?.();
+            showProductToast(`Auto-filled fields from "${ref.familyName || ref.familyId}" reference model.`);
+          }
         }
       }
     }
@@ -927,6 +985,14 @@
 
     const modal = document.getElementById('productCreateModal');
     if (modal) modal.style.display = 'flex';
+    window.GravoraAdminPresets?.resetCreateSources();
+    window.GravoraAdminPresets?.updateCreateAutoMetadata();
+  }
+
+  let pendingCreatePublishStatus = 'published';
+  function submitCreateWithStatus(pubStatus) {
+    pendingCreatePublishStatus = pubStatus === 'draft' ? 'draft' : 'published';
+    document.getElementById('productCreateForm')?.requestSubmit();
   }
 
   function closeCreateProductModal() {
@@ -936,12 +1002,29 @@
 
   async function handleCreateNewProduct(e) {
     e.preventDefault();
+    const pubStatus = pendingCreatePublishStatus || 'published';
+    pendingCreatePublishStatus = 'published';
+
+    if (pubStatus === 'published' && window.GravoraAdminPresets?.validatePrePublish) {
+      const missing = window.GravoraAdminPresets.validatePrePublish();
+      if (missing.length > 0) {
+        alert(`Pre-publish checklist incomplete:\n• ${missing.join('\n• ')}\n\nUse "Save as Draft" to save incomplete products.`);
+        return;
+      }
+    }
+
     const name = document.getElementById('newProdName').value.trim();
     const id = document.getElementById('newProdId').value.trim();
     const category = document.getElementById('newProdCategory').value.trim();
     const materialCategory = document.getElementById('newProdMaterialCategory').value.trim();
-    const material = document.getElementById('newProdMaterialDetails').value.trim() || 'Natural Handcrafted Wood & Laser Engraved';
-    const price = parseInt(document.getElementById('newProdPrice').value, 10) || 299;
+    const material = document.getElementById('newProdMaterialDetails').value.trim();
+    const dimensions = (document.getElementById('newProdDimensions')?.value || '').trim();
+    const laserDetails = (document.getElementById('newProdLaserDetails')?.value || '').trim();
+    const careInstructions = (document.getElementById('newProdCareInstructions')?.value || '').trim();
+    const deliveryInfo = (document.getElementById('newProdDeliveryInfo')?.value || '').trim();
+    const rawTags = (document.getElementById('newProdTags')?.value || '').trim();
+    const tags = rawTags ? rawTags.split(',').map(t => t.trim()).filter(Boolean) : [];
+    const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
 
     const status = document.getElementById('newProdStatus').value.trim() || 'Ready to Ship';
     const shortDescription = document.getElementById('newProdShortDesc').value.trim();
@@ -959,7 +1042,8 @@
       return;
     }
 
-    const slug = name.toLowerCase()
+    const customSlug = (document.getElementById('newProdSlug')?.value || '').trim();
+    const slug = customSlug || name.toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
@@ -987,7 +1071,7 @@
       });
     }
 
-    const newProduct = {
+    const rawNewProduct = {
       id: id,
       name: name,
       slug: slug,
@@ -995,22 +1079,30 @@
       categories: [category],
       materialCategory: materialCategory,
       material: material,
-      shortDescription: shortDescription || `${name} — handcrafted with precision laser engraving.`,
-      description: description || `Experience premium personalized gifting with Gravora's ${name}. Cut, finished, and hand-inspected in our workshop.`,
+      shortDescription: shortDescription,
+      description: description,
       price: price,
       currency: "INR",
-      dimensions: "Approx. 120 × 50 × 6 mm",
-      laserDetails: "Precision laser cut & engraved on Falcon A1C 10W Diode Laser.",
+      dimensions: dimensions,
+      laserDetails: laserDetails,
+      careInstructions: careInstructions,
+      deliveryInfo: deliveryInfo,
       status: status || "Available to Order",
-      statusNote: `${status || "Available to Order"} — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.`,
+      publishStatus: pubStatus,
+      seoTitle: (document.getElementById('newProdSeoTitle')?.value || '').trim(),
+      seoDescription: (document.getElementById('newProdSeoDesc')?.value || '').trim(),
+      presetRefs: window.GravoraAdminPresets?.getPresetRefs?.() || {},
+      fieldSources: window.GravoraAdminPresets?.getFieldSources?.() || {},
       isConcept: false,
       isPersonalizable: isPersonalizable,
+      personalizationFields: createAutofillExtras.personalizationFields || [],
       familyId: fam.familyId,
       familyName: fam.familyName,
       modelName: modelName || name,
       manufacturingDays: mfgDays,
       assemblyConfig: newAsmConfig,
-      optionGroups: [],
+      optionGroups: createAutofillExtras.optionGroups || [],
+      specifications: createAutofillExtras.specifications || {},
       variants: [
         {
           id: 'design_1',
@@ -1021,8 +1113,12 @@
       ],
       images: images,
       featured: isFeatured,
-      tags: [category, "Handcrafted", "Personalized Gift"]
+      tags: tags
     };
+    const newProduct = window.GravoraProductSchema
+      ? window.GravoraProductSchema.normalizeProduct(rawNewProduct, currentProducts)
+      : rawNewProduct;
+    createAutofillExtras = { optionGroups: [], personalizationFields: [], specifications: {} };
 
     currentProducts.unshift(newProduct);
 
@@ -1059,9 +1155,9 @@
     const blob = await response.blob();
     const bucketName = window.GRAVORA_SUPABASE_CONFIG?.catalogBucket || 'catalog-images';
     const safeName = cleanFilename.replace(/[^A-Za-z0-9_-]/g, '_').replace(/\.[^.]+$/, '');
-    const storagePath = `catalog/${safeName}.jpg`;
+    const storagePath = `catalog/${safeName}.webp`;
     const { data, error } = await supabase.storage.from(bucketName).upload(storagePath, blob, {
-      contentType: 'image/jpeg', cacheControl: '3600', upsert: true
+      contentType: 'image/webp', cacheControl: '3600', upsert: true
     });
     if (error || !data) throw new Error(error?.message || 'Catalog image upload was not confirmed.');
     return supabase.storage.from(bucketName).getPublicUrl(storagePath).data.publicUrl;
@@ -1139,8 +1235,8 @@
     showProductToast('📥 Catalog JSON exported successfully!');
   };
 
-  // Canvas Image Compression Helper
-  function compressPhoto(file, maxWidth = 1200, maxHeight = 1200, quality = 0.85) {
+  // Canvas Image Compression Helper (max 1600px WebP, <200 KB target)
+  function compressPhoto(file, maxWidth = 1600, maxHeight = 1600, quality = 0.82) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1162,7 +1258,12 @@
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          let q = quality;
+          let dataUrl = canvas.toDataURL('image/webp', q);
+          while (dataUrl.length > 270000 && q > 0.45) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL('image/webp', q);
+          }
           resolve({ dataUrl, width, height });
         };
         img.onerror = () => reject(new Error('Image decode error'));
@@ -1171,6 +1272,58 @@
       reader.onerror = () => reject(new Error('File read error'));
       reader.readAsDataURL(file);
     });
+  }
+
+  function getSelectedBulkIds() {
+    return Array.from(document.querySelectorAll('.bulk-prod-checkbox:checked')).map(cb => cb.value);
+  }
+
+  async function bulkSetPublishStatus(pubStatus) {
+    const ids = getSelectedBulkIds();
+    if (ids.length === 0) { alert('Select at least one product first.'); return; }
+    currentProducts.forEach(p => {
+      if (ids.includes(p.id)) p.publishStatus = pubStatus;
+    });
+    if (!await saveCatalogChanges()) return;
+    renderProductsList();
+    showProductToast(`Updated ${ids.length} product(s) to ${pubStatus}.`);
+  }
+
+  async function bulkApplyMaterialPreset() {
+    const ids = getSelectedBulkIds();
+    const matId = document.getElementById('bulkMaterialSelect')?.value;
+    if (ids.length === 0 || !matId) { alert('Select products and a material preset.'); return; }
+    const mat = window.GravoraAdminPresets?.getAllPresets()?.materials?.find(m => m.id === matId);
+    if (!mat) return;
+    currentProducts.forEach(p => {
+      if (ids.includes(p.id)) {
+        if (mat.data?.material) p.material = mat.data.material;
+        if (mat.data?.materialCategory) p.materialCategory = mat.data.materialCategory;
+        p.presetRefs = Object.assign({}, p.presetRefs || {}, { material: matId });
+      }
+    });
+    if (!await saveCatalogChanges()) return;
+    renderProductsList();
+    showProductToast(`Applied "${mat.name}" to ${ids.length} product(s).`);
+  }
+
+  async function bulkDuplicateSelected() {
+    const ids = getSelectedBulkIds();
+    if (ids.length === 0) { alert('Select at least one product to duplicate.'); return; }
+    ids.forEach(id => {
+      const src = currentProducts.find(p => p.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = `GRV-${Date.now().toString().slice(-4)}`;
+      copy.name = `${src.name} (Copy)`;
+      copy.slug = `${src.slug}-copy-${Date.now().toString().slice(-3)}`;
+      copy.publishStatus = 'draft';
+      currentProducts.unshift(copy);
+    });
+    if (!await saveCatalogChanges()) return;
+    updateCatalogKpiStats();
+    renderProductsList();
+    showProductToast(`Duplicated ${ids.length} product(s) as drafts.`);
   }
 
   // Helpers
@@ -1204,25 +1357,27 @@
     }, 2800);
   }
 
-  // Primary View Switcher between Reviews and Catalog
+  // Primary View Switcher between Reviews, Catalog, Presets, and Orders
   window.switchAdminMainView = function(viewName) {
-    const reviewsView = document.getElementById('reviewsView');
-    const productsView = document.getElementById('productsView');
-    const btnReviews = document.getElementById('viewSwitchReviews');
-    const btnProducts = document.getElementById('viewSwitchProducts');
-
-    if (viewName === 'products') {
-      if (reviewsView) reviewsView.style.display = 'none';
-      if (productsView) productsView.style.display = 'block';
-      if (btnReviews) btnReviews.classList.remove('active');
-      if (btnProducts) btnProducts.classList.add('active');
-      renderProductsList();
-    } else {
-      if (reviewsView) reviewsView.style.display = 'block';
-      if (productsView) productsView.style.display = 'none';
-      if (btnReviews) btnReviews.classList.add('active');
-      if (btnProducts) btnProducts.classList.remove('active');
-    }
+    const views = {
+      reviews: document.getElementById('reviewsView'),
+      products: document.getElementById('productsView'),
+      presets: document.getElementById('presetsView'),
+      orders: document.getElementById('ordersView')
+    };
+    const btns = {
+      reviews: document.getElementById('viewSwitchReviews'),
+      products: document.getElementById('viewSwitchProducts'),
+      presets: document.getElementById('viewSwitchPresets'),
+      orders: document.getElementById('viewSwitchOrders')
+    };
+    Object.keys(views).forEach(k => {
+      if (views[k]) views[k].style.display = k === viewName ? 'block' : 'none';
+      if (btns[k]) btns[k].classList.toggle('active', k === viewName);
+    });
+    if (viewName === 'products') renderProductsList();
+    if (viewName === 'presets') window.GravoraAdminPresets?.loadPresets();
+    if (viewName === 'orders') window.GravoraAdminOrders?.loadOrders();
   };
 
   // Public exports for HTML button hooks
@@ -1266,7 +1421,16 @@
     updateOptionGroupField: updateOptionGroupField,
     addOptionChoice: addOptionChoice,
     deleteOptionChoice: deleteOptionChoice,
-    updateOptionChoiceField: updateOptionChoiceField
+    updateOptionChoiceField: updateOptionChoiceField,
+    submitCreateWithStatus: submitCreateWithStatus,
+    bulkSetPublishStatus: bulkSetPublishStatus,
+    bulkApplyMaterialPreset: bulkApplyMaterialPreset,
+    bulkDuplicateSelected: bulkDuplicateSelected,
+    showToast: showProductToast,
+    saveCatalogExternal: async function(updatedList) {
+      currentProducts = updatedList;
+      return saveCatalogChanges();
+    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -219,6 +219,131 @@ window.GravoraCart = {
     this.openQuickOptionModal(product);
   },
 
+  generateOrderRef: function() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    return `GRV-ORD-${y}${m}${d}-${rand}`;
+  },
+
+  orderDirectProductOnWhatsApp: function(product, state) {
+    if (!product) return;
+    const cfg = window.GravoraConfigurator;
+    const qty = Math.min(50, Math.max(1, Math.floor(Number(state?.quantity)) || 1));
+    const pricing = cfg
+      ? cfg.calculatePricing(product, state)
+      : { unitPrice: (Number(product.price) || 0) + (Number(state?.variant?.priceOffset) || 0), totalPrice: ((Number(product.price) || 0) + (Number(state?.variant?.priceOffset) || 0)) * qty };
+
+    const orderRef = this.generateOrderRef();
+    const modelLabel = product.modelName || product.name;
+    const variantLabel = state?.variant ? (cfg ? cfg.cleanLabel(state.variant.name) : state.variant.name) : 'Standard';
+    const optionParts = [];
+    if (product.assemblyConfig?.enabled && state?.assembly) {
+      optionParts.push(state.assembly === 'diy' ? 'DIY Kit' : 'Fully Assembled');
+    }
+    if (cfg && typeof cfg.formatSummaryRows === 'function') {
+      cfg.formatSummaryRows(product, state).forEach(r => {
+        if (!['Model', 'Design', 'Assembly'].includes(r.label)) {
+          optionParts.push(`${r.label}: ${r.value}`);
+        }
+      });
+    }
+    const custEntries = Object.entries(state?.customization || {})
+      .filter(([, v]) => v && String(v).trim())
+      .map(([k, v]) => `${k}: ${String(v).trim()}`);
+
+    const siteUrl = window.GRAVORA_CONFIG?.siteUrl || 'https://rahull8767.github.io/Gravora_';
+    const productUrl = `${siteUrl}/products/${product.slug}/`;
+
+    const lines = [
+      "Hi GRAVORA! I'd like to order:",
+      `🛍️ ${product.name}`,
+      `• Model: ${modelLabel} • Design/Variant: ${variantLabel}${optionParts.length ? ` • Option: ${optionParts.join(', ')}` : ''}`
+    ];
+    if (custEntries.length > 0) {
+      lines.push(`• Personalisation: ${custEntries.join(', ')}`);
+    }
+    lines.push(`• Quantity: ${qty}`);
+    lines.push(`• Price: ₹${pricing.unitPrice} × ${qty} = ₹${pricing.totalPrice} (+ shipping)`);
+    lines.push(`🔗 ${productUrl}`);
+    lines.push(`Ref: ${orderRef}`);
+
+    const message = lines.join('\n');
+
+    try {
+      const sb = window.GravoraSupabase?.getClient();
+      if (sb) {
+        sb.from('order_requests').insert({
+          order_ref: orderRef,
+          customer_name: 'Direct WhatsApp Enquiry',
+          items: [{ productId: product.id, name: product.name, slug: product.slug, variantName: variantLabel, quantity: qty, unitPrice: pricing.unitPrice }],
+          estimated_subtotal: pricing.totalPrice,
+          status: 'Requested'
+        }).then(() => {}).catch(() => {});
+      }
+    } catch (_) {}
+
+    window.GravoraApp?.trackEvent?.('whatsapp_order_click', { order_ref: orderRef, value: pricing.totalPrice });
+    if (window.GravoraApp?.sendWhatsApp) {
+      window.GravoraApp.sendWhatsApp(message);
+    } else {
+      const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    }
+    window.GravoraApp?.showToast('Opening WhatsApp with your order details...');
+  },
+
+  orderDirectFromCart: function() {
+    const items = this.getItems();
+    if (items.length === 0) {
+      window.GravoraApp?.showToast('Your cart is empty.');
+      return;
+    }
+    const orderRef = this.generateOrderRef();
+    const lines = ["Hi GRAVORA! I'd like to order:", ''];
+    items.forEach((item, idx) => {
+      const optList = [];
+      if (item.assemblyLabel) optList.push(item.assemblyLabel);
+      if (Array.isArray(item.optionsSummary)) optList.push(...item.optionsSummary);
+      const custEntries = Object.entries(item.customization || {})
+        .filter(([, v]) => v && String(v).trim())
+        .map(([k, v]) => `${k}: ${String(v).trim()}`);
+      lines.push(`${idx + 1}. 🛍️ ${item.name}`);
+      lines.push(`   • Variant: ${item.variantName || 'Standard'}${optList.length ? ` • Option: ${optList.join(', ')}` : ''}`);
+      if (custEntries.length > 0) lines.push(`   • Personalisation: ${custEntries.join(', ')}`);
+      lines.push(`   • Price: ₹${item.unitPrice} × ${item.quantity} = ₹${item.lineTotal}`);
+    });
+    const subtotal = this.getSubtotal();
+    lines.push('');
+    lines.push(`Estimated Subtotal: ₹${subtotal} (+ shipping, to be confirmed)`);
+    lines.push(`Ref: ${orderRef}`);
+
+    const message = lines.join('\n');
+    try {
+      const sb = window.GravoraSupabase?.getClient();
+      if (sb) {
+        sb.from('order_requests').insert({
+          order_ref: orderRef,
+          customer_name: 'Direct Cart WhatsApp Order',
+          items: items,
+          estimated_subtotal: subtotal,
+          status: 'Requested'
+        }).then(() => {}).catch(() => {});
+      }
+    } catch (_) {}
+
+    window.GravoraApp?.trackEvent?.('whatsapp_order_click', { order_ref: orderRef, value: subtotal });
+    if (window.GravoraApp?.sendWhatsApp) {
+      window.GravoraApp.sendWhatsApp(message);
+    } else {
+      const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    }
+    this.closeDrawer();
+  },
+
   startBuyNow: function(product, variant, customization, quantity, assembly = null, options = {}, pin = '') {
     if (!product) return;
     const cfg = window.GravoraConfigurator;
@@ -534,27 +659,7 @@ window.GravoraCart = {
   },
 
   openCheckoutModal: function() {
-    const items = this.getItems();
-    if (items.length === 0) {
-      alert('Your cart is empty. Please add products to request an order.');
-      return;
-    }
-    const previewEl = document.getElementById('coSubtotalPreview');
-    if (previewEl) {
-      previewEl.textContent = `₹${this.getSubtotal()}`;
-    }
-    // Auto-populate saved delivery PIN if present
-    const savedPin = window.GravoraDelivery?.getSavedPin();
-    const pinInput = document.getElementById('co_pin');
-    if (pinInput && savedPin && !pinInput.value) {
-      pinInput.value = savedPin;
-    }
-    const savedEstimate = window.GravoraDelivery?.getSavedEstimate();
-    const cityInput = document.getElementById('co_city');
-    if (cityInput && savedEstimate && savedEstimate.location && !cityInput.value) {
-      cityInput.value = savedEstimate.location;
-    }
-    window.GravoraApp?.openModal('checkoutModal');
+    this.proceedToCheckout();
   },
 
   openWhatsAppCheckout: function(customerDetails) {
@@ -590,11 +695,12 @@ window.GravoraCart = {
       city: city,
       notes: (customerDetails?.notes || '').trim()
     });
-    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
-    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
+    const waUrl = window.GravoraApp?.buildWhatsAppLink
+      ? window.GravoraApp.buildWhatsAppLink('message', { message })
+      : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;
 
     // Open WhatsApp
-    const win = window.open(waUrl, '_blank');
+    const win = window.open(waUrl, '_blank', 'noopener');
     if (!win) {
       window.location.href = waUrl;
     }
@@ -614,6 +720,10 @@ window.GravoraCart = {
     this.updateBadges();
 
     if (items.length === 0) {
+      const continueBtn = document.getElementById('cartContinueOrderBtn');
+      const directBtn = document.getElementById('cartDirectWaBtn');
+      if (continueBtn) continueBtn.disabled = true;
+      if (directBtn) directBtn.disabled = true;
       container.innerHTML = `
         <div class="drawer-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -630,6 +740,10 @@ window.GravoraCart = {
       return;
     }
 
+    const continueBtn = document.getElementById('cartContinueOrderBtn');
+    const directBtn = document.getElementById('cartDirectWaBtn');
+    if (continueBtn) continueBtn.disabled = false;
+    if (directBtn) directBtn.disabled = false;
     if (footer) footer.style.display = 'flex';
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";

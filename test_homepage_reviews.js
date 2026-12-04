@@ -145,7 +145,7 @@ const GravoraReviews = sandbox.window.GravoraReviews;
   mockSupabaseMode = 'empty';
   await GravoraReviews.renderAllStoreReviewsSection('homeAllReviewsContainer');
   assert(
-    elements.homeAllReviewsContainer.innerHTML.includes('No reviews yet. Be the first to share your experience with Gravora.'),
+    elements.homeAllReviewsContainer.innerHTML.includes('No reviews yet. Ordered from us? Be the first to share your experience.'),
     'Empty state must show exact required text'
   );
   assert(

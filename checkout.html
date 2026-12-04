@@ -2,33 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Checkout &amp; Order Review — GRAVORA</title>
   <meta name="description" content="Complete your handcrafted Gravora order request with delivery details and review before confirming via WhatsApp.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v19">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v19">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v19"></script>
-  <script src="js/configurator.js?v=20261202_v19"></script>
-  <script src="js/cart.js?v=20261202_v19"></script>
-  <script src="js/wishlist.js?v=20261202_v19"></script>
-  <script src="js/delivery.js?v=20261202_v19"></script>
-  <script src="js/app.js?v=20261202_v19"></script>
+  <script src="data/products.js?v=20261204_v22"></script>
+  <script src="js/configurator.js?v=20261204_v22"></script>
+  <script src="js/cart.js?v=20261204_v22"></script>
+  <script src="js/wishlist.js?v=20261204_v22"></script>
+  <script src="js/delivery.js?v=20261204_v22"></script>
+  <script src="js/app.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v19"></script>
-  <script src="js/catalog-sync.js?v=20261202_v19"></script>
-  <script src="js/checkout.js?v=20261202_v19"></script>
+  <script src="js/supabase-config.js?v=20261204_v22"></script>
+  <script src="js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="js/checkout.js?v=20261204_v22"></script>
   <style>
-    .checkout-page-wrap { padding: 28px 0 64px; }
+    .checkout-page-wrap { padding: 28px 16px 64px; }
     .checkout-main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: start; }
     .checkout-card { background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 24px; }
     .checkout-sec-title { font-size: 1.15rem; margin: 0 0 14px; color: var(--walnut-deep); }
+    .phone-prefix-wrap { display: flex; align-items: center; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: #fff; overflow: hidden; }
+    .phone-prefix-tag { padding: 10px 12px; background: var(--sand-soft); color: var(--walnut-deep); font-weight: 700; font-size: 0.9375rem; border-right: 1px solid var(--border-light); }
+    .phone-prefix-wrap input { border: none !important; border-radius: 0 !important; flex: 1; min-width: 0; }
     @media (max-width: 900px) {
+      .checkout-page-wrap { padding: 20px 16px 64px !important; }
       .checkout-main-grid { grid-template-columns: 1fr; }
-      .checkout-card { padding: 18px 14px; }
+      .checkout-card { padding: 18px 16px; }
+      .checkout-field input, .checkout-field textarea, .checkout-field select { font-size: 16px !important; }
     }
   </style>
 </head>
@@ -73,15 +78,18 @@
             <div class="checkout-form-grid" style="margin-bottom: 20px;">
               <div class="checkout-field full-col">
                 <label for="co_name">Full Name *</label>
-                <input id="co_name" name="fullName" type="text" placeholder="e.g. Rahul Sharma" required>
+                <input id="co_name" name="fullName" type="text" autocomplete="name" placeholder="e.g. Rahul Sharma" required>
               </div>
               <div class="checkout-field">
                 <label for="co_phone">Mobile Number *</label>
-                <input id="co_phone" name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="e.g. 9876543210" required>
+                <div class="phone-prefix-wrap">
+                  <span class="phone-prefix-tag">+91</span>
+                  <input id="co_phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9876543210" required>
+                </div>
               </div>
               <div class="checkout-field">
                 <label for="co_email">Email Address (Optional)</label>
-                <input id="co_email" name="email" type="email" placeholder="e.g. you@example.com">
+                <input id="co_email" name="email" type="email" autocomplete="email" placeholder="e.g. you@example.com">
               </div>
             </div>
 
@@ -89,11 +97,11 @@
             <div class="checkout-form-grid" style="margin-bottom: 20px;">
               <div class="checkout-field">
                 <label for="co_house">House / Flat No. *</label>
-                <input id="co_house" name="house" type="text" placeholder="e.g. Flat 204, Sai Residency" required>
+                <input id="co_house" name="house" type="text" autocomplete="address-line1" placeholder="e.g. Flat 204, Sai Residency" required>
               </div>
               <div class="checkout-field">
                 <label for="co_street">Street / Locality *</label>
-                <input id="co_street" name="street" type="text" placeholder="e.g. Dharampeth" required>
+                <input id="co_street" name="street" type="text" autocomplete="address-line2" placeholder="e.g. Dharampeth" required>
               </div>
               <div class="checkout-field">
                 <label for="co_landmark">Landmark (Optional)</label>
@@ -101,25 +109,37 @@
               </div>
               <div class="checkout-field">
                 <label for="co_pin">6-Digit PIN Code *</label>
-                <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 440010" required>
+                <input id="co_pin" name="pin" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="e.g. 440010" required>
               </div>
               <div class="checkout-field">
                 <label for="co_city">City *</label>
-                <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur" required>
+                <input id="co_city" name="city" type="text" autocomplete="address-level2" placeholder="e.g. Nagpur" required>
               </div>
               <div class="checkout-field">
                 <label for="co_state">State *</label>
-                <input id="co_state" name="state" type="text" placeholder="e.g. Maharashtra" required>
+                <input id="co_state" name="state" type="text" autocomplete="address-level1" placeholder="e.g. Maharashtra" required>
               </div>
             </div>
 
             <div id="coDeliveryEstimateBox" style="background: var(--sand-soft); padding: 12px 14px; border-radius: 10px; margin-bottom: 20px; font-size: 0.875rem;"></div>
 
-            <h2 class="checkout-sec-title">3. Order Notes (Optional)</h2>
-            <div class="checkout-field" style="margin-bottom: 20px;">
-              <label for="co_notes">Special Instructions, Gift Message, or Customization Notes</label>
-              <textarea id="co_notes" name="notes" rows="3" placeholder="Share gift message, photo/logo note, or delivery instructions..."></textarea>
+            <h2 class="checkout-sec-title">3. Gift Options &amp; Order Notes</h2>
+            <div class="checkout-field" style="margin-bottom: 12px;">
+              <label for="co_giftNote">Gift Note (Optional)</label>
+              <textarea id="co_giftNote" name="giftNote" rows="2" placeholder="Write a short message to include with your gift..."></textarea>
             </div>
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9375rem; margin-bottom: 14px; cursor: pointer;">
+              <input type="checkbox" id="co_hidePrice" name="hidePrice" style="width: 18px; height: 18px; accent-color: var(--bronze-gold);">
+              <span>This is a gift — don't include the price</span>
+            </label>
+            <div class="checkout-field" style="margin-bottom: 14px;">
+              <label for="co_notes">Special Instructions (Optional)</label>
+              <textarea id="co_notes" name="notes" rows="2" placeholder="Any photo/logo note or delivery instructions..."></textarea>
+            </div>
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--gray-brown-muted); margin-bottom: 20px; cursor: pointer;">
+              <input type="checkbox" id="co_rememberDetails" checked style="width: 18px; height: 18px; accent-color: var(--bronze-gold);">
+              <span>Remember my contact &amp; address details on this device</span>
+            </label>
 
             <button type="submit" class="btn btn-primary btn-block btn-lg">Review Order →</button>
           </form>

@@ -7,6 +7,8 @@ window.GRAVORA_CONFIG = {
   "email": "gravora01@gmail.com",
   "currency": "₹",
   "equipment": "Creality Falcon A1C (10W Blue Diode Laser, ~150×150 mm Working Area)",
+  "siteUrl": "https://rahull8767.github.io/Gravora_",
+  "analyticsId": "",
   "githubRepo": "https://github.com/Rahull8767/Gravora_"
 };
 
@@ -14,11 +16,11 @@ window.GRAVORA_CATEGORIES = [
   {
     "id": "all",
     "name": "All Products",
-    "count": 20
+    "count": 24
   },
   {
     "id": "personalized-gifts",
-    "name": "Personalized Gifts",
+    "name": "Personalised Gifts",
     "description": "Handcrafted keepsakes customized with names, dates & messages.",
     "count": 13
   },
@@ -26,7 +28,7 @@ window.GRAVORA_CATEGORIES = [
     "id": "keychains-tags",
     "name": "Keychains & Tags",
     "description": "Laser-cut & engraved keychains in wood, leather & metal.",
-    "count": 4
+    "count": 8
   },
   {
     "id": "photo-frames",
@@ -72,7 +74,7 @@ window.GRAVORA_CATEGORIES = [
   },
   {
     "id": "business-corporate-gifts",
-    "name": "Business & Corporate Gifts",
+    "name": "Corporate Gifting",
     "description": "Café QR stands, metal cards, executive gifts and bulk merchandise.",
     "count": 4
   }
@@ -140,17 +142,494 @@ window.GRAVORA_MATERIALS = [
   },
   {
     "id": "acrylic",
-    "name": "Acrylic",
+    "name": "Black / Opaque Acrylic",
     "badge": "Compatible Cast Acrylic",
     "note": "Laser surface marked café & display signs."
   },
   {
     "id": "metal",
-    "name": "Compatible Coated Metal",
+    "name": "Anodised Aluminium / Coated Metal",
     "badge": "Anodized Aluminium",
     "note": "Surface laser etched (no bare steel deep engraving)."
   }
 ];
+
+window.GRAVORA_PRESETS = {
+  "types": [
+    {
+      "id": "type_keychain",
+      "kind": "type",
+      "name": "Keychain (Design)",
+      "data": {
+        "category": "Keychains & Tags",
+        "shortDescription": "A {material} keychain with crisp laser-engraved detailing, {size}, crafted in Nagpur.",
+        "description": "Handcrafted {material} keychain featuring precision laser-engraved artwork ({size}). Lightweight, smooth-edged, and finished for everyday carry.",
+        "manufacturingDays": 2,
+        "tags": [
+          "Keychain",
+          "Gift"
+        ],
+        "isPersonalizable": false,
+        "personalizationFields": []
+      }
+    },
+    {
+      "id": "type_photo_keychain",
+      "kind": "type",
+      "name": "Photo Keychain (Personalised)",
+      "data": {
+        "category": "Keychains & Tags",
+        "shortDescription": "Personalised {material} photo keychain engraved from your favourite picture ({size}).",
+        "description": "Your photo is converted into an engraving-style artwork on {material} ({size}). We share a layout preview on WhatsApp before engraving.",
+        "manufacturingDays": 3,
+        "tags": [
+          "Personalised",
+          "Photo Keychain",
+          "Gift"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "photo_note",
+            "label": "Photo Instruction (Send photo on WhatsApp after ordering)",
+            "placeholder": "e.g. Will send couple photo on WhatsApp",
+            "required": false
+          },
+          {
+            "id": "names",
+            "label": "Names to Engrave (max 20 chars)",
+            "placeholder": "e.g. Aarav & Diya",
+            "required": true,
+            "maxLength": 20
+          },
+          {
+            "id": "date",
+            "label": "Date (Optional)",
+            "placeholder": "e.g. 14 Feb 2025",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_name_keychain",
+      "kind": "type",
+      "name": "Name Keychain",
+      "data": {
+        "category": "Keychains & Tags",
+        "shortDescription": "Custom name keychain crafted in {material} ({size}).",
+        "description": "Precision laser-cut and engraved name keychain in {material} ({size}), smooth hand-sanded edges.",
+        "manufacturingDays": 2,
+        "tags": [
+          "Personalised",
+          "Keychain"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "custom_name",
+            "label": "Name to Engrave",
+            "placeholder": "e.g. Riya",
+            "required": true,
+            "maxLength": 18
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_nameplate",
+      "kind": "type",
+      "name": "Desk Nameplate",
+      "data": {
+        "category": "Desk Essentials",
+        "shortDescription": "Executive {material} desk nameplate with custom name & designation ({size}).",
+        "description": "Crafted from {material} ({size}), laser-engraved with your name and title for office desks and gifting.",
+        "manufacturingDays": 3,
+        "tags": [
+          "Desk",
+          "Personalised",
+          "Office"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "name_line",
+            "label": "Name on Plate",
+            "placeholder": "e.g. Dr. Ananya Verma",
+            "required": true
+          },
+          {
+            "id": "title_line",
+            "label": "Designation / Subtitle (Optional)",
+            "placeholder": "e.g. Founder & Architect",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_coaster_set",
+      "kind": "type",
+      "name": "Coaster Set (4)",
+      "data": {
+        "category": "Coasters",
+        "shortDescription": "Set of 4 laser-engraved {material} coasters ({size}).",
+        "description": "Four matching {material} coasters ({size}) with crisp laser engraving to protect your table in style.",
+        "manufacturingDays": 2,
+        "tags": [
+          "Coasters",
+          "Home Decor"
+        ],
+        "isPersonalizable": false,
+        "personalizationFields": []
+      }
+    },
+    {
+      "id": "type_photo_plaque",
+      "kind": "type",
+      "name": "Photo Plaque",
+      "data": {
+        "category": "Personalised Gifts",
+        "shortDescription": "Custom {material} photo & memory plaque ({size}).",
+        "description": "Personalised {material} keepsake plaque ({size}) engraved with your photo and message. Preview shared on WhatsApp before production.",
+        "manufacturingDays": 3,
+        "tags": [
+          "Personalised",
+          "Photo Plaque",
+          "Anniversary"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "names",
+            "label": "Names / Headline",
+            "placeholder": "e.g. Happy Anniversary",
+            "required": true
+          },
+          {
+            "id": "message",
+            "label": "Custom Message / Date (Optional)",
+            "placeholder": "e.g. Forever Together",
+            "required": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_keepsake_box",
+      "kind": "type",
+      "name": "Keepsake Box",
+      "data": {
+        "category": "Personalised Gifts",
+        "shortDescription": "Handcrafted {material} memory & keepsake box ({size}).",
+        "description": "Laser-engraved {material} keepsake box ({size}) for storing letters, jewellery, and cherished mementos.",
+        "manufacturingDays": 4,
+        "tags": [
+          "Keepsake",
+          "Gift"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "lid_text",
+            "label": "Engraving on Lid",
+            "placeholder": "e.g. Our Memories",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_3d_kit",
+      "kind": "type",
+      "name": "3D Model Kit",
+      "data": {
+        "category": "3D Models & DIY Kits",
+        "shortDescription": "Interlocking laser-cut {material} 3D model kit ({size}).",
+        "description": "Precision laser-cut {material} 3D model ({size}). Available as a Build-It-Yourself DIY kit or Fully Assembled display piece.",
+        "manufacturingDays": 3,
+        "tags": [
+          "3D Model",
+          "DIY Kit"
+        ],
+        "isPersonalizable": false,
+        "assemblyConfig": {
+          "enabled": true,
+          "enableDiy": true,
+          "enableAssembled": true,
+          "pricingMode": "fixed_charge",
+          "assembledCharge": 150,
+          "extraPrepDays": 2
+        }
+      }
+    },
+    {
+      "id": "type_qr_stand",
+      "kind": "type",
+      "name": "Café QR Stand",
+      "data": {
+        "category": "Desk Essentials",
+        "shortDescription": "Custom {material} QR code & UPI payment stand ({size}).",
+        "description": "High-contrast laser-marked {material} tabletop QR stand ({size}) for cafés, boutiques, and reception desks.",
+        "manufacturingDays": 2,
+        "tags": [
+          "QR Stand",
+          "Business"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "brand_name",
+            "label": "Business / Café Name",
+            "placeholder": "e.g. Brew & Co.",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "type_corporate_bulk",
+      "kind": "type",
+      "name": "Corporate Bulk Item",
+      "data": {
+        "category": "Corporate Gifting",
+        "shortDescription": "Custom-branded {material} corporate gift ({size}) with logo engraving.",
+        "description": "Small-batch corporate gift crafted in {material} ({size}) with crisp vector logo engraving.",
+        "manufacturingDays": 4,
+        "tags": [
+          "Corporate",
+          "Bulk"
+        ],
+        "isPersonalizable": true,
+        "personalizationFields": [
+          {
+            "id": "company_name",
+            "label": "Company / Brand Name",
+            "placeholder": "e.g. Acme Studio",
+            "required": true
+          }
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat_birch_3mm",
+      "kind": "material",
+      "name": "3mm Birch Plywood",
+      "data": {
+        "material": "3mm Natural Birch Plywood",
+        "materialCategory": "wood",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Precision laser cut & engraved on Creality Falcon A1C 10W diode laser."
+      }
+    },
+    {
+      "id": "mat_mdf_3mm",
+      "kind": "material",
+      "name": "3mm MDF",
+      "data": {
+        "material": "3mm Smooth MDF",
+        "materialCategory": "wood",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Clean laser cut & dark contrast engraving on 3mm MDF."
+      }
+    },
+    {
+      "id": "mat_walnut",
+      "kind": "material",
+      "name": "Walnut",
+      "data": {
+        "material": "Walnut Finish Timber / Veneer",
+        "materialCategory": "wood",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Warm walnut grain with crisp laser-etched detailing."
+      }
+    },
+    {
+      "id": "mat_leather",
+      "kind": "material",
+      "name": "Genuine Leather",
+      "data": {
+        "material": "Genuine Leather & Brass Hardware",
+        "materialCategory": "leather",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Deep tonal laser marking on genuine leather."
+      }
+    },
+    {
+      "id": "mat_slate",
+      "kind": "material",
+      "name": "Slate",
+      "data": {
+        "material": "Natural Black Slate",
+        "materialCategory": "slate",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "High-contrast frosted white laser etching on natural slate."
+      }
+    },
+    {
+      "id": "mat_cork",
+      "kind": "material",
+      "name": "Cork",
+      "data": {
+        "material": "Renewable Natural Cork",
+        "materialCategory": "mixed",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Smooth dark-toned laser engraving on renewable cork."
+      }
+    },
+    {
+      "id": "mat_black_acrylic",
+      "kind": "material",
+      "name": "Black Acrylic",
+      "data": {
+        "material": "Black / Opaque Acrylic (surface engraved)",
+        "materialCategory": "acrylic",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Crisp surface-engraved contrast marking on opaque acrylic."
+      }
+    },
+    {
+      "id": "mat_metal",
+      "kind": "material",
+      "name": "Anodised Aluminium",
+      "data": {
+        "material": "Anodised Aluminium / Coated Metal (surface marking)",
+        "materialCategory": "metal",
+        "costPerCm2": 0.0,
+        "costNote": "[OWNER TO FILL]",
+        "laserDetails": "Permanent high-contrast surface marking on coated metal."
+      }
+    }
+  ],
+  "sizes": [
+    {
+      "id": "size_kc_s",
+      "kind": "size",
+      "name": "Keychain S (4–5 cm)",
+      "data": {
+        "dimensions": "[OWNER TO FILL] (approx. 4–5 cm)",
+        "areaCm2": 20,
+        "laserMinutes": 4
+      }
+    },
+    {
+      "id": "size_kc_m",
+      "kind": "size",
+      "name": "Keychain M (5–8 cm)",
+      "data": {
+        "dimensions": "[OWNER TO FILL] (approx. 5–8 cm)",
+        "areaCm2": 35,
+        "laserMinutes": 6
+      }
+    },
+    {
+      "id": "size_coaster_9",
+      "kind": "size",
+      "name": "Coaster 9 cm",
+      "data": {
+        "dimensions": "90 mm diameter",
+        "areaCm2": 64,
+        "laserMinutes": 8
+      }
+    },
+    {
+      "id": "size_nameplate_20x6",
+      "kind": "size",
+      "name": "Nameplate 20 × 6 cm",
+      "data": {
+        "dimensions": "200 × 60 mm (Made in multiple panels if >150 mm)",
+        "areaCm2": 120,
+        "laserMinutes": 12
+      }
+    },
+    {
+      "id": "size_plaque_15x15",
+      "kind": "size",
+      "name": "Plaque 15 × 15 cm",
+      "data": {
+        "dimensions": "150 × 150 mm",
+        "areaCm2": 225,
+        "laserMinutes": 18
+      }
+    }
+  ],
+  "hardware": [
+    {
+      "id": "hw_split_ring",
+      "kind": "hardware",
+      "name": "Split ring + chain (base)",
+      "data": {
+        "optionGroup": {
+          "id": "hardware",
+          "name": "Keyring Hardware",
+          "type": "radio",
+          "required": true,
+          "choices": [
+            {
+              "id": "split_ring",
+              "label": "Split Ring + Chain",
+              "priceOffset": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hw_lobster_clasp",
+      "kind": "hardware",
+      "name": "Lobster clasp (+₹30 placeholder)",
+      "data": {
+        "optionGroup": {
+          "id": "hardware",
+          "name": "Keyring Hardware",
+          "type": "radio",
+          "required": true,
+          "choices": [
+            {
+              "id": "split_ring",
+              "label": "Split Ring + Chain",
+              "priceOffset": 0
+            },
+            {
+              "id": "lobster_clasp",
+              "label": "Lobster Clasp",
+              "priceOffset": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hw_gift_box",
+      "kind": "hardware",
+      "name": "Gift box add-on (+₹50 placeholder)",
+      "data": {
+        "optionGroup": {
+          "id": "gift_box",
+          "name": "Gift Packaging",
+          "type": "checkbox",
+          "required": false,
+          "choices": [
+            {
+              "id": "gift_box_addon",
+              "label": "Handcrafted Gift Box",
+              "priceOffset": 50
+            }
+          ]
+        }
+      }
+    }
+  ]
+};
 
 window.GRAVORA_PRODUCTS = [
   {
@@ -249,7 +728,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-002",
@@ -340,7 +820,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-003",
@@ -420,7 +901,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-004",
@@ -499,7 +981,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "180 × 180 × 25 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-005",
@@ -613,7 +1096,8 @@ window.GRAVORA_PRODUCTS = [
       "packagingDimensions": "200 × 200 × 35 mm"
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-006",
@@ -631,7 +1115,7 @@ window.GRAVORA_PRODUCTS = [
     "description": "Elevate your workspace with a customized executive nameplate crafted from genuine walnut and fine birchwood. Choose between our signature 3D Layered Mountain landscape featuring pine trees and wildlife silhouette, or sleek minimalist typographic walnut styles. Deep laser engraved for crisp contrast.",
     "price": 449,
     "currency": "INR",
-    "dimensions": "Approx. 210 × 60 × 45 mm",
+    "dimensions": "Approx. 210 × 60 × 45 mm (Made in multiple panels)",
     "laserDetails": "Deep engraved and precision cut with Creality Falcon A1C 10W blue diode laser.",
     "status": "Available to Order",
     "statusNote": "Personalized and dispatched within 2–4 working days.",
@@ -718,7 +1202,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-007",
@@ -825,7 +1310,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-008",
@@ -839,7 +1325,7 @@ window.GRAVORA_PRODUCTS = [
     "materialCategory": "acrylic",
     "material": "Matte Black Acrylic / Birchwood with Wood Base",
     "shortDescription": "Premium QR code table display for cafes, restaurants, boutiques, and contactless menus.",
-    "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Cast Acrylic tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
+    "description": "Elevate your counter or dining tables with a bespoke QR code stand. Engineered for commercial durability and scan reliability. Available in our ultra-modern Matte Black Black / Opaque Acrylic (surface engraved) tent stand or organic Birchwood tabletop format with coffee cup motifs. High-contrast laser marking ensures reliable optical camera scanning.",
     "price": 399,
     "currency": "INR",
     "dimensions": "Approx. 120 × 85 mm (Tabletop Display)",
@@ -924,7 +1410,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-009",
@@ -1002,7 +1489,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-010",
@@ -1076,7 +1564,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-011",
@@ -1156,7 +1645,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-012",
@@ -1235,7 +1725,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-013",
@@ -1315,11 +1806,12 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-014",
-    "name": "Artisan engraved-wooden-coaster-set of 4 with Holder",
+    "name": "Artisan Engraved Wooden Coaster Set (Set of 4)",
     "slug": "artisan-engraved-wooden-coasters",
     "category": "Coasters",
     "categories": [
@@ -1411,7 +1903,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-015",
@@ -1486,7 +1979,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-016",
@@ -1503,7 +1997,7 @@ window.GRAVORA_PRODUCTS = [
     "description": "Never misplace your keys again. Shaped as a welcoming cottage with chimney silhouette and window cut-out, this wall-mounted organizer is engraved with \"HOME\", delicate olive branches, and fitted with 4 antique brass-plated metal hooks. Pre-slotted on reverse for easy wall hanging.",
     "price": 499,
     "currency": "INR",
-    "dimensions": "Approx. 210 × 125 × 25 mm",
+    "dimensions": "Approx. 210 × 125 × 25 mm (Made in multiple panels)",
     "laserDetails": "Falcon A1C laser contour cutting and surface engraving.",
     "status": "Available to Order",
     "statusNote": "Complete with mounting hardware.",
@@ -1581,7 +2075,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-017",
@@ -1655,7 +2150,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 1
+    "manufacturingDays": 1,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-018",
@@ -1735,7 +2231,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-019",
@@ -1813,7 +2310,8 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
   },
   {
     "id": "GRV-020",
@@ -1896,7 +2394,341 @@ window.GRAVORA_PRODUCTS = [
       "enabled": false
     },
     "optionGroups": [],
-    "manufacturingDays": 2
+    "manufacturingDays": 2,
+    "publishStatus": "published"
+  },
+  {
+    "id": "GRV-021",
+    "name": "Personalised Couple Photo Keychain",
+    "slug": "personalised-couple-photo-keychain",
+    "category": "Keychains & Tags",
+    "categories": [
+      "Keychains & Tags",
+      "Personalised Gifts"
+    ],
+    "materialCategory": "wood",
+    "material": "[OWNER TO FILL] (3mm Birch Plywood / 3mm MDF)",
+    "shortDescription": "Personalised couple photo keychain engraved from your favourite picture. Preview shared on WhatsApp before engraving.",
+    "description": "Your photo is converted into an engraving-style artwork on [OWNER TO FILL] material. We share a layout preview on WhatsApp before engraving.",
+    "price": 0,
+    "currency": "INR",
+    "dimensions": "[OWNER TO FILL]",
+    "manufacturingDays": 3,
+    "status": "draft",
+    "publishStatus": "draft",
+    "isConcept": false,
+    "isPersonalizable": true,
+    "personalizationFields": [
+      {
+        "id": "photo_note",
+        "label": "Photo Upload Instruction (Send photo on WhatsApp after ordering)",
+        "placeholder": "e.g. Sending couple photo on WhatsApp",
+        "required": false
+      },
+      {
+        "id": "names",
+        "label": "Names to Engrave (max 20 chars)",
+        "placeholder": "e.g. Aarav & Diya",
+        "required": true,
+        "maxLength": 20
+      },
+      {
+        "id": "date",
+        "label": "Special Date (Optional)",
+        "placeholder": "e.g. 14 Feb 2025",
+        "required": false
+      }
+    ],
+    "optionGroups": [
+      {
+        "id": "back_engraving",
+        "name": "Back-Side Engraving",
+        "type": "radio",
+        "required": true,
+        "choices": [
+          {
+            "id": "none",
+            "label": "Plain Back",
+            "priceOffset": 0
+          },
+          {
+            "id": "back_text",
+            "label": "Add Back-Side Engraving ([OWNER TO FILL])",
+            "priceOffset": 40
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "name": "Standard Couple Frame",
+        "priceOffset": 0,
+        "image": "assets/engraved-walnut-keychain-on-linen.png"
+      }
+    ],
+    "images": [
+      {
+        "url": "assets/engraved-walnut-keychain-on-linen.png",
+        "caption": "Placeholder render — upload final photo in Admin",
+        "isPrimary": true
+      }
+    ],
+    "featured": false,
+    "tags": [
+      "Personalised",
+      "Photo Keychain",
+      "Couple Gift"
+    ],
+    "presetRefs": {
+      "type": "type_photo_keychain",
+      "material": "",
+      "size": "size_kc_m",
+      "hardware": "hw_split_ring"
+    },
+    "fieldSources": {
+      "category": "auto",
+      "dimensions": "auto",
+      "manufacturingDays": "auto"
+    }
+  },
+  {
+    "id": "GRV-022",
+    "name": "Bal Krishna Flute Keychain",
+    "slug": "bal-krishna-flute-keychain",
+    "category": "Keychains & Tags",
+    "categories": [
+      "Keychains & Tags"
+    ],
+    "materialCategory": "wood",
+    "material": "[OWNER TO FILL] (3mm Birch Plywood / 3mm MDF)",
+    "shortDescription": "Laser-crafted Bal Krishna flute motif keychain with optional name engraving on the back.",
+    "description": "Detailed Bal Krishna & flute design laser-engraved and cut in our Nagpur workshop. Optional name engraving on the back.",
+    "price": 0,
+    "currency": "INR",
+    "dimensions": "[OWNER TO FILL]",
+    "manufacturingDays": 2,
+    "status": "draft",
+    "publishStatus": "draft",
+    "isConcept": false,
+    "isPersonalizable": true,
+    "personalizationFields": [
+      {
+        "id": "back_name",
+        "label": "Optional Name on Back",
+        "placeholder": "Leave blank for plain back",
+        "required": false,
+        "maxLength": 20
+      }
+    ],
+    "optionGroups": [
+      {
+        "id": "back_engraving",
+        "name": "Back-Side Name Engraving",
+        "type": "radio",
+        "required": true,
+        "choices": [
+          {
+            "id": "none",
+            "label": "Plain Back",
+            "priceOffset": 0
+          },
+          {
+            "id": "add_name",
+            "label": "Add Name on Back ([OWNER TO FILL])",
+            "priceOffset": 30
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "name": "Bal Krishna Flute Design",
+        "priceOffset": 0,
+        "image": "assets/engraved-walnut-keychain-on-linen.png"
+      }
+    ],
+    "images": [
+      {
+        "url": "assets/engraved-walnut-keychain-on-linen.png",
+        "caption": "Placeholder render — upload final photo in Admin",
+        "isPrimary": true
+      }
+    ],
+    "featured": false,
+    "tags": [
+      "Keychain",
+      "Janmashtami",
+      "Krishna"
+    ],
+    "presetRefs": {
+      "type": "type_keychain",
+      "material": "",
+      "size": "size_kc_m",
+      "hardware": "hw_split_ring"
+    },
+    "fieldSources": {
+      "category": "auto",
+      "dimensions": "auto",
+      "manufacturingDays": "auto"
+    }
+  },
+  {
+    "id": "GRV-023",
+    "name": "Teddy Bear Face Keychain",
+    "slug": "teddy-bear-face-keychain",
+    "category": "Keychains & Tags",
+    "categories": [
+      "Keychains & Tags"
+    ],
+    "materialCategory": "wood",
+    "material": "[OWNER TO FILL] (3mm Birch Plywood / 3mm MDF)",
+    "shortDescription": "Cute laser-cut Teddy Bear Face keychain with choice of keyring hardware.",
+    "description": "Compact laser-cut Teddy Bear Face keychain, smooth-sanded and finished in Nagpur.",
+    "price": 0,
+    "currency": "INR",
+    "dimensions": "[OWNER TO FILL]",
+    "manufacturingDays": 2,
+    "status": "draft",
+    "publishStatus": "draft",
+    "isConcept": false,
+    "isPersonalizable": false,
+    "personalizationFields": [],
+    "optionGroups": [
+      {
+        "id": "hardware",
+        "name": "Keyring Hardware",
+        "type": "radio",
+        "required": true,
+        "choices": [
+          {
+            "id": "split_ring",
+            "label": "Split Ring + Chain",
+            "priceOffset": 0
+          },
+          {
+            "id": "lobster_clasp",
+            "label": "Lobster Clasp ([OWNER TO FILL])",
+            "priceOffset": 30
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "name": "Teddy Bear Face",
+        "priceOffset": 0,
+        "image": "assets/personalized-puppy-keychain-buddy-tag.png"
+      }
+    ],
+    "images": [
+      {
+        "url": "assets/personalized-puppy-keychain-buddy-tag.png",
+        "caption": "Placeholder render — upload final photo in Admin",
+        "isPrimary": true
+      }
+    ],
+    "featured": false,
+    "tags": [
+      "Keychain",
+      "Teddy",
+      "Cute Gift"
+    ],
+    "presetRefs": {
+      "type": "type_keychain",
+      "material": "",
+      "size": "size_kc_s",
+      "hardware": "hw_lobster_clasp"
+    },
+    "fieldSources": {
+      "category": "auto",
+      "dimensions": "auto",
+      "manufacturingDays": "auto"
+    }
+  },
+  {
+    "id": "GRV-024",
+    "name": "Sitting Teddy Bear with Scarf Keychain",
+    "slug": "sitting-teddy-bear-with-scarf-keychain",
+    "category": "Keychains & Tags",
+    "categories": [
+      "Keychains & Tags"
+    ],
+    "materialCategory": "wood",
+    "material": "[OWNER TO FILL] (3mm Birch Plywood / 3mm MDF)",
+    "shortDescription": "Adorable Sitting Teddy Bear with Scarf keychain, with hardware choice and optional name on the back.",
+    "description": "Precision laser-cut Sitting Teddy Bear with Scarf keychain. Choose split ring or lobster clasp and optionally add a name on the back.",
+    "price": 0,
+    "currency": "INR",
+    "dimensions": "[OWNER TO FILL]",
+    "manufacturingDays": 2,
+    "status": "draft",
+    "publishStatus": "draft",
+    "isConcept": false,
+    "isPersonalizable": true,
+    "personalizationFields": [
+      {
+        "id": "back_name",
+        "label": "Optional Name on Back",
+        "placeholder": "Leave blank for plain back",
+        "required": false,
+        "maxLength": 20
+      }
+    ],
+    "optionGroups": [
+      {
+        "id": "hardware",
+        "name": "Keyring Hardware",
+        "type": "radio",
+        "required": true,
+        "choices": [
+          {
+            "id": "split_ring",
+            "label": "Split Ring + Chain",
+            "priceOffset": 0
+          },
+          {
+            "id": "lobster_clasp",
+            "label": "Lobster Clasp ([OWNER TO FILL])",
+            "priceOffset": 30
+          }
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "name": "Sitting Teddy with Scarf",
+        "priceOffset": 0,
+        "image": "assets/personalized-puppy-keychain-buddy-tag.png"
+      }
+    ],
+    "images": [
+      {
+        "url": "assets/personalized-puppy-keychain-buddy-tag.png",
+        "caption": "Placeholder render — upload final photo in Admin",
+        "isPrimary": true
+      }
+    ],
+    "featured": false,
+    "tags": [
+      "Keychain",
+      "Teddy",
+      "Gift"
+    ],
+    "presetRefs": {
+      "type": "type_keychain",
+      "material": "",
+      "size": "size_kc_m",
+      "hardware": "hw_lobster_clasp"
+    },
+    "fieldSources": {
+      "category": "auto",
+      "dimensions": "auto",
+      "manufacturingDays": "auto"
+    }
   }
 ];
 

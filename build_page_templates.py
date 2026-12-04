@@ -12,7 +12,7 @@ HEADER_CATEGORIES_HTML = """
   <div class="category-nav-bar">
     <div class="category-nav-list">
       <div class="category-nav-item"><a href="{base_path}products/">All Products</a></div>
-      <div class="category-nav-item"><a href="{base_path}products/?cat=personalized-gifts">Personalized Gifts</a></div>
+      <div class="category-nav-item"><a href="{base_path}products/?cat=personalized-gifts">Personalised Gifts</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=photo-frames">Photo Frames</a></div>
       <div class="category-nav-item"><a href="{base_path}products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></div>
@@ -37,7 +37,7 @@ def get_shared_header(base_path=''):
         <span>PAN-INDIA WHATSAPP ORDER REQUESTS</span>
       </div>
       <div class="bar-right">
-        <a href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">
+        <a href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20looking%20for%20a%20custom%2Fpersonalised%20gift." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('custom'); return false;">
           <span>Need Custom Gifting? Chat on WhatsApp ↗</span>
         </a>
       </div>
@@ -55,7 +55,7 @@ def get_shared_header(base_path=''):
         </button>
 
         <a class="brand-logo" href="{base_path}index.html" aria-label="Gravora Home">
-          <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA — Crafted to Leave a Mark">
+          <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA — Crafted to Leave a Mark" width="140" height="44">
         </a>
 
         <!-- Live Header Search -->
@@ -96,7 +96,7 @@ def get_shared_header(base_path=''):
             <span>Cart</span>
           </button>
 
-          <a class="header-wa-btn" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">
+          <a class="header-wa-btn" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('general'); return false;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.101-.476-.15-.677.15-.2.3-.778.978-.954 1.179-.176.2-.351.226-.652.075-1.579-.787-2.616-1.404-3.66-3.197-.277-.476.277-.442.793-1.474.088-.176.044-.326-.022-.476-.067-.15-.678-1.631-.93-2.235-.244-.588-.493-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.527.075-.803.376-.276.301-1.054 1.03-1.054 2.511s1.079 2.912 1.229 3.113c.151.2 2.124 3.243 5.146 4.549.718.311 1.279.497 1.716.636.722.23 1.379.197 1.9.12.58-.088 1.78-.727 2.031-1.43.25-.702.25-1.304.175-1.43-.075-.126-.276-.201-.577-.351z"/>
             </svg>
@@ -142,10 +142,13 @@ def get_shared_drawers_and_modals(base_path=''):
           <strong id="cartDrawerSubtotal">₹0</strong>
         </div>
         <div class="drawer-delivery-note">
-          ℹ️ Shipping charges pending confirmation based on your delivery PIN. No online payment is collected.
+          No online payment on the website. We'll confirm the final price, shipping and payment on WhatsApp.
         </div>
-        <button class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
-          Proceed to Checkout →
+        <button id="cartDirectWaBtn" class="btn btn-whatsapp btn-block" onclick="GravoraCart.orderDirectFromCart()">
+          Order on WhatsApp ↗
+        </button>
+        <button id="cartContinueOrderBtn" class="btn btn-secondary btn-block btn-sm" onclick="GravoraCart.proceedToCheckout()">
+          Checkout with address →
         </button>
         <button class="btn btn-ghost btn-block btn-sm" onclick="GravoraCart.closeDrawer()">
           Continue Shopping
@@ -168,7 +171,7 @@ def get_shared_drawers_and_modals(base_path=''):
     <aside class="slide-drawer slide-drawer-left" id="mobileNavDrawer" aria-label="Mobile Navigation">
       <div class="drawer-header">
         <a href="{base_path}index.html" aria-label="Gravora Home" style="display: flex; align-items: center;">
-          <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA" style="height: 38px;">
+          <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA" style="height: 38px; width: auto;">
         </a>
         <button class="drawer-close" onclick="GravoraApp.closeMobileMenu()" aria-label="Close mobile navigation menu">✕</button>
       </div>
@@ -177,7 +180,7 @@ def get_shared_drawers_and_modals(base_path=''):
         <ul style="display: flex; flex-direction: column; gap: 12px; font-weight: 600;">
           <li><a href="{base_path}index.html">Home</a></li>
           <li><a href="{base_path}products/">All Products</a></li>
-          <li><a href="{base_path}products/?cat=personalized-gifts">Personalized Gifts</a></li>
+          <li><a href="{base_path}products/?cat=personalized-gifts">Personalised Gifts</a></li>
           <li><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></li>
           <li><a href="{base_path}products/?cat=photo-frames">Photo Frames</a></li>
           <li><a href="{base_path}products/?cat=little-worlds-3d-art">Little Worlds — 3D Art</a></li>
@@ -190,69 +193,20 @@ def get_shared_drawers_and_modals(base_path=''):
           <li><a href="{base_path}index.html#homeReviewsSection" onclick="GravoraApp.closeMobileMenu()">Customer Reviews</a></li>
         </ul>
         <hr style="border: 0; border-top: 1px solid var(--sand-soft); margin: 20px 0;">
-        <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Customer Care</h4>
+        <h4 style="font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bronze-gold); margin-bottom: 12px;">Customer Care &amp; Policies</h4>
         <ul style="display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; color: var(--gray-brown-muted);">
-          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Policy</a></li>
-          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
-          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openModal('policyModal'); return false;">Custom Order Guidelines</a></li>
-          <li><a href="#" onclick="GravoraApp.closeMobileMenu(); GravoraApp.openGeneralEnquiry(); return false;">WhatsApp Support: +91 74474 44973</a></li>
+          <li><a href="{base_path}how-to-order/">How to Order</a></li>
+          <li><a href="{base_path}custom-orders/">Custom Orders &amp; Photo Guide</a></li>
+          <li><a href="{base_path}policies/shipping/">Shipping &amp; Delivery</a></li>
+          <li><a href="{base_path}policies/returns/">Returns &amp; Replacements</a></li>
+          <li><a href="{base_path}policies/privacy/">Privacy Policy</a></li>
+          <li><a href="{base_path}policies/terms/">Terms of Service</a></li>
+          <li><a href="{base_path}contact/">Contact &amp; Studio Info</a></li>
+          <li><a href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('general'); return false;">WhatsApp Support: +91 74474 44973</a></li>
+          <li><a href="https://instagram.com/gravora.co" target="_blank" rel="noopener">Instagram: @gravora.co</a></li>
         </ul>
       </div>
     </aside>
-
-    <!-- Checkout Modal (Prepares WhatsApp message with customer details) -->
-    <div class="modal-overlay" id="checkoutModal">
-      <div class="modal-box">
-        <div class="modal-head">
-          <h3 class="modal-title">Complete WhatsApp Order</h3>
-          <button class="modal-close-btn" onclick="GravoraApp.closeModal('checkoutModal')">✕</button>
-        </div>
-        <p class="modal-intro">
-          No online payment is collected on this website. Provide your name and delivery PIN below. WhatsApp will open with your complete order breakdown so our team can confirm stock, delivery charges, and final pricing.
-        </p>
-        <form id="checkoutDetailsForm" onsubmit="
-          event.preventDefault();
-          const fd = new FormData(this);
-          GravoraCart.openWhatsAppCheckout({{
-            name: fd.get('name'),
-            pin: fd.get('pin'),
-            city: fd.get('city'),
-            notes: fd.get('notes')
-          }});
-        ">
-          <div class="checkout-form-grid">
-            <div class="checkout-field full-col">
-              <label for="co_name">Your Name *</label>
-              <input id="co_name" name="name" type="text" placeholder="e.g. Rahul Sharma" required>
-            </div>
-            <div class="checkout-field">
-              <label for="co_pin">Delivery PIN Code *</label>
-              <input id="co_pin" name="pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" title="Please enter a valid 6-digit Indian PIN code" placeholder="e.g. 440001" required>
-            </div>
-            <div class="checkout-field">
-              <label for="co_city">City / State *</label>
-              <input id="co_city" name="city" type="text" placeholder="e.g. Nagpur, Maharashtra" required>
-            </div>
-            <div class="checkout-field full-col">
-              <label for="co_notes">Special Instructions or Customization Notes</label>
-              <textarea id="co_notes" name="notes" rows="3" placeholder="Add custom names, dates, or specific finish requirements..."></textarea>
-            </div>
-          </div>
-          <div class="order-summary-box">
-            <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 4px;">
-              <span>Estimated Merchandise Subtotal:</span>
-              <span id="coSubtotalPreview">₹0</span>
-            </div>
-            <div style="font-size: 0.75rem; color: var(--gray-brown-muted);">
-              Shipping charges & final payable amount will be quoted directly in WhatsApp chat based on your PIN code.
-            </div>
-          </div>
-          <button class="btn btn-whatsapp btn-block btn-lg" type="submit" style="margin-top: 18px;">
-            Continue to WhatsApp ↗
-          </button>
-        </form>
-      </div>
-    </div>
 
     <!-- Policies & Terms Modal -->
     <div class="modal-overlay" id="policyModal">
@@ -381,7 +335,7 @@ def get_shared_drawers_and_modals(base_path=''):
           </div>
 
           <div style="background: var(--sand-soft); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--gray-brown-muted); margin-bottom: 16px; line-height: 1.45;">
-            🔒 <b>Moderated &amp; Verified Community:</b> Submitted reviews are verified to ensure authentic customer feedback. Photos are stored securely in cloud storage.
+            Reviews are published after moderation. Customer photos are displayed only with your permission.
           </div>
 
           <button class="btn btn-primary btn-block btn-lg" type="submit" id="writeReviewSubmitBtn">
@@ -412,7 +366,7 @@ def get_shared_drawers_and_modals(base_path=''):
     </div>
 
     <!-- Floating WhatsApp Assistant Button -->
-    <a class="floating-wa-pill" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;" aria-label="Chat with Gravora on WhatsApp">
+    <a class="floating-wa-pill" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('general'); return false;" aria-label="Chat with Gravora on WhatsApp">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
         <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.276-.101-.476-.15-.677.15-.2.3-.778.978-.954 1.179-.176.2-.351.226-.652.075-1.579-.787-2.616-1.404-3.66-3.197-.277-.476.277-.442.793-1.474.088-.176.044-.326-.022-.476-.067-.15-.678-1.631-.93-2.235-.244-.588-.493-.508-.677-.518-.175-.008-.376-.01-.577-.01-.2 0-.527.075-.803.376-.276.301-1.054 1.03-1.054 2.511s1.079 2.912 1.229 3.113c.151.2 2.124 3.243 5.146 4.549.718.311 1.279.497 1.716.636.722.23 1.379.197 1.9.12.58-.088 1.78-.727 2.031-1.43.25-.702.25-1.304.175-1.43-.075-.126-.276-.201-.577-.351z"/>
       </svg>
@@ -426,7 +380,7 @@ def get_shared_footer(base_path=''):
       <div class="wrap">
         <div class="footer-grid">
           <div class="footer-brand">
-            <img src="{base_path}assets/gravora-logo.png" alt="GRAVORA">
+            <img src="{base_path}assets/gravora-logo.webp" onerror="this.onerror=null;this.src='{base_path}assets/gravora-logo.png';" alt="GRAVORA" width="140" height="44" loading="lazy">
             <p>Personalized gifts, creative decor, and custom engravings across wood, leather, stone, slate, cork, and compatible coated metals.</p>
             <p style="margin-top: 12px; font-weight: 700; color: #fff;">CRAFTED TO LEAVE A MARK.</p>
           </div>
@@ -434,32 +388,35 @@ def get_shared_footer(base_path=''):
             <h4>Shop Catalog</h4>
             <ul>
               <li><a href="{base_path}products/">All Creations</a></li>
-              <li><a href="{base_path}products/?cat=personalized-gifts">Personalized Keepsakes</a></li>
-              <li><a href="{base_path}products/?cat=keychains-tags">Keychains & Tags</a></li>
+              <li><a href="{base_path}products/?cat=personalized-gifts">Personalised Keepsakes</a></li>
+              <li><a href="{base_path}products/?cat=keychains-tags">Keychains &amp; Tags</a></li>
               <li><a href="{base_path}products/?cat=3d-models-diy-kits">3D Laser-Cut Models</a></li>
-              <li><a href="{base_path}products/?cat=desk-essentials">Desk Nameplates & Docks</a></li>
-              <li><a href="{base_path}products/?cat=coasters">Coaster Sets & Bookmarks</a></li>
+              <li><a href="{base_path}products/?cat=desk-essentials">Desk Essentials</a></li>
+              <li><a href="{base_path}products/?cat=coasters">Coaster Sets &amp; Bookmarks</a></li>
+              <li><a href="{base_path}products/?cat=business-corporate-gifts">Corporate Gifting</a></li>
             </ul>
           </div>
           <div class="footer-col">
             <h4>Customer Care</h4>
             <ul>
-              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">How WhatsApp Ordering Works</a></li>
-              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Shipping & Delivery Guidelines</a></li>
-              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Custom Orders & File Guidelines</a></li>
-              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Returns & Replacements</a></li>
-              <li><a href="#" onclick="GravoraApp.openModal('policyModal'); return false;">Privacy & Terms</a></li>
-              <li><a href="{base_path}admin/" target="_blank" style="color: #e5b364; font-weight: 600;">🔒 Admin Review Hub</a></li>
+              <li><a href="{base_path}how-to-order/">How to Order</a></li>
+              <li><a href="{base_path}policies/shipping/">Shipping &amp; Delivery Policy</a></li>
+              <li><a href="{base_path}custom-orders/">Custom Orders &amp; Photo Guide</a></li>
+              <li><a href="{base_path}policies/returns/">Returns &amp; Replacements</a></li>
+              <li><a href="{base_path}policies/privacy/">Privacy Policy</a></li>
+              <li><a href="{base_path}policies/terms/">Terms of Service</a></li>
+              <li><a href="{base_path}contact/">Contact &amp; Studio Info</a></li>
             </ul>
           </div>
           <div class="footer-col">
             <h4>Contact & Workshop</h4>
             <ul>
-              <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/917447444973" target="_blank" style="color: #69f0ae; font-weight: 700;">+91 74474 44973</a></li>
+              <li style="color: #c9b9a8;">WhatsApp: <a href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('general'); return false;" style="color: #69f0ae; font-weight: 700;">+91 74474 44973</a></li>
               <li style="color: #c9b9a8;">Email: <a href="mailto:gravora01@gmail.com">gravora01@gmail.com</a></li>
-              <li style="color: #c9b9a8;">Craft Studio: Maharashtra, India</li>
+              <li style="color: #c9b9a8;">Instagram: <a href="https://instagram.com/gravora.co" target="_blank" rel="noopener">@gravora.co</a></li>
+              <li style="color: #c9b9a8;">Craft Studio: Nagpur, Maharashtra, India</li>
               <li style="margin-top: 10px;">
-                <a class="btn btn-whatsapp btn-sm" href="#" onclick="GravoraApp.openGeneralEnquiry(); return false;">Chat with us on WhatsApp ↗</a>
+                <a class="btn btn-whatsapp btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20to%20know%20more%20about%20your%20products." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('general'); return false;">Chat with us on WhatsApp ↗</a>
               </li>
             </ul>
           </div>

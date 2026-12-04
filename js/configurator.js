@@ -171,7 +171,7 @@
   function getFamilySiblings(product) {
     if (!product || !product.familyId) return [];
     const all = window.GRAVORA_PRODUCTS || [];
-    return all.filter(p => p.familyId === product.familyId && p.status !== 'Hidden');
+    return all.filter(p => p.familyId === product.familyId && p.status !== 'Hidden' && p.status !== 'draft' && p.publishStatus !== 'draft');
   }
 
   function formatSummaryRows(product, state) {

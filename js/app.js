@@ -66,19 +66,63 @@ window.GravoraApp = {
     this.showToast('Order request prepared — please send the message in WhatsApp to continue.');
   },
 
+  trackEvent: function(eventName, params) {
+    try {
+      const id = window.GRAVORA_CONFIG?.analyticsId;
+      if (!id || typeof window.gtag !== 'function') return;
+      window.gtag('event', eventName, params || {});
+    } catch (_) {}
+  },
+
+  // Single source of truth for all WhatsApp links
+  buildWhatsAppLink: function(context, extra) {
+    const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
+    const ctx = (context || 'general').toLowerCase();
+    const info = extra || {};
+    let msg = "Hi GRAVORA! I'd like to know more about your products.";
+
+    if (ctx === 'custom') {
+      msg = "Hi GRAVORA! I'm looking for a custom/personalised gift.\nOccasion: ___\nBudget: ___";
+    } else if (ctx === 'bulk' || ctx === 'corporate') {
+      msg = "Hi GRAVORA! I'd like a bulk quote.\nCompany: ___\nProduct: ___\nQuantity: ___\nNeeded by: ___";
+    } else if (ctx === 'product') {
+      const pName = info.name || 'your product';
+      const vName = info.variant ? ` (${info.variant})` : '';
+      const pUrl = info.url || (typeof window !== 'undefined' ? window.location.href : '');
+      msg = `Hi GRAVORA! I'm interested in ${pName}${vName}${pUrl ? ` — ${pUrl}` : ''}`;
+    } else if (ctx === 'message' && info.message) {
+      msg = info.message;
+    } else if (typeof context === 'string' && !['general', 'custom', 'bulk', 'corporate', 'product', 'message'].includes(ctx)) {
+      msg = context;
+    }
+
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  },
+
   // General WhatsApp helper
   sendWhatsApp: function(message) {
-    const num = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
-    const url = `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
-    const win = window.open(url, '_blank');
+    const url = this.buildWhatsAppLink('message', { message: message });
+    const win = window.open(url, '_blank', 'noopener');
+    if (!win) {
+      window.location.href = url;
+    }
+  },
+
+  openWhatsApp: function(context, extra) {
+    this.trackEvent('whatsapp_enquiry_click', { context: context || 'general' });
+    const url = this.buildWhatsAppLink(context, extra);
+    const win = window.open(url, '_blank', 'noopener');
     if (!win) {
       window.location.href = url;
     }
   },
 
   openGeneralEnquiry: function(defaultMsg) {
-    const msg = defaultMsg || 'Hello GRAVORA! I would like to make an enquiry regarding your products and custom engraving.';
-    this.sendWhatsApp(msg);
+    if (defaultMsg) {
+      this.sendWhatsApp(defaultMsg);
+    } else {
+      this.openWhatsApp('general');
+    }
   },
 
   // Live Header Search Autocomplete
@@ -98,20 +142,21 @@ window.GravoraApp = {
           return;
         }
 
-        const products = window.GRAVORA_PRODUCTS || [];
+        const products = (window.GRAVORA_PRODUCTS || []).filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft');
         const matches = products.filter(p => {
-          return p.name.toLowerCase().includes(query) ||
-                 p.category.toLowerCase().includes(query) ||
-                 p.material.toLowerCase().includes(query) ||
+          return (p.name || '').toLowerCase().includes(query) ||
+                 (p.category || '').toLowerCase().includes(query) ||
+                 (p.material || '').toLowerCase().includes(query) ||
                  (p.tags && p.tags.some(t => t.toLowerCase().includes(query))) ||
-                 p.description.toLowerCase().includes(query);
+                 (p.description || '').toLowerCase().includes(query);
         }).slice(0, 5);
 
         if (matches.length === 0) {
+          const customWa = this.buildWhatsAppLink('message', { message: `Hi GRAVORA! I am looking for a custom product: ${query}` });
           dropdown.innerHTML = `
             <div style="padding: 16px; text-align: center; font-size: 0.8125rem; color: var(--gray-brown-muted);">
               No products found matching "<b>${query}</b>".<br>
-              <a href="#" onclick="GravoraApp.openGeneralEnquiry('I am looking for a custom product: ${query}'); return false;" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
+              <a href="${customWa}" target="_blank" rel="noopener" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
             </div>
           `;
           dropdown.classList.add('active');

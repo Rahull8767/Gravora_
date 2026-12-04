@@ -5,7 +5,7 @@ console.log('=== VERIFYING GRAVORA CLEANUP REQUIREMENTS ===');
 
 // 1. Catalog 0 dummy reviews and Available to Order
 const productsData = JSON.parse(fs.readFileSync('data/products.json', 'utf8'));
-assert.strictEqual(productsData.products.length, 20, 'Should have 20 products');
+assert.strictEqual(productsData.products.length, 24, 'Should have 24 products (20 published + 4 draft)');
 
 let dummyReviewsFound = 0;
 let conceptBadgesFound = 0;
@@ -13,7 +13,7 @@ for (const p of productsData.products) {
   if (p.reviews && p.reviews.length > 0) dummyReviewsFound++;
   if (p.rating !== undefined) dummyReviewsFound++;
   if (p.reviewCount !== undefined) dummyReviewsFound++;
-  if (p.status !== 'Available to Order') conceptBadgesFound++;
+  if (p.publishStatus !== 'draft' && p.status !== 'draft' && p.status !== 'Available to Order') conceptBadgesFound++;
   if (p.isConcept !== false) conceptBadgesFound++;
 }
 assert.strictEqual(dummyReviewsFound, 0, 'No product should have dummy reviews/ratings');

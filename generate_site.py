@@ -4,6 +4,14 @@ import re
 import html
 from build_page_templates import get_shared_header, get_shared_footer, get_shared_drawers_and_modals
 
+SITE_URL = "https://rahull8767.github.io/Gravora_"
+
+def get_favicons_html(bp=''):
+    return f"""  <link rel="icon" type="image/png" sizes="32x32" href="{bp}assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="{bp}assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="{bp}assets/apple-touch-icon.png">
+  <link rel="manifest" href="{bp}site.webmanifest">"""
+
 def load_webp_map():
     map_path = os.path.join(os.path.dirname(__file__), 'data', 'image-webp-map.json')
     if os.path.exists(map_path):
@@ -14,12 +22,13 @@ def load_webp_map():
 with open('data/products.json', 'r', encoding='utf-8') as f:
     db = json.load(f)
 
-products = db['products']
+products = [p for p in db['products'] if p.get('publishStatus') != 'draft' and p.get('status') != 'draft']
 categories = db['categories']
 materials = db['materials']
 
 # Canonical mapping of category name to category filter slug
 cat_name_to_id = {c['name']: c['id'] for c in categories}
+cat_name_to_id['Personalized Gifts'] = 'personalized-gifts'
 
 def get_starting_price(p):
     ac = p.get('assemblyConfig') or {}
@@ -53,7 +62,7 @@ def render_product_card(p, base_path=''):
     primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
     review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
     configurable = is_product_configurable(p)
-    btn_label = 'Choose Options' if configurable else 'Add to Cart'
+    btn_label = 'Personalise' if configurable else 'Add to Cart'
 
     return f"""
     <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-family="{p.get('familyId', '')}" data-material="{p['materialCategory']}" data-price="{get_starting_price(p):.0f}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
@@ -139,33 +148,62 @@ def generate_homepage():
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GRAVORA — Crafted to Leave a Mark | Handcrafted Personalized Gifts & Laser Crafts</title>
-  <meta name="description" content="Discover handcrafted personalized gifts, custom engravings, 3D laser-cut models, desk accessories, and decor in wood, leather, slate, acrylic and cork. Pan-India WhatsApp ordering.">
-  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>GRAVORA — Crafted to Leave a Mark | Handcrafted Personalised Gifts &amp; Laser Crafts</title>
+  <meta name="description" content="Discover handcrafted personalised gifts, custom engravings, 3D laser-cut models, desk accessories, and decor in wood, leather, slate, acrylic and cork. Pan-India WhatsApp ordering.">
+  <link rel="canonical" href="{SITE_URL}/">
   <meta property="og:title" content="GRAVORA — Crafted to Leave a Mark">
-  <meta property="og:description" content="Discover handcrafted personalized gifts, custom engravings, 3D wooden models, and desk accessories. Order directly on WhatsApp.">
-  <meta property="og:image" content="assets/hero-multi-material.jpg">
+  <meta property="og:description" content="Discover handcrafted personalised gifts, custom engravings, 3D wooden models, and desk accessories. Order directly on WhatsApp.">
+  <meta property="og:image" content="{SITE_URL}/assets/hero-multi-material.jpg">
+  <meta property="og:url" content="{SITE_URL}/">
+  <meta property="og:site_name" content="GRAVORA">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+{get_favicons_html('')}
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@graph": [
+      {{
+        "@type": "Organization",
+        "name": "GRAVORA",
+        "url": "{SITE_URL}/",
+        "logo": "{SITE_URL}/assets/gravora-logo.webp",
+        "email": "gravora01@gmail.com",
+        "sameAs": ["https://instagram.com/gravora.co"]
+      }},
+      {{
+        "@type": "WebSite",
+        "name": "GRAVORA",
+        "url": "{SITE_URL}/",
+        "potentialAction": {{
+          "@type": "SearchAction",
+          "target": "{SITE_URL}/products/?q={{search_term_string}}",
+          "query-input": "required name=search_term_string"
+        }}
+      }}
+    ]
+  }}
+  </script>
 
   <!-- Google Fonts: Plus Jakarta Sans & Cormorant Garamond -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v21"></script>
-  <script src="js/cart.js?v=20261202_v21"></script>
-  <script src="js/wishlist.js?v=20261202_v21"></script>
-  <script src="js/delivery.js?v=20261202_v21"></script>
-  <script src="js/app.js?v=20261202_v21"></script>
-  <script src="js/configurator.js?v=20261202_v21"></script>
+  <script src="data/products.js?v=20261204_v22"></script>
+  <script src="js/cart.js?v=20261204_v22"></script>
+  <script src="js/wishlist.js?v=20261204_v22"></script>
+  <script src="js/delivery.js?v=20261204_v22"></script>
+  <script src="js/app.js?v=20261204_v22"></script>
+  <script src="js/configurator.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v21"></script>
-  <script src="js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="js/reviews.js?v=20261202_v21"></script>
+  <script src="js/supabase-config.js?v=20261204_v22"></script>
+  <script src="js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="js/reviews.js?v=20261204_v22"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -187,7 +225,7 @@ def generate_homepage():
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#shop">Shop Collection →</a>
-            <a class="btn btn-secondary btn-lg" href="products/?cat=little-worlds-3d-art">Explore 3D Art</a>
+            <a class="btn btn-secondary btn-lg" href="products/">Explore Collections</a>
           </div>
           <div class="hero-badges-row">
             <div class="hero-badge-item">
@@ -220,8 +258,8 @@ def generate_homepage():
         <div class="hero-image-wrap">
           <img class="hero-main-img" src="assets/hero-multi-material.jpg" alt="Handcrafted multi-material creations by Gravora">
           <div class="hero-floating-card">
-            <strong>Boutique Luxury Identity</strong>
-            <span>Hand-finished assembly, laser precision & transparent pricing.</span>
+            <strong>Handcrafted in Nagpur</strong>
+            <span>Made-to-order laser cutting, hand finishing &amp; transparent pricing.</span>
           </div>
         </div>
       </div>
@@ -242,7 +280,7 @@ def generate_homepage():
     </section>
 
     <!-- FEATURED PRODUCTS & GIFT COLLECTIONS -->
-    <section class="section-padding" id="shop">
+    <section class="section-padding" id="shop" style="scroll-margin-top: 84px;">
       <div class="wrap">
         <div class="section-header">
           <span class="eyebrow">Curated Creations</span>
@@ -254,13 +292,16 @@ def generate_homepage():
           <button class="gift-tab active" onclick="filterHomeProducts('all', this)">All</button>
           <button class="gift-tab" onclick="filterHomeProducts('under-299', this)">Under ₹299</button>
           <button class="gift-tab" onclick="filterHomeProducts('under-499', this)">Under ₹499</button>
-          <button class="gift-tab" onclick="filterHomeProducts('personalized', this)">Personalized</button>
+          <button class="gift-tab" onclick="filterHomeProducts('personalized', this)">Personalised</button>
           <button class="gift-tab" onclick="filterHomeProducts('home-desk', this)">Home &amp; Desk</button>
           <button class="gift-tab" onclick="filterHomeProducts('premium', this)">Premium</button>
         </div>
 
         <div class="product-grid" id="homeProductGrid">
           {featured_cards}
+        </div>
+        <div id="homeFilterEmptyState" style="display: none; text-align: center; padding: 28px; color: var(--gray-brown-muted);">
+          No featured products match this filter. <a href="products/" style="color: var(--bronze-gold); font-weight: 600;">Browse full catalog →</a>
         </div>
 
         <div style="text-align: center; margin-top: 36px;">
@@ -302,7 +343,7 @@ def generate_homepage():
           <div class="material-card">
             <img class="material-img" src="assets/stone.jpg" alt="Slate material">
             <div class="material-info">
-              <div class="material-title">Slate & Stone</div>
+              <div class="material-title">Slate</div>
               <div class="material-subtitle">Laser-Etched Coasters</div>
             </div>
           </div>
@@ -310,21 +351,21 @@ def generate_homepage():
             <img class="material-img" src="assets/gravora-cork-coaster-bookmark-set.png" alt="Cork material">
             <div class="material-info">
               <div class="material-title">Renewable Cork</div>
-              <div class="material-subtitle">Coasters & Bookmarks</div>
+              <div class="material-subtitle">Coasters &amp; Bookmarks</div>
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/gravora-thank-you-display-stand.png" alt="Acrylic material">
+            <img class="material-img" src="assets/gravora-thank-you-display-stand.png" alt="Black / Opaque Acrylic material">
             <div class="material-info">
-              <div class="material-title">Cast Acrylic</div>
-              <div class="material-subtitle">QR Signs & Plaques</div>
+              <div class="material-title">Black / Opaque Acrylic</div>
+              <div class="material-subtitle">Surface Engraved Signs</div>
             </div>
           </div>
           <div class="material-card">
-            <img class="material-img" src="assets/engraved-gravora-black-metal-card.png" alt="Metal material">
+            <img class="material-img" src="assets/engraved-gravora-black-metal-card.png" alt="Anodised Aluminium / Coated Metal">
             <div class="material-info">
-              <div class="material-title">Coated Metal</div>
-              <div class="material-subtitle">Anodized Aluminium</div>
+              <div class="material-title">Anodised Aluminium</div>
+              <div class="material-subtitle">Coated Metal Marking</div>
             </div>
           </div>
         </div>
@@ -349,9 +390,9 @@ def generate_homepage():
               <li>✔ Employee Appreciation Plaques</li>
               <li>✔ Event Keepsake Keychains</li>
             </ul>
-            <button class="btn btn-whatsapp" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I am enquiring about a business / corporate bulk order. Please share options and quotation.');">
+            <a class="btn btn-whatsapp" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20a%20bulk%20quote." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('bulk'); return false;">
               Request a Bulk Quote on WhatsApp ↗
-            </button>
+            </a>
           </div>
           <div class="story-img-wrap">
             <img src="assets/gravora-thank-you-display-stand.png" alt="Gravora Corporate Display Stand">
@@ -382,7 +423,19 @@ def generate_homepage():
             <p style="font-family: 'Cormorant Garamond', 'Playfair Display', serif; font-style: italic; color: var(--walnut-deep); font-size: 1.35rem; font-weight: 600;">
               "Crafted to Leave a Mark."
             </p>
+            <div style="margin-top: 12px; padding: 10px 14px; background: var(--cream-clean); border: 1px dashed var(--border-light); border-radius: 8px; font-size: 0.8125rem; color: var(--gray-brown-muted);">
+              <strong>Founder &amp; Workshop Photo:</strong> [OWNER TO FILL] — Nagpur, Maharashtra
+            </div>
           </div>
+        </div>
+
+        <!-- Packaging with a Second Life -->
+        <div style="margin-top: 40px; padding: 24px; background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: var(--radius-lg);">
+          <span class="eyebrow" style="color: var(--bronze-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em;">Sustainable Craft</span>
+          <h3 style="margin: 6px 0 8px;">Packaging with a Second Life</h3>
+          <p style="color: var(--gray-brown-muted); font-size: 0.9375rem; max-width: 72ch;">
+            We design our protective gift boxes and kraft sleeves to be reused for keepsake storage rather than thrown away. [OWNER TO FILL: add packaging photos]
+          </p>
         </div>
 
         <!-- Trust Badges Grid -->
@@ -391,8 +444,8 @@ def generate_homepage():
             <div class="trust-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line><line x1="12" y1="19" x2="12" y2="22"></line><line x1="2" y1="12" x2="5" y2="12"></line><line x1="19" y1="12" x2="22" y2="12"></line></svg>
             </div>
-            <div class="trust-title">0.08mm Laser Precision</div>
-            <div class="trust-desc">Clean, razor-sharp vector cutting and photo dithering on select timber blanks.</div>
+            <div class="trust-title">Precision Laser Craft</div>
+            <div class="trust-desc">Clean vector cutting and photo engraving on select timber and multi-material blanks.</div>
           </div>
           <div class="trust-item">
             <div class="trust-icon">
@@ -418,6 +471,45 @@ def generate_homepage():
         </div>
       </div>
     </section>
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+    <section class="section-padding section-white" id="faq">
+      <div class="wrap" style="max-width: 880px;">
+        <div class="section-header">
+          <span class="eyebrow">Helpful Answers</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="pdp-accordions">
+          <details class="pdp-accordion-item" open>
+            <summary>How long does delivery take?</summary>
+            <div class="pdp-accordion-body">Stock designs dispatch in 1–2 working days and personalised made-to-order pieces dispatch in 2–4 working days from Nagpur. Courier delivery typically takes 1–2 days locally and 4–7 working days pan-India.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Do I get a preview before engraving?</summary>
+            <div class="pdp-accordion-body">Yes! For personalised portraits, names, and custom layouts, we share a preview on WhatsApp for your approval before we start laser engraving.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What photo quality works best for portraits?</summary>
+            <div class="pdp-accordion-body">High-resolution, well-lit, front-facing photos give the sharpest engraving. See our <a href="custom-orders/" style="color: var(--bronze-gold); font-weight: 600;">Custom Orders &amp; Photo Guide</a>.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What is your return &amp; bulk order policy?</summary>
+            <div class="pdp-accordion-body">Personalised pieces are non-returnable unless damaged in transit (report within 24 hours with an unboxing video/photo). For corporate or bulk gifting, message us on WhatsApp for custom pricing.</div>
+          </details>
+        </div>
+        <script type="application/ld+json">
+        {{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{{"@type":"Answer","text":"Stock designs dispatch in 1-2 working days and personalised made-to-order pieces in 2-4 working days from Nagpur, with 1-7 working days courier transit."}}}},
+            {{"@type":"Question","name":"Do I get a preview before engraving?","acceptedAnswer":{{"@type":"Answer","text":"Yes, we share a digital layout preview on WhatsApp for approval before laser production."}}}},
+            {{"@type":"Question","name":"What photo quality works best for portraits?","acceptedAnswer":{{"@type":"Answer","text":"High-resolution, well-lit, front-facing photos give the cleanest laser engraving."}}}},
+            {{"@type":"Question","name":"What is your return policy?","acceptedAnswer":{{"@type":"Answer","text":"Personalised items are non-returnable unless damaged in transit; report within 24 hours with an unboxing photo or video."}}}}
+          ]
+        }}
+        </script>
+      </div>
+    </section>
   </main>
 
   {get_shared_footer('')}
@@ -431,6 +523,7 @@ def generate_homepage():
       const cards = document.querySelectorAll('#homeProductGrid .product-card');
       const allP = window.GRAVORA_PRODUCTS || [];
 
+      let visibleCount = 0;
       cards.forEach(card => {{
         const id = card.dataset.id;
         const p = allP.find(x => x.id === id);
@@ -445,7 +538,10 @@ def generate_homepage():
         else if (filter === 'premium') match = p.price >= 699;
 
         card.style.display = match ? 'flex' : 'none';
+        if (match) visibleCount++;
       }});
+      const emptyEl = document.getElementById('homeFilterEmptyState');
+      if (emptyEl) emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
 
       // Auto-scroll up to the top of the products grid so matching items are immediately visible
       const grid = document.getElementById('homeProductGrid');
@@ -490,29 +586,30 @@ def generate_catalog_page():
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>All Handcrafted Products & Personalized Gifts — GRAVORA</title>
   <meta name="description" content="Explore Gravora's full catalog of personalized gifts, 3D laser-cut wooden models, executive desk nameplates, drink coasters and decor.">
   <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v21"></script>
-  <script src="../js/cart.js?v=20261202_v21"></script>
-  <script src="../js/wishlist.js?v=20261202_v21"></script>
-  <script src="../js/delivery.js?v=20261202_v21"></script>
-  <script src="../js/app.js?v=20261202_v21"></script>
-  <script src="../js/configurator.js?v=20261202_v21"></script>
+  <script src="../data/products.js?v=20261204_v22"></script>
+  <script src="../js/cart.js?v=20261204_v22"></script>
+  <script src="../js/wishlist.js?v=20261204_v22"></script>
+  <script src="../js/delivery.js?v=20261204_v22"></script>
+  <script src="../js/app.js?v=20261204_v22"></script>
+  <script src="../js/configurator.js?v=20261204_v22"></script>
+  <script src="../js/product-schema.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v21"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="../js/reviews.js?v=20261202_v21"></script>
-  <script src="../js/cloud-pdp.js?v=20261202_v21"></script>
+  <script src="../js/supabase-config.js?v=20261204_v22"></script>
+  <script src="../js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="../js/reviews.js?v=20261204_v22"></script>
+  <script src="../js/cloud-pdp.js?v=20261204_v22"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1043,63 +1140,74 @@ def generate_product_pages():
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>{html.escape(p['name'])} — GRAVORA Handcrafted</title>
   <meta name="description" content="{html.escape(p['shortDescription'])}">
-  <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+  <link rel="canonical" href="{SITE_URL}/products/{p['slug']}/">
+{get_favicons_html('../../')}
   
   <!-- OpenGraph Social Sharing Metadata -->
   <meta property="og:title" content="{html.escape(p['name'])} — GRAVORA">
   <meta property="og:description" content="{html.escape(p['shortDescription'])}">
-  <meta property="og:image" content="../../{primary_img}">
+  <meta property="og:image" content="{SITE_URL}/{primary_img}">
+  <meta property="og:site_name" content="GRAVORA">
   <meta property="og:type" content="product">
-  <meta property="og:url" content="https://rahull8767.github.io/Gravora_/products/{p['slug']}/">
+  <meta property="og:url" content="{SITE_URL}/products/{p['slug']}/">
+  <meta name="twitter:card" content="summary_large_image">
 
-  <!-- JSON-LD Product Schema -->
+  <!-- JSON-LD Product & Breadcrumb Schema -->
   <script type="application/ld+json">
   {{
     "@context": "https://schema.org/",
-    "@type": "Product",
-    "name": {json.dumps(p['name'])},
-    "image": [
-      {json.dumps(f"https://rahull8767.github.io/Gravora_/{primary_img}")}
-    ],
-    "description": {json.dumps(p['shortDescription'])},
-    "sku": {json.dumps(p['id'])},
-    "brand": {{
-      "@type": "Brand",
-      "name": "GRAVORA"
-    }},
-    "offers": {{
-      "@type": "Offer",
-      "url": {json.dumps(f"https://rahull8767.github.io/Gravora_/products/{p['slug']}/")},
-      "priceCurrency": "INR",
-      "price": "{p['price']}",
-      "availability": "https://schema.org/InStock",
-      "itemCondition": "https://schema.org/NewCondition"
-    }}
+    "@graph": [
+      {{
+        "@type": "Product",
+        "name": {json.dumps(p['name'])},
+        "image": [{json.dumps(f"{SITE_URL}/{primary_img}")}],
+        "description": {json.dumps(p['shortDescription'])},
+        "sku": {json.dumps(p['id'])},
+        "brand": {{ "@type": "Brand", "name": "GRAVORA" }},
+        "offers": {{
+          "@type": "Offer",
+          "url": {json.dumps(f"{SITE_URL}/products/{p['slug']}/")},
+          "priceCurrency": "INR",
+          "price": "{get_starting_price(p):.0f}",
+          "availability": "https://schema.org/MadeToOrder",
+          "itemCondition": "https://schema.org/NewCondition"
+        }}
+      }},
+      {{
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {{ "@type": "ListItem", "position": 1, "name": "Home", "item": "{SITE_URL}/" }},
+          {{ "@type": "ListItem", "position": 2, "name": "Catalog", "item": "{SITE_URL}/products/" }},
+          {{ "@type": "ListItem", "position": 3, "name": {json.dumps(p['name'])}, "item": "{SITE_URL}/products/{p['slug']}/" }}
+        ]
+      }}
+    ]
   }}
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v21"></script>
-  <script src="../../js/cart.js?v=20261202_v21"></script>
-  <script src="../../js/wishlist.js?v=20261202_v21"></script>
-  <script src="../../js/delivery.js?v=20261202_v21"></script>
-  <script src="../../js/app.js?v=20261202_v21"></script>
-  <script src="../../js/configurator.js?v=20261202_v21"></script>
+  <script src="../../data/products.js?v=20261204_v22"></script>
+  <script src="../../js/cart.js?v=20261204_v22"></script>
+  <script src="../../js/wishlist.js?v=20261204_v22"></script>
+  <script src="../../js/delivery.js?v=20261204_v22"></script>
+  <script src="../../js/app.js?v=20261204_v22"></script>
+  <script src="../../js/configurator.js?v=20261204_v22"></script>
+  <script src="../../js/product-schema.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v21"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="../../js/reviews.js?v=20261202_v21"></script>
+  <script src="../../js/supabase-config.js?v=20261204_v22"></script>
+  <script src="../../js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="../../js/reviews.js?v=20261204_v22"></script>
 </head>
-<body>
+<body class="has-pdp-sticky-bar">
   {get_shared_header('../../')}
 
   <main class="wrap">
@@ -1125,11 +1233,17 @@ def generate_product_pages():
           <img id="pdpMainImage" class="gallery-main-img" src="../../{primary_img}" alt="{html.escape(p['name'])}">
           <div class="gallery-zoom-hint">🔍 Tap to Expand</div>
         </div>
+        <p style="grid-column: 1 / -1; font-size: 0.78rem; color: var(--gray-brown-muted); margin-top: 8px; line-height: 1.45;">
+          Each piece is handcrafted after you order. Natural wood grain, tone and burn shade vary slightly, so your piece will be unique.
+        </p>
       </div>
 
       <!-- 2. Right Product Configuration & Purchase Column -->
       <div class="pdp-info">
         <h1 class="pdp-title">{html.escape(p['name'])}</h1>
+        <div style="font-size: 0.8125rem; font-weight: 600; color: var(--bronze-gold); margin: 4px 0 6px;">
+          Made to order · Ready to dispatch in {int(p.get('manufacturingDays') or 2)} working days
+        </div>
         <div id="pdpTopRatingSnippet"></div>
 
         <div class="pdp-price-box" style="margin: 10px 0 14px;">
@@ -1175,6 +1289,19 @@ def generate_product_pages():
 
         <!-- Personalization Fields -->
         {personalization_html}
+        {'''<div style="font-size: 0.78rem; color: var(--walnut-deep); background: var(--sand-soft); padding: 8px 12px; border-radius: var(--radius-sm); margin: -6px 0 12px;">We'll send you a preview on WhatsApp before engraving.</div>
+        <div class="pdp-section-block" id="pdpEngravingPreviewBlock" style="background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <span style="font-size:0.8125rem; font-weight:700; color:var(--walnut-deep);">Live Engraving Preview &amp; Font</span>
+            <select id="pdpEngravingFont" onchange="updatePdpEngravingPreview()" style="padding:5px 10px; border:1px solid var(--border-light); border-radius:6px; font-size:0.8125rem; background:#fff;">
+              <option value="Cormorant Garamond, serif">Classic Serif</option>
+              <option value="Cormorant Garamond, serif; font-style: italic">Italic Script</option>
+              <option value="Inter, sans-serif">Clean Sans</option>
+              <option value="Noto Sans Devanagari, sans-serif">Devanagari / Hindi</option>
+            </select>
+          </div>
+          <div id="pdpEngravingPreviewText" style="background:#ebd9be; color:#3d2410; border:1px solid #d4b992; border-radius:6px; padding:14px; text-align:center; font-size:1.35rem; min-height:54px; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond', serif;">Your Text Preview</div>
+        </div>''' if p.get('isPersonalizable') else ''}
 
         <!-- Quantity Stepper -->
         <div class="pdp-section-block" style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
@@ -1204,15 +1331,18 @@ def generate_product_pages():
           <button class="btn btn-primary btn-lg" type="button" onclick="addPdpToCart()">
             Add to Cart
           </button>
-          <button class="btn btn-whatsapp btn-lg" type="button" onclick="buyNowPdp()">
-            Buy Now ↗
+          <button class="btn btn-whatsapp btn-lg" type="button" onclick="orderPdpOnWhatsApp()">
+            Order on WhatsApp ↗
           </button>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about {html.escape(p['name'])} (ID: {p['id']}).');">
-            Ask a Question on WhatsApp
+          <button class="btn btn-ghost btn-sm" type="button" onclick="buyNowPdp()">
+            Checkout with address →
           </button>
+          <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20interested%20in%20{html.escape(p['name'])}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', {{ name: currentProduct.name, variant: selectedVariant ? selectedVariant.name : '', url: window.location.href }}); return false;">
+            Ask a Question on WhatsApp
+          </a>
           <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
             Share Product
           </button>
@@ -1288,6 +1418,45 @@ def generate_product_pages():
         {related_cards}
       </div>
     </section>
+    <!-- FREQUENTLY ASKED QUESTIONS -->
+    <section class="section-padding section-white" id="faq">
+      <div class="wrap" style="max-width: 880px;">
+        <div class="section-header">
+          <span class="eyebrow">Helpful Answers</span>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="pdp-accordions">
+          <details class="pdp-accordion-item" open>
+            <summary>How long does delivery take?</summary>
+            <div class="pdp-accordion-body">Stock designs dispatch in 1–2 working days and personalised made-to-order pieces dispatch in 2–4 working days from Nagpur. Courier delivery typically takes 1–2 days locally and 4–7 working days pan-India.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>Do I get a preview before engraving?</summary>
+            <div class="pdp-accordion-body">Yes! For personalised portraits, names, and custom layouts, we share a preview on WhatsApp for your approval before we start laser engraving.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What photo quality works best for portraits?</summary>
+            <div class="pdp-accordion-body">High-resolution, well-lit, front-facing photos give the sharpest engraving. See our <a href="../../custom-orders/" style="color: var(--bronze-gold); font-weight: 600;">Custom Orders &amp; Photo Guide</a>.</div>
+          </details>
+          <details class="pdp-accordion-item">
+            <summary>What is your return &amp; bulk order policy?</summary>
+            <div class="pdp-accordion-body">Personalised pieces are non-returnable unless damaged in transit (report within 24 hours with an unboxing video/photo). For corporate or bulk gifting, message us on WhatsApp for custom pricing.</div>
+          </details>
+        </div>
+        <script type="application/ld+json">
+        {{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {{"@type":"Question","name":"How long does delivery take?","acceptedAnswer":{{"@type":"Answer","text":"Stock designs dispatch in 1-2 working days and personalised made-to-order pieces in 2-4 working days from Nagpur, with 1-7 working days courier transit."}}}},
+            {{"@type":"Question","name":"Do I get a preview before engraving?","acceptedAnswer":{{"@type":"Answer","text":"Yes, we share a digital layout preview on WhatsApp for approval before laser production."}}}},
+            {{"@type":"Question","name":"What photo quality works best for portraits?","acceptedAnswer":{{"@type":"Answer","text":"High-resolution, well-lit, front-facing photos give the cleanest laser engraving."}}}},
+            {{"@type":"Question","name":"What is your return policy?","acceptedAnswer":{{"@type":"Answer","text":"Personalised items are non-returnable unless damaged in transit; report within 24 hours with an unboxing photo or video."}}}}
+          ]
+        }}
+        </script>
+      </div>
+    </section>
   </main>
 
   <!-- Mobile Sticky Bottom Bar -->
@@ -1298,7 +1467,7 @@ def generate_product_pages():
     </div>
     <div class="mobile-sticky-actions">
       <button class="btn btn-primary btn-sm" onclick="addPdpToCart()">Add to Cart</button>
-      <button class="btn btn-whatsapp btn-sm" onclick="buyNowPdp()">Buy Now ↗</button>
+      <button class="btn btn-whatsapp btn-sm" onclick="orderPdpOnWhatsApp()">Order on WhatsApp ↗</button>
     </div>
   </div>
 
@@ -1707,24 +1876,68 @@ def generate_product_pages():
           custom[inp.name] = inp.value.trim();
         }}
       }});
+      const fontSel = document.getElementById('pdpEngravingFont');
+      if (fontSel && Object.keys(custom).length > 0) {{
+        custom['Engraving Font'] = fontSel.options[fontSel.selectedIndex]?.text || 'Classic Serif';
+      }}
       return custom;
     }}
 
+    function updatePdpEngravingPreview() {{
+      const box = document.getElementById('pdpEngravingPreviewText');
+      const fontSel = document.getElementById('pdpEngravingFont');
+      if (!box) return;
+      const vals = Array.from(document.querySelectorAll('.custom-input')).map(i => i.value.trim()).filter(Boolean);
+      box.textContent = vals.length ? vals.join(' · ') : 'Your Text Preview';
+      if (fontSel) {{
+        const v = fontSel.value;
+        box.style.fontFamily = v.split(';')[0];
+        box.style.fontStyle = v.includes('italic') ? 'italic' : 'normal';
+      }}
+    }}
+    document.addEventListener('input', (e) => {{
+      if (e.target && e.target.classList && e.target.classList.contains('custom-input')) {{
+        updatePdpEngravingPreview();
+      }}
+    }});
+
     function validatePdpPersonalization() {{
+      document.querySelectorAll('.pdp-field-error').forEach(el => el.remove());
       const requiredInputs = document.querySelectorAll('.custom-input[required]');
       for (const inp of requiredInputs) {{
         if (!inp.value || !inp.value.trim()) {{
           inp.style.borderColor = '#dc2626';
+          const labelEl = inp.closest('.custom-field')?.querySelector('label');
+          const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalisation';
+          const err = document.createElement('div');
+          err.className = 'pdp-field-error';
+          err.setAttribute('role', 'alert');
+          err.style.cssText = 'color:#dc2626;font-size:0.8125rem;font-weight:600;margin-top:4px;';
+          err.textContent = `Please fill in "${{labelText}}" to continue.`;
+          inp.parentElement?.appendChild(err);
           inp.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
           inp.focus();
-          const labelEl = inp.closest('.custom-field')?.querySelector('label');
-          const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalization';
-          window.GravoraApp?.showToast(`Please fill in "${{labelText}}" to continue.`);
-          setTimeout(() => {{ inp.style.borderColor = ''; }}, 3000);
+          window.GravoraApp?.showToast(err.textContent);
+          const clearErr = () => {{ inp.style.borderColor = ''; err.remove(); inp.removeEventListener('input', clearErr); }};
+          inp.addEventListener('input', clearErr);
           return false;
         }}
       }}
       return true;
+    }}
+
+    function orderPdpOnWhatsApp() {{
+      if (!validatePdpPersonalization()) return;
+      const state = getPdpConfigState();
+      if (window.GravoraConfigurator) {{
+        const check = window.GravoraConfigurator.validateState(currentProduct, state);
+        if (!check.valid) {{
+          window.GravoraApp?.showToast(check.message);
+          if (check.sectionId) document.getElementById(check.sectionId)?.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+          return;
+        }}
+      }}
+      window.GravoraCart?.orderDirectProductOnWhatsApp(currentProduct, state);
     }}
 
     function buyNowPdp() {{
@@ -1780,7 +1993,7 @@ def generate_404_page():
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Loading Creation — GRAVORA</title>
   <script>
     const path = window.location.pathname;
@@ -1792,8 +2005,8 @@ def generate_404_page():
       window.location.replace(base + 'products/?product=' + encodeURIComponent(slug));
     }}
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
   <div style="margin: auto; text-align: center; padding: 60px 20px;">
@@ -1824,3 +2037,32 @@ def generate_404_page():
     print('Generated 404.html successfully!')
 
 generate_404_page()
+
+from generate_extra_pages import generate_extra_pages
+generate_extra_pages("20261204_v22")
+
+def generate_sitemap():
+    urls = [
+        f"{SITE_URL}/",
+        f"{SITE_URL}/products/",
+        f"{SITE_URL}/how-to-order/",
+        f"{SITE_URL}/custom-orders/",
+        f"{SITE_URL}/contact/",
+        f"{SITE_URL}/policies/shipping/",
+        f"{SITE_URL}/policies/returns/",
+        f"{SITE_URL}/policies/privacy/",
+        f"{SITE_URL}/policies/terms/",
+    ]
+    for p in products:
+        urls.append(f"{SITE_URL}/products/{p['slug']}/")
+    items = "\n".join([f"  <url><loc>{html.escape(u)}</loc></url>" for u in urls])
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{items}
+</urlset>
+"""
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(xml)
+    print(f"Generated sitemap.xml with {len(urls)} URLs!")
+
+generate_sitemap()
