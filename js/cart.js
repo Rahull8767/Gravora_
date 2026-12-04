@@ -281,7 +281,7 @@ window.GravoraCart = {
           items: [{ productId: product.id, name: product.name, slug: product.slug, variantName: variantLabel, quantity: qty, unitPrice: pricing.unitPrice }],
           estimated_subtotal: pricing.totalPrice,
           status: 'Requested'
-        }).then(() => {}).catch(() => {});
+        }).then(() => {}, () => {});
       }
     } catch (_) {}
 
@@ -330,7 +330,7 @@ window.GravoraCart = {
           items: items,
           estimated_subtotal: subtotal,
           status: 'Requested'
-        }).then(() => {}).catch(() => {});
+        }).then(() => {}, () => {});
       }
     } catch (_) {}
 

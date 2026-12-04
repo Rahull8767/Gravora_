@@ -271,11 +271,22 @@
 
   function handleReviewOrderSubmit(e) {
     e.preventDefault();
+    const errBox = document.getElementById('checkoutFormError');
+    if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+
     const v = getFormValues();
     const check = validateCheckoutForm(v);
     if (!check.valid) {
+      if (errBox) {
+        errBox.textContent = check.msg;
+        errBox.style.display = 'block';
+      }
       window.GravoraApp?.showToast(check.msg);
-      document.getElementById(check.el)?.focus();
+      const targetEl = document.getElementById(check.el);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetEl.focus();
+      }
       return;
     }
 
@@ -403,7 +414,7 @@
           gift_note: v.giftNote,
           hide_price: v.hidePrice,
           status: 'Requested'
-        }).then(() => {}).catch(() => {});
+        }).then(() => {}, () => {});
       }
     } catch (_) {}
 
@@ -413,7 +424,7 @@
       ? window.GravoraApp.buildWhatsAppLink('message', { message })
       : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;
 
-    const win = window.open(waUrl, '_blank', 'noopener');
+    const win = window.open(waUrl, '_blank');
     if (!win) window.location.href = waUrl;
 
     window.GravoraApp?.showToast('Order request prepared! Send the WhatsApp message to continue.');

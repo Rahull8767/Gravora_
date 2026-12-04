@@ -8,6 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
   <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '';</script>
@@ -41,7 +44,7 @@
   <header class="main-header">
     <div class="nav-container" style="justify-content: space-between;">
       <a class="brand-logo" href="index.html" aria-label="Gravora Home">
-        <img loading="lazy" decoding="async" src="assets/gravora-logo.png" alt="GRAVORA">
+        <img src="assets/gravora-logo.webp" onerror="this.onerror=null;this.src='assets/gravora-logo.png';" alt="GRAVORA" width="140" height="44">
       </a>
       <a href="products/" class="btn btn-ghost btn-sm">← Continue Shopping</a>
     </div>
@@ -73,7 +76,7 @@
       <div>
         <!-- Step 1: Contact & Delivery Form -->
         <div class="checkout-card" id="checkoutFormPanel">
-          <form id="checkoutPageForm">
+          <form id="checkoutPageForm" novalidate>
             <h2 class="checkout-sec-title">1. Contact Information</h2>
             <div class="checkout-form-grid" style="margin-bottom: 20px;">
               <div class="checkout-field full-col">
@@ -84,7 +87,7 @@
                 <label for="co_phone">Mobile Number *</label>
                 <div class="phone-prefix-wrap">
                   <span class="phone-prefix-tag">+91</span>
-                  <input id="co_phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="9876543210" required>
+                  <input id="co_phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" maxlength="15" placeholder="9876543210" required>
                 </div>
               </div>
               <div class="checkout-field">
@@ -109,7 +112,7 @@
               </div>
               <div class="checkout-field">
                 <label for="co_pin">6-Digit PIN Code *</label>
-                <input id="co_pin" name="pin" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="e.g. 440010" required>
+                <input id="co_pin" name="pin" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="6" placeholder="e.g. 440010" required>
               </div>
               <div class="checkout-field">
                 <label for="co_city">City *</label>
@@ -141,6 +144,7 @@
               <span>Remember my contact &amp; address details on this device</span>
             </label>
 
+            <div id="checkoutFormError" role="alert" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; margin-bottom: 14px;"></div>
             <button type="submit" class="btn btn-primary btn-block btn-lg">Review Order →</button>
           </form>
         </div>
