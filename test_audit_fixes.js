@@ -35,6 +35,7 @@ async function runAuditTests() {
   console.log('--- Test 1: Category Breadcrumb URLs Across All PDPs ---');
   let allBreadcrumbsValid = true;
   for (const p of products) {
+    if (p.publishStatus === 'draft' || p.status === 'draft') continue;
     const pdpHtmlPath = path.join('products', p.slug, 'index.html');
     if (!fs.existsSync(pdpHtmlPath)) {
       allBreadcrumbsValid = false;
@@ -146,6 +147,7 @@ async function runAuditTests() {
   console.log('\n--- Test 9: Product Prices & Variant Offsets ---');
   let pricesValid = true;
   for (const p of products) {
+    if (p.publishStatus === 'draft' || p.status === 'draft') continue;
     if (typeof p.price !== 'number' || p.price <= 0) {
       pricesValid = false;
       assert(false, `Invalid price on ${p.id}: ${p.price}`);

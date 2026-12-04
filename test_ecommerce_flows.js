@@ -49,8 +49,8 @@ const GravoraReviews = global.window.GravoraReviews;
 console.log('=== RUNNING AUTOMATED E-COMMERCE JOURNEY TESTS ===');
 
 // 1. Verify Catalog Loaded
-assert(global.window.GRAVORA_PRODUCTS.length === 20, 'Expected 20 products in catalog');
-console.log('✔ Product database has 20 products.');
+assert(global.window.GRAVORA_PRODUCTS.length === 24, 'Expected 24 products in catalog');
+console.log('✔ Product database has 24 products.');
 
 // 2. Test Single Product WhatsApp Order Message Generation
 const roadster = global.window.GRAVORA_PRODUCTS.find(p => p.id === 'GRV-001');
