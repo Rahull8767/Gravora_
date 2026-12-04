@@ -237,7 +237,11 @@
 
           <div class="prod-row-info">
             <div class="prod-row-top-tags">
+              <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <input type="checkbox" class="bulk-prod-checkbox" value="${p.id}" style="width:16px; height:16px; accent-color:var(--admin-bronze);">
+              </label>
               <span class="badge-sku">${p.id}</span>
+              ${(p.publishStatus === 'draft' || p.status === 'draft') ? '<span class="badge-mat" style="background:#fee2e2; color:#991b1b;">📝 DRAFT</span>' : '<span class="badge-mat" style="background:#dcfce7; color:#166534;">● PUBLISHED</span>'}
               <span class="badge-status ${p.status ? p.status.toLowerCase().replace(/\\s+/g, '-') : 'ready'}">${escapeHtml(p.status || 'Ready to Ship')}</span>
               <span class="badge-mat">${escapeHtml(p.materialCategory ? p.materialCategory.toUpperCase() : 'WOOD')}</span>
               ${p.featured ? '<span class="badge-mat" style="background: #fef3c7; color: #92400e;">★ Featured</span>' : ''}
@@ -927,6 +931,14 @@
 
     const modal = document.getElementById('productCreateModal');
     if (modal) modal.style.display = 'flex';
+    window.GravoraAdminPresets?.resetCreateSources();
+    window.GravoraAdminPresets?.updateCreateAutoMetadata();
+  }
+
+  let pendingCreatePublishStatus = 'published';
+  function submitCreateWithStatus(pubStatus) {
+    pendingCreatePublishStatus = pubStatus === 'draft' ? 'draft' : 'published';
+    document.getElementById('productCreateForm')?.requestSubmit();
   }
 
   function closeCreateProductModal() {
@@ -936,12 +948,24 @@
 
   async function handleCreateNewProduct(e) {
     e.preventDefault();
+    const pubStatus = pendingCreatePublishStatus || 'published';
+    pendingCreatePublishStatus = 'published';
+
+    if (pubStatus === 'published' && window.GravoraAdminPresets?.validatePrePublish) {
+      const missing = window.GravoraAdminPresets.validatePrePublish();
+      if (missing.length > 0) {
+        alert(`Pre-publish checklist incomplete:\n• ${missing.join('\n• ')}\n\nUse "Save as Draft" to save incomplete products.`);
+        return;
+      }
+    }
+
     const name = document.getElementById('newProdName').value.trim();
     const id = document.getElementById('newProdId').value.trim();
     const category = document.getElementById('newProdCategory').value.trim();
     const materialCategory = document.getElementById('newProdMaterialCategory').value.trim();
     const material = document.getElementById('newProdMaterialDetails').value.trim() || 'Natural Handcrafted Wood & Laser Engraved';
-    const price = parseInt(document.getElementById('newProdPrice').value, 10) || 299;
+    const dimensions = (document.getElementById('newProdDimensions')?.value || '').trim() || '[OWNER TO FILL]';
+    const price = parseInt(document.getElementById('newProdPrice').value, 10) || 0;
 
     const status = document.getElementById('newProdStatus').value.trim() || 'Ready to Ship';
     const shortDescription = document.getElementById('newProdShortDesc').value.trim();
@@ -959,7 +983,8 @@
       return;
     }
 
-    const slug = name.toLowerCase()
+    const customSlug = (document.getElementById('newProdSlug')?.value || '').trim();
+    const slug = customSlug || name.toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
@@ -999,10 +1024,15 @@
       description: description || `Experience premium personalized gifting with Gravora's ${name}. Cut, finished, and hand-inspected in our workshop.`,
       price: price,
       currency: "INR",
-      dimensions: "Approx. 120 × 50 × 6 mm",
+      dimensions: dimensions,
       laserDetails: "Precision laser cut & engraved on Falcon A1C 10W Diode Laser.",
       status: status || "Available to Order",
-      statusNote: `${status || "Available to Order"} — Precision laser-cut on Falcon A1C; dispatches in 1–2 business days.`,
+      publishStatus: pubStatus,
+      seoTitle: (document.getElementById('newProdSeoTitle')?.value || '').trim(),
+      seoDescription: (document.getElementById('newProdSeoDesc')?.value || '').trim(),
+      presetRefs: window.GravoraAdminPresets?.getPresetRefs?.() || {},
+      fieldSources: window.GravoraAdminPresets?.getFieldSources?.() || {},
+      statusNote: `${status || "Available to Order"} — Precision laser-cut on Falcon A1C.`,
       isConcept: false,
       isPersonalizable: isPersonalizable,
       familyId: fam.familyId,
@@ -1139,8 +1169,8 @@
     showProductToast('📥 Catalog JSON exported successfully!');
   };
 
-  // Canvas Image Compression Helper
-  function compressPhoto(file, maxWidth = 1200, maxHeight = 1200, quality = 0.85) {
+  // Canvas Image Compression Helper (max 1600px WebP, <200 KB target)
+  function compressPhoto(file, maxWidth = 1600, maxHeight = 1600, quality = 0.82) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -1162,7 +1192,12 @@
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          let q = quality;
+          let dataUrl = canvas.toDataURL('image/webp', q);
+          while (dataUrl.length > 270000 && q > 0.45) {
+            q -= 0.1;
+            dataUrl = canvas.toDataURL('image/webp', q);
+          }
           resolve({ dataUrl, width, height });
         };
         img.onerror = () => reject(new Error('Image decode error'));
@@ -1171,6 +1206,58 @@
       reader.onerror = () => reject(new Error('File read error'));
       reader.readAsDataURL(file);
     });
+  }
+
+  function getSelectedBulkIds() {
+    return Array.from(document.querySelectorAll('.bulk-prod-checkbox:checked')).map(cb => cb.value);
+  }
+
+  async function bulkSetPublishStatus(pubStatus) {
+    const ids = getSelectedBulkIds();
+    if (ids.length === 0) { alert('Select at least one product first.'); return; }
+    currentProducts.forEach(p => {
+      if (ids.includes(p.id)) p.publishStatus = pubStatus;
+    });
+    if (!await saveCatalogChanges()) return;
+    renderProductsList();
+    showProductToast(`Updated ${ids.length} product(s) to ${pubStatus}.`);
+  }
+
+  async function bulkApplyMaterialPreset() {
+    const ids = getSelectedBulkIds();
+    const matId = document.getElementById('bulkMaterialSelect')?.value;
+    if (ids.length === 0 || !matId) { alert('Select products and a material preset.'); return; }
+    const mat = window.GravoraAdminPresets?.getAllPresets()?.materials?.find(m => m.id === matId);
+    if (!mat) return;
+    currentProducts.forEach(p => {
+      if (ids.includes(p.id)) {
+        if (mat.data?.material) p.material = mat.data.material;
+        if (mat.data?.materialCategory) p.materialCategory = mat.data.materialCategory;
+        p.presetRefs = Object.assign({}, p.presetRefs || {}, { material: matId });
+      }
+    });
+    if (!await saveCatalogChanges()) return;
+    renderProductsList();
+    showProductToast(`Applied "${mat.name}" to ${ids.length} product(s).`);
+  }
+
+  async function bulkDuplicateSelected() {
+    const ids = getSelectedBulkIds();
+    if (ids.length === 0) { alert('Select at least one product to duplicate.'); return; }
+    ids.forEach(id => {
+      const src = currentProducts.find(p => p.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = `GRV-${Date.now().toString().slice(-4)}`;
+      copy.name = `${src.name} (Copy)`;
+      copy.slug = `${src.slug}-copy-${Date.now().toString().slice(-3)}`;
+      copy.publishStatus = 'draft';
+      currentProducts.unshift(copy);
+    });
+    if (!await saveCatalogChanges()) return;
+    updateCatalogKpiStats();
+    renderProductsList();
+    showProductToast(`Duplicated ${ids.length} product(s) as drafts.`);
   }
 
   // Helpers
@@ -1204,25 +1291,27 @@
     }, 2800);
   }
 
-  // Primary View Switcher between Reviews and Catalog
+  // Primary View Switcher between Reviews, Catalog, Presets, and Orders
   window.switchAdminMainView = function(viewName) {
-    const reviewsView = document.getElementById('reviewsView');
-    const productsView = document.getElementById('productsView');
-    const btnReviews = document.getElementById('viewSwitchReviews');
-    const btnProducts = document.getElementById('viewSwitchProducts');
-
-    if (viewName === 'products') {
-      if (reviewsView) reviewsView.style.display = 'none';
-      if (productsView) productsView.style.display = 'block';
-      if (btnReviews) btnReviews.classList.remove('active');
-      if (btnProducts) btnProducts.classList.add('active');
-      renderProductsList();
-    } else {
-      if (reviewsView) reviewsView.style.display = 'block';
-      if (productsView) productsView.style.display = 'none';
-      if (btnReviews) btnReviews.classList.add('active');
-      if (btnProducts) btnProducts.classList.remove('active');
-    }
+    const views = {
+      reviews: document.getElementById('reviewsView'),
+      products: document.getElementById('productsView'),
+      presets: document.getElementById('presetsView'),
+      orders: document.getElementById('ordersView')
+    };
+    const btns = {
+      reviews: document.getElementById('viewSwitchReviews'),
+      products: document.getElementById('viewSwitchProducts'),
+      presets: document.getElementById('viewSwitchPresets'),
+      orders: document.getElementById('viewSwitchOrders')
+    };
+    Object.keys(views).forEach(k => {
+      if (views[k]) views[k].style.display = k === viewName ? 'block' : 'none';
+      if (btns[k]) btns[k].classList.toggle('active', k === viewName);
+    });
+    if (viewName === 'products') renderProductsList();
+    if (viewName === 'presets') window.GravoraAdminPresets?.loadPresets();
+    if (viewName === 'orders') window.GravoraAdminOrders?.loadOrders();
   };
 
   // Public exports for HTML button hooks
@@ -1266,7 +1355,16 @@
     updateOptionGroupField: updateOptionGroupField,
     addOptionChoice: addOptionChoice,
     deleteOptionChoice: deleteOptionChoice,
-    updateOptionChoiceField: updateOptionChoiceField
+    updateOptionChoiceField: updateOptionChoiceField,
+    submitCreateWithStatus: submitCreateWithStatus,
+    bulkSetPublishStatus: bulkSetPublishStatus,
+    bulkApplyMaterialPreset: bulkApplyMaterialPreset,
+    bulkDuplicateSelected: bulkDuplicateSelected,
+    showToast: showProductToast,
+    saveCatalogExternal: async function(updatedList) {
+      currentProducts = updatedList;
+      return saveCatalogChanges();
+    }
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -19,8 +19,9 @@
   <script src="../data/products.js?v=20261202_v21"></script>
   <script src="../js/configurator.js?v=20261202_v21"></script>
   <script src="../js/supabase-config.js?v=20261202_v21"></script>
-  <script src="admin-reviews.js?v=20261202_v21" defer></script>
-  <script src="admin-products.js?v=20261202_v21" defer></script>
+  <script src="admin-reviews.js?v=20261204_v22" defer></script>
+  <script src="admin-products.js?v=20261204_v22" defer></script>
+  <script src="admin-presets.js?v=20261204_v22" defer></script>
 </head>
 <body>
 
@@ -91,6 +92,11 @@
           <span class="view-icon">📦</span>
           <span class="view-title">Product Catalog &amp; Pricing Manager</span>
           <span class="view-badge" id="viewBadgeTotalProducts">20 products</span>
+        </button>
+        <button id="viewSwitchPresets" class="view-switch-btn" onclick="switchAdminMainView('presets')">
+          <span class="view-icon">🧩</span>
+          <span class="view-title">Smart Templates &amp; Presets</span>
+          <span class="view-badge">Templates</span>
         </button>
       </section>
 
@@ -237,6 +243,16 @@
                 📥 Export JSON
               </button>
             </div>
+          </div>
+
+          <!-- Phase 4 Bulk Actions Bar -->
+          <div id="bulkActionsBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; padding-top:12px; border-top:1px solid var(--admin-border);">
+            <span style="font-size:0.75rem; font-weight:700; color:var(--admin-walnut);">Bulk Actions:</span>
+            <button type="button" class="tab-btn" onclick="GravoraAdminProducts.bulkSetPublishStatus('published')" style="font-size:0.75rem; padding:5px 10px;">Publish Selected</button>
+            <button type="button" class="tab-btn" onclick="GravoraAdminProducts.bulkSetPublishStatus('draft')" style="font-size:0.75rem; padding:5px 10px;">Set Draft</button>
+            <select id="bulkMaterialSelect" class="login-input" style="width:auto; min-width:170px; padding:5px 8px; font-size:0.75rem;"></select>
+            <button type="button" class="tab-btn" onclick="GravoraAdminProducts.bulkApplyMaterialPreset()" style="font-size:0.75rem; padding:5px 10px;">Apply Material</button>
+            <button type="button" class="tab-btn" onclick="GravoraAdminProducts.bulkDuplicateSelected()" style="font-size:0.75rem; padding:5px 10px;">Duplicate</button>
           </div>
 
           <div class="toolbar-filters-row" style="margin-top: 14px;">
@@ -532,6 +548,13 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       VIEW 3: SMART TEMPLATES & PRESETS MANAGER
+       ===================================================================== -->
+  <div id="presetsView" style="display: none;">
+    <div id="presetsManagerContainer"></div>
+  </div>
+
   <!-- Quick Add Design Variant Modal -->
   <div id="quickVariantModal" class="admin-modal-wrap" onclick="if(event.target===this) GravoraAdminProducts.closeQuickVariantModal()">
     <div class="admin-modal-card" style="max-width: 520px; height: auto; max-height: 90vh;" onclick="event.stopPropagation()">
@@ -590,14 +613,48 @@
       </div>
       <form id="productCreateForm">
         <div class="admin-modal-body">
+          <!-- Phase 4 Step 1: Start From Template / Duplicate / Blank -->
+          <div style="background:#fbf8f3; border:1px solid var(--admin-border); border-radius:10px; padding:12px; margin-bottom:14px;">
+            <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--admin-walnut); margin-bottom:8px;">Step 1: Start From</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+              <button type="button" class="tab-btn start-mode-card active" data-mode="template" onclick="GravoraAdminPresets.setStartMode('template')">From a Template</button>
+              <button type="button" class="tab-btn start-mode-card" data-mode="duplicate" onclick="GravoraAdminPresets.setStartMode('duplicate')">Duplicate Product</button>
+              <button type="button" class="tab-btn start-mode-card" data-mode="blank" onclick="GravoraAdminPresets.setStartMode('blank')">Blank</button>
+            </div>
+            <div id="templatePickersWrap">
+              <div class="admin-form-grid-2" style="gap:8px;">
+                <div class="login-field" style="margin:0;">
+                  <label style="font-size:0.72rem;">Product Type Preset</label>
+                  <select id="presetTypeSelect" class="login-input" onchange="GravoraAdminPresets.applyPresetsToCreateForm(this.options[this.selectedIndex]?.text)"></select>
+                </div>
+                <div class="login-field" style="margin:0;">
+                  <label style="font-size:0.72rem;">Material Preset</label>
+                  <select id="presetMaterialSelect" class="login-input" onchange="GravoraAdminPresets.applyPresetsToCreateForm(this.options[this.selectedIndex]?.text)"></select>
+                </div>
+                <div class="login-field" style="margin:0;">
+                  <label style="font-size:0.72rem;">Size Preset</label>
+                  <select id="presetSizeSelect" class="login-input" onchange="GravoraAdminPresets.applyPresetsToCreateForm(this.options[this.selectedIndex]?.text)"></select>
+                </div>
+                <div class="login-field" style="margin:0;">
+                  <label style="font-size:0.72rem;">Hardware / Add-on Preset</label>
+                  <select id="presetHardwareSelect" class="login-input" onchange="GravoraAdminPresets.applyPresetsToCreateForm(this.options[this.selectedIndex]?.text)"></select>
+                </div>
+              </div>
+              <div id="suggestedPriceBox" style="margin-top:8px; font-size:0.75rem; color:var(--admin-walnut); background:#fff; padding:8px 10px; border-radius:6px; border:1px dashed var(--admin-bronze);"></div>
+            </div>
+            <div id="duplicatePickerWrap" style="display:none;">
+              <select id="duplicateProductSelect" class="login-input" onchange="GravoraAdminPresets.duplicateFromExisting(this.value)"></select>
+            </div>
+          </div>
+
           <div class="admin-form-grid-3">
             <div class="login-field">
               <label for="newProdId">Product ID (SKU) *</label>
               <input type="text" id="newProdId" class="login-input" required>
             </div>
             <div class="login-field">
-              <label for="newProdPrice">Base Price (₹) *</label>
-              <input type="number" id="newProdPrice" class="login-input" placeholder="299" required min="1">
+              <label for="newProdPrice">Base Price (₹) * <span id="newProdGiftBand" style="font-size:0.7rem; color:var(--admin-muted);"></span></label>
+              <input type="number" id="newProdPrice" class="login-input" placeholder="299" min="0" oninput="GravoraAdminPresets.updateCreateAutoMetadata()">
             </div>
             <div class="login-field">
               <label for="newProdPriceNote">Generated price label</label>
@@ -605,41 +662,62 @@
             </div>
           </div>
 
-          <div class="login-field">
-            <label for="newProdName">Product Title *</label>
-            <input type="text" id="newProdName" class="login-input" placeholder="e.g. Handcrafted Mountain Topography Wooden Keychain" required>
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="newProdName">Product Title *</label>
+              <input type="text" id="newProdName" class="login-input" placeholder="e.g. Personalised Couple Photo Keychain" required oninput="GravoraAdminPresets.updateCreateAutoMetadata()">
+            </div>
+            <div class="login-field">
+              <label for="newProdSlug">URL Slug (Auto)</label>
+              <input type="text" id="newProdSlug" class="login-input" oninput="GravoraAdminPresets.markFieldEdited('slug')">
+              <div id="newProdSlugWarn" style="display:none; color:#dc2626; font-size:0.72rem; margin-top:2px;">⚠️ Slug already exists</div>
+            </div>
           </div>
 
           <div class="admin-form-grid-2">
             <div class="login-field">
-              <label for="newProdCategory">Category *</label>
-              <select id="newProdCategory" class="login-input" required></select>
+              <label for="newProdCategory">Category * <span id="chip_category" class="preset-field-chip auto">Auto</span> <button type="button" id="reset_category" style="display:none; border:none; background:none; cursor:pointer;" onclick="GravoraAdminPresets.resetFieldToAuto('category')">↺</button></label>
+              <select id="newProdCategory" class="login-input" required onchange="GravoraAdminPresets.markFieldEdited('category')"></select>
             </div>
             <div class="login-field">
-              <label for="newProdMaterialCategory">Material Category *</label>
-              <select id="newProdMaterialCategory" class="login-input" required>
+              <label for="newProdMaterialCategory">Material Category * <span id="chip_materialCategory" class="preset-field-chip auto">Auto</span></label>
+              <select id="newProdMaterialCategory" class="login-input" required onchange="GravoraAdminPresets.markFieldEdited('materialCategory')">
                 <option value="wood">Wood / Timber</option>
-                <option value="acrylic">Cast Acrylic</option>
-                <option value="leather">Full-Grain Leather</option>
-                <option value="metal">Metal / Anodized</option>
-                <option value="slate">Natural Stone Slate</option>
-                <option value="mixed">Mixed Materials</option>
+                <option value="acrylic">Black / Opaque Acrylic</option>
+                <option value="leather">Genuine Leather</option>
+                <option value="metal">Anodised Aluminium / Coated Metal</option>
+                <option value="slate">Slate</option>
+                <option value="mixed">Mixed Materials / Cork</option>
               </select>
             </div>
           </div>
 
-          <div class="admin-form-grid-2">
+          <div class="admin-form-grid-3">
             <div class="login-field">
-              <label for="newProdMaterialDetails">Material Details</label>
-              <input type="text" id="newProdMaterialDetails" class="login-input" placeholder="e.g. 4mm Birch Plywood &amp; Brass Rivet">
+              <label for="newProdMaterialDetails">Material Details <span id="chip_material" class="preset-field-chip auto">Auto</span> <button type="button" id="reset_material" style="display:none; border:none; background:none; cursor:pointer;" onclick="GravoraAdminPresets.resetFieldToAuto('material')">↺</button></label>
+              <input type="text" id="newProdMaterialDetails" class="login-input" placeholder="e.g. 3mm Birch Plywood" oninput="GravoraAdminPresets.markFieldEdited('material')">
             </div>
             <div class="login-field">
-              <label for="newProdStatus">Status</label>
+              <label for="newProdDimensions">Dimensions <span id="chip_dimensions" class="preset-field-chip auto">Auto</span> <button type="button" id="reset_dimensions" style="display:none; border:none; background:none; cursor:pointer;" onclick="GravoraAdminPresets.resetFieldToAuto('dimensions')">↺</button></label>
+              <input type="text" id="newProdDimensions" class="login-input" placeholder="e.g. 60 × 40 × 3 mm" oninput="GravoraAdminPresets.markFieldEdited('dimensions')">
+            </div>
+            <div class="login-field">
+              <label for="newProdStatus">Availability</label>
               <select id="newProdStatus" class="login-input">
                 <option value="Available to Order">Available to Order</option>
-                <option value="Ready to Ship">Ready to Ship</option>
                 <option value="Made to Order">Made to Order</option>
               </select>
+            </div>
+          </div>
+
+          <div class="admin-form-grid-2">
+            <div class="login-field">
+              <label for="newProdSeoTitle">SEO Title <span id="seoTitleCount" style="font-size:0.7rem; color:var(--admin-muted);">0/60</span></label>
+              <input type="text" id="newProdSeoTitle" class="login-input" maxlength="60" oninput="GravoraAdminPresets.markFieldEdited('seoTitle')">
+            </div>
+            <div class="login-field">
+              <label for="newProdSeoDesc">SEO Meta Description <span id="seoDescCount" style="font-size:0.7rem; color:var(--admin-muted);">0/155</span></label>
+              <input type="text" id="newProdSeoDesc" class="login-input" maxlength="155" oninput="GravoraAdminPresets.markFieldEdited('seoDesc')">
             </div>
           </div>
 
@@ -761,6 +839,8 @@
         </div>
         <div class="admin-modal-footer">
           <button type="button" class="tab-btn" onclick="GravoraAdminProducts.closeCreateProductModal()">Cancel</button>
+          <button type="button" class="tab-btn" onclick="GravoraAdminPresets.saveCurrentAsPreset()">Save as New Preset</button>
+          <button type="button" class="tab-btn" onclick="GravoraAdminProducts.submitCreateWithStatus('draft')">Save as Draft</button>
           <button type="submit" class="admin-action-btn primary" style="padding: 10px 24px; font-size: 0.875rem;">
             💾 Save &amp; Publish Product ✦
           </button>
