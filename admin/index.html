@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Gravora Admin — Customer Reviews &amp; Moderation Hub</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -79,22 +80,6 @@
     </header>
 
     <main class="admin-container">
-      <!-- Cloud Setup / Connection Notice Banner (shown only if Supabase tables/RPCs are missing) -->
-      <div id="supabaseSetupBanner" style="display: none; background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; color: #78350f;">
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
-          <div>
-            <strong style="font-size: 0.95rem; display: block; margin-bottom: 4px;">⚠️ Supabase database setup needs attention</strong>
-            <span id="supabaseSetupReason" style="font-size: 0.8125rem; line-height: 1.5; display: block;">
-              The database review queue could not be loaded. Apply the Gravora database migration, then verify administrator membership and RLS access.
-            </span>
-          </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <button type="button" onclick="copySupabaseSetupSql()" style="background: #d97706; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8125rem; cursor: pointer;">Copy Migration SQL</button>
-            <a href="https://supabase.com/dashboard/project/ahwksfanhoobmhmxrvqq/sql/new" target="_blank" rel="noopener" style="background: #1f2937; color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 0.8125rem;">Open Supabase SQL Editor ↗</a>
-          </div>
-        </div>
-      </div>
-
       <!-- Primary Admin View Switcher -->
       <section class="admin-view-switcher">
         <button id="viewSwitchReviews" class="view-switch-btn active" onclick="switchAdminMainView('reviews')">

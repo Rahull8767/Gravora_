@@ -53,7 +53,7 @@ def render_product_card(p, base_path=''):
     primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
     review_href = f"{base_path}products/{p['slug']}/#customerReviewsSection"
     configurable = is_product_configurable(p)
-    btn_label = 'Choose Options' if configurable else 'Add to Cart'
+    btn_label = 'Personalise' if configurable else 'Add to Cart'
 
     return f"""
     <article class="product-card" data-id="{p['id']}" data-category="{p['category']}" data-family="{p.get('familyId', '')}" data-material="{p['materialCategory']}" data-price="{get_starting_price(p):.0f}" data-personalizable="{str(p.get('isPersonalizable', False)).lower()}" data-concept="false">
@@ -153,19 +153,19 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261202_v21"></script>
-  <script src="js/cart.js?v=20261202_v21"></script>
-  <script src="js/wishlist.js?v=20261202_v21"></script>
-  <script src="js/delivery.js?v=20261202_v21"></script>
-  <script src="js/app.js?v=20261202_v21"></script>
-  <script src="js/configurator.js?v=20261202_v21"></script>
+  <script src="data/products.js?v=20261204_v22"></script>
+  <script src="js/cart.js?v=20261204_v22"></script>
+  <script src="js/wishlist.js?v=20261204_v22"></script>
+  <script src="js/delivery.js?v=20261204_v22"></script>
+  <script src="js/app.js?v=20261204_v22"></script>
+  <script src="js/configurator.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261202_v21"></script>
-  <script src="js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="js/reviews.js?v=20261202_v21"></script>
+  <script src="js/supabase-config.js?v=20261204_v22"></script>
+  <script src="js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="js/reviews.js?v=20261204_v22"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -349,9 +349,9 @@ def generate_homepage():
               <li>✔ Employee Appreciation Plaques</li>
               <li>✔ Event Keepsake Keychains</li>
             </ul>
-            <button class="btn btn-whatsapp" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I am enquiring about a business / corporate bulk order. Please share options and quotation.');">
+            <a class="btn btn-whatsapp" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'd%20like%20a%20bulk%20quote." target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('bulk'); return false;">
               Request a Bulk Quote on WhatsApp ↗
-            </button>
+            </a>
           </div>
           <div class="story-img-wrap">
             <img src="assets/gravora-thank-you-display-stand.png" alt="Gravora Corporate Display Stand">
@@ -499,20 +499,20 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="../css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261202_v21"></script>
-  <script src="../js/cart.js?v=20261202_v21"></script>
-  <script src="../js/wishlist.js?v=20261202_v21"></script>
-  <script src="../js/delivery.js?v=20261202_v21"></script>
-  <script src="../js/app.js?v=20261202_v21"></script>
-  <script src="../js/configurator.js?v=20261202_v21"></script>
+  <script src="../data/products.js?v=20261204_v22"></script>
+  <script src="../js/cart.js?v=20261204_v22"></script>
+  <script src="../js/wishlist.js?v=20261204_v22"></script>
+  <script src="../js/delivery.js?v=20261204_v22"></script>
+  <script src="../js/app.js?v=20261204_v22"></script>
+  <script src="../js/configurator.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261202_v21"></script>
-  <script src="../js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="../js/reviews.js?v=20261202_v21"></script>
-  <script src="../js/cloud-pdp.js?v=20261202_v21"></script>
+  <script src="../js/supabase-config.js?v=20261204_v22"></script>
+  <script src="../js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="../js/reviews.js?v=20261204_v22"></script>
+  <script src="../js/cloud-pdp.js?v=20261204_v22"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1085,19 +1085,19 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261204_v22">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261202_v21"></script>
-  <script src="../../js/cart.js?v=20261202_v21"></script>
-  <script src="../../js/wishlist.js?v=20261202_v21"></script>
-  <script src="../../js/delivery.js?v=20261202_v21"></script>
-  <script src="../../js/app.js?v=20261202_v21"></script>
-  <script src="../../js/configurator.js?v=20261202_v21"></script>
+  <script src="../../data/products.js?v=20261204_v22"></script>
+  <script src="../../js/cart.js?v=20261204_v22"></script>
+  <script src="../../js/wishlist.js?v=20261204_v22"></script>
+  <script src="../../js/delivery.js?v=20261204_v22"></script>
+  <script src="../../js/app.js?v=20261204_v22"></script>
+  <script src="../../js/configurator.js?v=20261204_v22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261202_v21"></script>
-  <script src="../../js/catalog-sync.js?v=20261202_v21"></script>
-  <script src="../../js/reviews.js?v=20261202_v21"></script>
+  <script src="../../js/supabase-config.js?v=20261204_v22"></script>
+  <script src="../../js/catalog-sync.js?v=20261204_v22"></script>
+  <script src="../../js/reviews.js?v=20261204_v22"></script>
 </head>
 <body>
   {get_shared_header('../../')}
@@ -1210,9 +1210,9 @@ def generate_product_pages():
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
-          <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.openGeneralEnquiry('Hello Gravora! I have a question about {html.escape(p['name'])} (ID: {p['id']}).');">
+          <a class="btn btn-ghost btn-sm" href="https://wa.me/917447444973?text=Hi%20GRAVORA!%20I'm%20interested%20in%20{html.escape(p['name'])}" target="_blank" rel="noopener" onclick="GravoraApp.openWhatsApp('product', {{ name: currentProduct.name, variant: selectedVariant ? selectedVariant.name : '', url: window.location.href }}); return false;">
             Ask a Question on WhatsApp
-          </button>
+          </a>
           <button class="btn btn-ghost btn-sm" type="button" onclick="GravoraApp.shareProduct('{html.escape(p['name'])}')">
             Share Product
           </button>
@@ -1711,16 +1711,24 @@ def generate_product_pages():
     }}
 
     function validatePdpPersonalization() {{
+      document.querySelectorAll('.pdp-field-error').forEach(el => el.remove());
       const requiredInputs = document.querySelectorAll('.custom-input[required]');
       for (const inp of requiredInputs) {{
         if (!inp.value || !inp.value.trim()) {{
           inp.style.borderColor = '#dc2626';
+          const labelEl = inp.closest('.custom-field')?.querySelector('label');
+          const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalisation';
+          const err = document.createElement('div');
+          err.className = 'pdp-field-error';
+          err.setAttribute('role', 'alert');
+          err.style.cssText = 'color:#dc2626;font-size:0.8125rem;font-weight:600;margin-top:4px;';
+          err.textContent = `Please fill in "${{labelText}}" to continue.`;
+          inp.parentElement?.appendChild(err);
           inp.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
           inp.focus();
-          const labelEl = inp.closest('.custom-field')?.querySelector('label');
-          const labelText = labelEl ? labelEl.textContent.replace('*', '').trim() : 'required personalization';
-          window.GravoraApp?.showToast(`Please fill in "${{labelText}}" to continue.`);
-          setTimeout(() => {{ inp.style.borderColor = ''; }}, 3000);
+          window.GravoraApp?.showToast(err.textContent);
+          const clearErr = () => {{ inp.style.borderColor = ''; err.remove(); inp.removeEventListener('input', clearErr); }};
+          inp.addEventListener('input', clearErr);
           return false;
         }}
       }}
@@ -1792,8 +1800,8 @@ def generate_404_page():
       window.location.replace(base + 'products/?product=' + encodeURIComponent(slug));
     }}
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261202_v21">
-  <link rel="stylesheet" href="css/responsive.css?v=20261202_v21">
+  <link rel="stylesheet" href="css/styles.css?v=20261204_v22">
+  <link rel="stylesheet" href="css/responsive.css?v=20261204_v22">
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
   <div style="margin: auto; text-align: center; padding: 60px 20px;">
@@ -1824,3 +1832,6 @@ def generate_404_page():
     print('Generated 404.html successfully!')
 
 generate_404_page()
+
+from generate_extra_pages import generate_extra_pages
+generate_extra_pages("20261204_v22")

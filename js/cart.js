@@ -534,27 +534,7 @@ window.GravoraCart = {
   },
 
   openCheckoutModal: function() {
-    const items = this.getItems();
-    if (items.length === 0) {
-      alert('Your cart is empty. Please add products to request an order.');
-      return;
-    }
-    const previewEl = document.getElementById('coSubtotalPreview');
-    if (previewEl) {
-      previewEl.textContent = `₹${this.getSubtotal()}`;
-    }
-    // Auto-populate saved delivery PIN if present
-    const savedPin = window.GravoraDelivery?.getSavedPin();
-    const pinInput = document.getElementById('co_pin');
-    if (pinInput && savedPin && !pinInput.value) {
-      pinInput.value = savedPin;
-    }
-    const savedEstimate = window.GravoraDelivery?.getSavedEstimate();
-    const cityInput = document.getElementById('co_city');
-    if (cityInput && savedEstimate && savedEstimate.location && !cityInput.value) {
-      cityInput.value = savedEstimate.location;
-    }
-    window.GravoraApp?.openModal('checkoutModal');
+    this.proceedToCheckout();
   },
 
   openWhatsAppCheckout: function(customerDetails) {
@@ -590,11 +570,12 @@ window.GravoraCart = {
       city: city,
       notes: (customerDetails?.notes || '').trim()
     });
-    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
-    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
+    const waUrl = window.GravoraApp?.buildWhatsAppLink
+      ? window.GravoraApp.buildWhatsAppLink('message', { message })
+      : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;
 
     // Open WhatsApp
-    const win = window.open(waUrl, '_blank');
+    const win = window.open(waUrl, '_blank', 'noopener');
     if (!win) {
       window.location.href = waUrl;
     }
@@ -614,6 +595,8 @@ window.GravoraCart = {
     this.updateBadges();
 
     if (items.length === 0) {
+      const continueBtn = document.getElementById('cartContinueOrderBtn');
+      if (continueBtn) continueBtn.disabled = true;
       container.innerHTML = `
         <div class="drawer-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -630,6 +613,8 @@ window.GravoraCart = {
       return;
     }
 
+    const continueBtn = document.getElementById('cartContinueOrderBtn');
+    if (continueBtn) continueBtn.disabled = false;
     if (footer) footer.style.display = 'flex';
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";

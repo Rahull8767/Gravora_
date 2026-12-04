@@ -115,6 +115,19 @@
       if (stateInput && !stateInput.dataset.userEdited) stateInput.value = hint.state;
     }
 
+    // Live postal PIN lookup (silent fallback if offline/blocked)
+    if (typeof fetch === 'function') {
+      fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(cleanPin)}`)
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          const po = Array.isArray(data) && data[0]?.Status === 'Success' && data[0]?.PostOffice?.[0];
+          if (!po) return;
+          if (cityInput && !cityInput.dataset.userEdited && po.District) cityInput.value = po.District;
+          if (stateInput && !stateInput.dataset.userEdited && po.State) stateInput.value = po.State;
+        })
+        .catch(() => {});
+    }
+
     const extraPrep = getMaxExtraPrepDays();
     const hasPersonalization = checkoutItems.some(i => Object.values(i.customization || {}).some(v => v && String(v).trim()));
     const isMadeToOrder = extraPrep > 0 || hasPersonalization;
@@ -182,6 +195,50 @@
     }
   }
 
+  const CUSTOMER_DETAILS_KEY = 'gravora_customer_details_v1';
+  let currentOrderRef = '';
+
+  function generateOrderRef() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const rand = String(Math.floor(1000 + Math.random() * 9000));
+    return `GRV-ORD-${y}${m}${d}-${rand}`;
+  }
+
+  function saveCustomerDetails(v) {
+    try {
+      const remember = document.getElementById('co_rememberDetails')?.checked !== false;
+      if (!remember) {
+        localStorage.removeItem(CUSTOMER_DETAILS_KEY);
+        return;
+      }
+      localStorage.setItem(CUSTOMER_DETAILS_KEY, JSON.stringify({
+        fullName: v.fullName, phone: v.phone, email: v.email,
+        house: v.house, street: v.street, landmark: v.landmark,
+        pin: v.pin, city: v.city, state: v.state
+      }));
+    } catch (_) {}
+  }
+
+  function restoreCustomerDetails() {
+    try {
+      const raw = localStorage.getItem(CUSTOMER_DETAILS_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      const map = {
+        co_name: d.fullName, co_phone: d.phone, co_email: d.email,
+        co_house: d.house, co_street: d.street, co_landmark: d.landmark,
+        co_pin: d.pin, co_city: d.city, co_state: d.state
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val && !el.value) el.value = val;
+      });
+    } catch (_) {}
+  }
+
   function getFormValues() {
     return {
       fullName: (document.getElementById('co_name')?.value || '').trim(),
@@ -193,6 +250,8 @@
       pin: (document.getElementById('co_pin')?.value || '').trim(),
       city: (document.getElementById('co_city')?.value || '').trim(),
       state: (document.getElementById('co_state')?.value || '').trim(),
+      giftNote: (document.getElementById('co_giftNote')?.value || '').trim(),
+      hidePrice: Boolean(document.getElementById('co_hidePrice')?.checked),
       notes: (document.getElementById('co_notes')?.value || '').trim()
     };
   }
@@ -262,53 +321,54 @@
   }
 
   function buildStructuredWhatsAppMessage(v) {
+    const orderRef = currentOrderRef || (currentOrderRef = generateOrderRef());
     const lines = [
-      'Hello Gravora,',
+      'Hello GRAVORA,',
       '',
-      'I would like to place the following order.',
+      `Order Reference: ${orderRef}`,
+      'I would like to place the following order:',
       '',
-      'ORDER DETAILS',
+      'ORDER SUMMARY',
       ''
     ];
 
     checkoutItems.forEach((item, idx) => {
-      lines.push(`Product ${idx + 1}: ${item.name}`);
-      if (item.assemblyLabel) lines.push(`Assembly: ${item.assemblyLabel}`);
-      if (item.variantName && item.variantName !== 'Standard') lines.push(`Finish / Design: ${item.variantName}`);
+      lines.push(`${idx + 1}. ${item.name}`);
+      if (item.assemblyLabel) lines.push(`   Assembly: ${item.assemblyLabel}`);
+      if (item.variantName && item.variantName !== 'Standard') lines.push(`   Variant: ${item.variantName}`);
       if (Array.isArray(item.optionsSummary)) {
-        item.optionsSummary.forEach(s => lines.push(s));
+        item.optionsSummary.forEach(s => lines.push(`   ${s}`));
       }
       const custEntries = Object.entries(item.customization || {}).filter(([, val]) => val && String(val).trim());
       if (custEntries.length > 0) {
-        lines.push(`Personalization: ${custEntries.map(([, val]) => String(val).trim()).join(', ')}`);
+        lines.push(`   Personalisation: ${custEntries.map(([k, val]) => `${k}: ${String(val).trim()}`).join(' | ')}`);
       }
-      lines.push(`Quantity: ${item.quantity}`);
-      lines.push(`Unit Price: ₹${item.unitPrice}`);
+      lines.push(`   Qty: ${item.quantity} | Unit Price: ₹${item.unitPrice}`);
       lines.push('');
     });
 
     const subtotal = checkoutItems.reduce((s, i) => s + (i.lineTotal || 0), 0);
-    lines.push(`Merchandise Subtotal: ₹${subtotal}`);
-    lines.push('');
-    lines.push('CUSTOMER DETAILS');
-    lines.push('');
-    lines.push(`Name: ${v.fullName}`);
-    lines.push(`Phone: ${v.phone}`);
-    if (v.email) lines.push(`Email: ${v.email}`);
-    lines.push(`Address: ${[v.house, v.street, v.landmark].filter(Boolean).join(', ')}`);
-    lines.push(`PIN Code: ${v.pin}`);
-    lines.push(`City: ${v.city}`);
-    lines.push(`State: ${v.state}`);
-    lines.push('');
-    lines.push(`Estimated Delivery: ${verifiedEstimate ? verifiedEstimate.headline : '5–7 Working Days'}`);
-    if (v.notes) {
-      lines.push('');
-      lines.push(`Additional Notes: ${v.notes}`);
+    lines.push(`Estimated Subtotal: ₹${subtotal}`);
+    lines.push('Shipping: to be confirmed');
+    if (v.hidePrice) {
+      lines.push('Gift Preference: This is a gift — do not include price on package/slip');
+    }
+    if (v.giftNote) {
+      lines.push(`Gift Note: ${v.giftNote}`);
     }
     lines.push('');
-    lines.push('Please confirm availability, shipping charges and final payable amount.');
+    lines.push('CUSTOMER DETAILS');
+    lines.push(`Name: ${v.fullName}`);
+    lines.push(`Mobile: +91 ${v.phone.replace(/\D/g, '').slice(-10)}`);
+    if (v.email) lines.push(`Email: ${v.email}`);
+    lines.push(`Address: ${[v.house, v.street, v.landmark].filter(Boolean).join(', ')}`);
+    lines.push(`City / State / PIN: ${v.city}, ${v.state} - ${v.pin}`);
+    lines.push(`Estimated Delivery: ${verifiedEstimate ? verifiedEstimate.headline : '5–7 Working Days'}`);
+    if (v.notes) {
+      lines.push(`Notes: ${v.notes}`);
+    }
     lines.push('');
-    lines.push('Thank you.');
+    lines.push('Please confirm final price, shipping & payment details. Thank you.');
 
     return lines.join('\n');
   }
@@ -322,17 +382,21 @@
       return;
     }
 
+    saveCustomerDetails(v);
     const message = buildStructuredWhatsAppMessage(v);
-    const whatsappNum = window.GRAVORA_CONFIG?.whatsappNumber || '917447444973';
-    const waUrl = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(message)}`;
+    const waUrl = window.GravoraApp?.buildWhatsAppLink
+      ? window.GravoraApp.buildWhatsAppLink('message', { message })
+      : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;
 
-    const win = window.open(waUrl, '_blank');
+    const win = window.open(waUrl, '_blank', 'noopener');
     if (!win) window.location.href = waUrl;
 
     window.GravoraApp?.showToast('Order request prepared! Send the WhatsApp message to continue.');
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    currentOrderRef = generateOrderRef();
+    restoreCustomerDetails();
     loadCheckoutItems();
     renderOrderSummary();
 

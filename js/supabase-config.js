@@ -17,6 +17,16 @@
     }
   };
 
+  window.GRAVORA_CONFIG = window.GRAVORA_CONFIG || {
+    whatsappNumber: '917447444973',
+    whatsappDisplay: '+91 74474 44973',
+    email: 'gravora01@gmail.com',
+    instagramHandle: '@gravora.co',
+    instagramUrl: 'https://instagram.com/gravora.co',
+    siteUrl: 'https://rahull8767.github.io/Gravora_',
+    analyticsId: '' // [OWNER TO FILL] e.g. GA4 Measurement ID 'G-XXXXXXXXXX'
+  };
+
   window.GRAVORA_SUPABASE_CONFIG = config;
   window.GravoraPricing = window.GravoraPricing || {
     getStartingPrice: function(product) {
