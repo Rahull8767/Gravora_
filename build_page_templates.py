@@ -118,8 +118,6 @@ def get_shared_header(base_path=''):
         </button>
       </form>
     </div>
-
-    {HEADER_CATEGORIES_HTML.format(base_path=base_path)}
     """
 
 def get_shared_drawers_and_modals(base_path=''):

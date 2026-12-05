@@ -1037,7 +1037,7 @@ def generate_product_pages():
         os.makedirs(p_dir, exist_ok=True)
 
         primary_img = p['images'][0]['url'] if p['images'] else 'assets/hero-multi-material.jpg'
-        cat_slug = cat_name_to_id.get(p['category'], p['category'].lower().replace('&', '').strip().replace(' ', '-'))
+        cat_slug = cat_name_to_id.get(p['category'], re.sub(r'[^a-z0-9]+', '-', p['category'].lower()).strip('-'))
         
         # Gallery thumbnails HTML
         thumbs_html = ""
