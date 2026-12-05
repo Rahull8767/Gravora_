@@ -1832,16 +1832,10 @@
           "id": "standard",
           "name": "Standard Couple Frame",
           "priceOffset": 0,
-          "image": "assets/engraved-walnut-keychain-on-linen.png"
+          "image": ""
         }
       ],
-      "images": [
-        {
-          "url": "assets/engraved-walnut-keychain-on-linen.png",
-          "caption": "Placeholder render — upload final photo in Admin",
-          "isPrimary": true
-        }
-      ],
+      "images": [],
       "featured": false,
       "tags": [
         "Personalised",
@@ -1914,16 +1908,10 @@
           "id": "standard",
           "name": "Bal Krishna Flute Design",
           "priceOffset": 0,
-          "image": "assets/engraved-walnut-keychain-on-linen.png"
+          "image": ""
         }
       ],
-      "images": [
-        {
-          "url": "assets/engraved-walnut-keychain-on-linen.png",
-          "caption": "Placeholder render — upload final photo in Admin",
-          "isPrimary": true
-        }
-      ],
+      "images": [],
       "featured": false,
       "tags": [
         "Keychain",
@@ -1988,16 +1976,10 @@
           "id": "standard",
           "name": "Teddy Bear Face",
           "priceOffset": 0,
-          "image": "assets/personalized-puppy-keychain-buddy-tag.png"
+          "image": ""
         }
       ],
-      "images": [
-        {
-          "url": "assets/personalized-puppy-keychain-buddy-tag.png",
-          "caption": "Placeholder render — upload final photo in Admin",
-          "isPrimary": true
-        }
-      ],
+      "images": [],
       "featured": false,
       "tags": [
         "Keychain",
@@ -2070,16 +2052,10 @@
           "id": "standard",
           "name": "Sitting Teddy with Scarf",
           "priceOffset": 0,
-          "image": "assets/personalized-puppy-keychain-buddy-tag.png"
+          "image": ""
         }
       ],
-      "images": [
-        {
-          "url": "assets/personalized-puppy-keychain-buddy-tag.png",
-          "caption": "Placeholder render — upload final photo in Admin",
-          "isPrimary": true
-        }
-      ],
+      "images": [],
       "featured": false,
       "tags": [
         "Keychain",

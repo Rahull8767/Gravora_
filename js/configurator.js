@@ -171,7 +171,15 @@
   function getFamilySiblings(product) {
     if (!product || !product.familyId) return [];
     const all = window.GRAVORA_PRODUCTS || [];
-    return all.filter(p => p.familyId === product.familyId && p.status !== 'Hidden' && p.status !== 'draft' && p.publishStatus !== 'draft' && p.slug !== '3d-toy-truck' && Number(p.price) > 0);
+    return all.filter(p => {
+      if (!p || p.familyId !== product.familyId || !p.id || !p.slug) return false;
+      const st = String(p.publishStatus || p.status || 'published').toLowerCase();
+      if (st === 'hidden' || st === 'draft' || st === 'archived' || p.isAvailable === false) return false;
+      if (getMinPrice(p) <= 0) return false;
+      const imgUrl = p.images?.[0]?.url;
+      if (!imgUrl || String(imgUrl).includes('[OWNER TO FILL]')) return false;
+      return true;
+    });
   }
 
   function formatSummaryRows(product, state) {

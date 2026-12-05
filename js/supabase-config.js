@@ -24,7 +24,7 @@
     instagramHandle: '@gravora.co',
     instagramUrl: 'https://instagram.com/gravora.co',
     siteUrl: 'https://rahull8767.github.io/Gravora_',
-    analyticsId: '' // [OWNER TO FILL] e.g. GA4 Measurement ID 'G-XXXXXXXXXX'
+    analyticsId: '' // Optional GA4 Measurement ID
   };
 
   window.GRAVORA_SUPABASE_CONFIG = config;

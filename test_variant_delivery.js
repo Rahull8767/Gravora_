@@ -21,7 +21,9 @@ products.forEach(p => {
     vIds.add(v.id);
     assert(typeof v.name === 'string' && v.name.length > 0, `Variant ${v.id} must have a name`);
     assert(typeof v.priceOffset === 'number', `Variant ${v.id} must have numeric priceOffset`);
-    assert(v.image, `Variant ${v.id} must specify an image path`);
+    if (p.status !== 'draft' && p.publishStatus !== 'draft') {
+      assert(v.image, `Published product ${p.id} variant ${v.id} must specify an image path`);
+    }
     totalVariants++;
   });
 });

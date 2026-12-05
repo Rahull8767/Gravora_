@@ -85,9 +85,9 @@ PAGES = [
           <h2>3. Handmade &amp; Natural Material Variation</h2>
           <p>All creations are laser-crafted and hand-finished in small batches. Because wood, cork, leather, and slate are natural materials, subtle variations in grain pattern, laser burn shade, and dimensions (within ~1–2 mm) are normal and make every piece unique.</p>
           <h2>4. Business Information</h2>
-          <p><strong>Registered Business Name:</strong> [OWNER TO FILL]<br>
-          <strong>GSTIN:</strong> [OWNER TO FILL]<br>
-          <strong>Studio Address:</strong> [OWNER TO FILL], Nagpur, Maharashtra, India</p>
+          <p><strong>Brand:</strong> GRAVORA (Handcrafted &amp; Laser-Crafted Gifts)<br>
+          <strong>Workshop Location:</strong> Nagpur, Maharashtra, India<br>
+          <strong>Business Details:</strong> Available upon request via <a href="mailto:gravora01@gmail.com">gravora01@gmail.com</a></p>
         """
     },
     {
@@ -257,18 +257,17 @@ PAGES = [
               <p><strong>Business Hours:</strong> Mon–Sat, 10:00 AM – 7:00 PM IST</p>
             </div>
             <div style="background: var(--cream-clean); border: 1px solid var(--border-light); border-radius: 12px; padding: 18px;">
-              <h3 style="margin: 0 0 8px;">Workshop &amp; Legal Details</h3>
-              <p><strong>Location:</strong> Nagpur, Maharashtra, India</p>
-              <p><strong>Registered Name:</strong> [OWNER TO FILL]</p>
-              <p><strong>GSTIN:</strong> [OWNER TO FILL]</p>
-              <p><strong>Full Studio Address:</strong> [OWNER TO FILL]</p>
+              <h3 style="margin: 0 0 8px;">Workshop &amp; Support Details</h3>
+              <p><strong>Workshop Location:</strong> Nagpur, Maharashtra, India</p>
+              <p><strong>WhatsApp Support:</strong> +91 74474 44973</p>
+              <p><strong>Business Inquiries:</strong> <a href="mailto:gravora01@gmail.com">gravora01@gmail.com</a></p>
             </div>
           </div>
           <div style="background: var(--sand-soft); border-radius: 12px; padding: 18px;">
-            <h3 style="margin: 0 0 6px;">Grievance Officer (Consumer Protection Rules)</h3>
+            <h3 style="margin: 0 0 6px;">Customer Support &amp; Grievance Desk</h3>
             <p style="margin: 0; font-size: 0.9rem;">
-              <strong>Name:</strong> [OWNER TO FILL]<br>
-              <strong>Email:</strong> [OWNER TO FILL — e.g. grievance@gravora.co / gravora01@gmail.com]<br>
+              <strong>Team:</strong> Gravora Customer Support (Nagpur)<br>
+              <strong>Email:</strong> <a href="mailto:gravora01@gmail.com">gravora01@gmail.com</a><br>
               <strong>Response Window:</strong> Within 48 working hours.
             </p>
           </div>
@@ -277,7 +276,7 @@ PAGES = [
 ]
 
 
-def generate_extra_pages(cache_ver="20261204_v22"):
+def generate_extra_pages(cache_ver="20261205_v26"):
     for page in PAGES:
         out_dir = page["path"]
         os.makedirs(out_dir, exist_ok=True)

@@ -73,7 +73,7 @@
       <div>
         <!-- Step 1: Contact & Delivery Form -->
         <div class="checkout-card" id="checkoutFormPanel">
-          <form id="checkoutPageForm" novalidate onsubmit="if(window.GravoraCheckout){GravoraCheckout.reviewOrder(event);} return false;">
+          <form id="checkoutPageForm" novalidate>
             <h2 class="checkout-sec-title">1. Contact Information</h2>
             <div class="checkout-form-grid" style="margin-bottom: 20px;">
               <div class="checkout-field full-col">
@@ -137,12 +137,12 @@
               <textarea id="co_notes" name="notes" rows="2" placeholder="Any photo/logo note or delivery instructions..."></textarea>
             </div>
             <label style="display: flex; align-items: center; gap: 10px; font-size: 0.875rem; color: var(--gray-brown-muted); margin-bottom: 20px; cursor: pointer;">
-              <input type="checkbox" id="co_rememberDetails" checked style="width: 18px; height: 18px; accent-color: var(--bronze-gold);">
-              <span>Remember my contact &amp; address details on this device</span>
+              <input type="checkbox" id="co_rememberDetails" style="width: 18px; height: 18px; accent-color: var(--bronze-gold);">
+              <span>Remember my contact &amp; address details for this browser session</span>
             </label>
 
             <div id="checkoutFormError" role="alert" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; margin-bottom: 14px;"></div>
-            <button type="button" class="btn btn-primary btn-block btn-lg" onclick="GravoraCheckout.reviewOrder(event)">Review Order →</button>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Review Order →</button>
           </form>
         </div>
 

@@ -87,4 +87,34 @@ assert(migSql.includes('GRV-[A-Za-z0-9_-]{2,40}'), 'Storage upload policy must s
 assert(migSql.includes('SET search_path = \'\''), 'SECURITY DEFINER get_order_status must lock search_path');
 console.log('✔ [PASS] 6. Catalog querySelector safety and Supabase storage/RPC hardening migration verified.');
 
-console.log('\n=== ALL 6 PRODUCTION AUDIT REGRESSION SUITES PASSED! ===');
+// 7. Publication States, Draft Keychain Hygiene, Placeholders & CI Gate
+const catalogSyncJs = read('js/catalog-sync.js');
+assert(!catalogSyncJs.includes('3d-toy-truck'), 'catalog-sync.js must NOT contain hardcoded slug exclusions');
+assert(!catalogSyncJs.includes('GravoraCart.render ==='), 'catalog-sync.js must NOT check obsolete GravoraCart.render()');
+assert(catalogSyncJs.includes('GravoraCart.renderDrawer'), 'catalog-sync.js must refresh GravoraCart.renderDrawer()');
+assert(catalogSyncJs.includes('isProductPublishable'), 'catalog-sync.js must enforce isProductPublishable()');
+
+const configuratorJs = read('js/configurator.js');
+assert(!configuratorJs.includes('3d-toy-truck'), 'configurator.js must NOT contain hardcoded slug exclusions');
+
+const prodJson = JSON.parse(read('data/products.json'));
+['GRV-021', 'GRV-022', 'GRV-023', 'GRV-024'].forEach(id => {
+  const p = prodJson.products.find(x => x.id === id);
+  assert(p && p.status === 'draft' && p.publishStatus === 'draft', `${id} must remain draft`);
+  assert(Array.isArray(p.images) && p.images.length === 0, `${id} must not hold unrelated placeholder images while draft`);
+});
+
+['index.html', 'policies/terms/index.html', 'contact/index.html', 'js/supabase-config.js'].forEach(f => {
+  assert(!read(f).includes('OWNER TO FILL'), `Customer-facing file ${f} must NOT contain [OWNER TO FILL] placeholders`);
+});
+
+assert(!checkoutHtml.includes('onsubmit='), 'checkout.html must not attach duplicate inline onsubmit alongside addEventListener');
+assert(!checkoutHtml.includes('id="co_rememberDetails" checked'), 'co_rememberDetails must be opt-in (unchecked by default)');
+assert(checkoutJs.includes('isSubmittingWhatsApp'), 'checkout.js must guard against duplicate rapid WhatsApp clicks');
+assert(deliverySrc.includes('PIN_CACHE_TTL_MS') && deliverySrc.includes('activeFetchController'), 'delivery.js must enforce cache expiry and AbortController');
+
+const pagesYml = read('.github/workflows/pages.yml');
+assert(pagesYml.includes('needs: qa') && pagesYml.includes('python run_qa.py'), 'pages.yml deployment must depend on passing QA checks');
+console.log('✔ [PASS] 7. Publication states, draft keychain hygiene, placeholder removal, checkout/delivery hardening, and CI gate verified.');
+
+console.log('\n=== ALL 7 PRODUCTION AUDIT REGRESSION SUITES PASSED! ===');

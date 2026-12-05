@@ -72,7 +72,16 @@
       cleanItem.quantity = qty;
 
       const prod = products.find(p => p.id === cleanItem.productId || p.slug === cleanItem.slug);
+      if (products.length > 0 && !prod) {
+        cleanItem.unavailable = true;
+        return cleanItem;
+      }
       if (prod && cfg) {
+        const st = String(prod.publishStatus || prod.status || 'published').toLowerCase();
+        if (st === 'draft' || st === 'hidden' || st === 'archived' || prod.isAvailable === false) {
+          cleanItem.unavailable = true;
+          return cleanItem;
+        }
         const variant = (prod.variants || []).find(v => v.id === cleanItem.variantId || v.name === cleanItem.variantName) || prod.variants?.[0] || null;
         const pricing = cfg.calculatePricing(prod, {
           variant,
@@ -85,11 +94,16 @@
         if (Number.isFinite(authUnit) && authUnit > 0) {
           cleanItem.unitPrice = Math.round(authUnit);
           cleanItem.lineTotal = cleanItem.unitPrice * qty;
+          cleanItem.unavailable = false;
+        } else {
+          cleanItem.unavailable = true;
         }
         cleanItem.extraPrepDays = pricing?.extraPrepDays || cleanItem.extraPrepDays || 0;
       } else if (Number.isFinite(Number(cleanItem.unitPrice)) && Number(cleanItem.unitPrice) > 0) {
         cleanItem.unitPrice = Math.round(Number(cleanItem.unitPrice));
         cleanItem.lineTotal = cleanItem.unitPrice * qty;
+      } else {
+        cleanItem.unavailable = true;
       }
 
       return cleanItem;
@@ -121,17 +135,28 @@
       if (stateInput && !stateInput.dataset.userEdited) stateInput.value = hint.state;
     }
 
-    // Live postal PIN lookup (silent fallback if offline/blocked)
-    if (typeof fetch === 'function') {
-      fetch(`https://api.postalpincode.in/pincode/${encodeURIComponent(cleanPin)}`)
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          const po = Array.isArray(data) && data[0]?.Status === 'Success' && data[0]?.PostOffice?.[0];
-          if (!po) return;
-          if (cityInput && !cityInput.dataset.userEdited && po.District) cityInput.value = po.District;
-          if (stateInput && !stateInput.dataset.userEdited && po.State) stateInput.value = po.State;
-        })
-        .catch(() => {});
+    // Centralized PIN lookup via GravoraDelivery (handles cache expiry, AbortController & fallback)
+    if (window.GravoraDelivery && typeof window.GravoraDelivery.lookupPostalPin === 'function') {
+      const myPin = cleanPin;
+      window.GravoraDelivery.lookupPostalPin(cleanPin).then(lookup => {
+        if (!lookup || lookup.aborted) return;
+        const currentPinVal = (document.getElementById('co_pin')?.value || '').trim();
+        if (currentPinVal !== myPin) return;
+        if (lookup.valid && !lookup.unverified) {
+          if (cityInput && !cityInput.dataset.userEdited && lookup.city && lookup.city !== 'India') {
+            cityInput.value = lookup.city;
+          }
+          if (stateInput && !stateInput.dataset.userEdited && lookup.state) {
+            stateInput.value = lookup.state;
+          }
+        }
+        if (lookup.unverified && estEl && verifiedEstimate) {
+          estEl.innerHTML = `
+            <strong style="color: var(--walnut-deep); display: block;">${escapeHtml(verifiedEstimate.headline)}</strong>
+            <span style="font-size: 0.75rem; color: #b45309;">Postal lookup unavailable — location &amp; delivery estimate will be confirmed on WhatsApp.</span>
+          `;
+        }
+      }).catch(() => {});
     }
 
     const extraPrep = getMaxExtraPrepDays();
@@ -214,14 +239,22 @@
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
-    const rand = String(Math.floor(1000 + Math.random() * 9000));
-    return `GRV-ORD-${y}${m}${d}-${rand}`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let token = '';
+    if (typeof window.crypto !== 'undefined' && typeof window.crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(6);
+      window.crypto.getRandomValues(bytes);
+      for (let i = 0; i < bytes.length; i++) token += chars[bytes[i] % chars.length];
+    } else {
+      for (let i = 0; i < 6; i++) token += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return `GRV-ORD-${y}${m}${d}-${token}`;
   }
 
   function saveCustomerDetails(v) {
     try {
       localStorage.removeItem(CUSTOMER_DETAILS_KEY);
-      const remember = document.getElementById('co_rememberDetails')?.checked !== false;
+      const remember = document.getElementById('co_rememberDetails')?.checked === true;
       if (!remember) {
         sessionStorage.removeItem(CUSTOMER_DETAILS_KEY);
         return;
@@ -289,6 +322,16 @@
 
     revalidateItemsAgainstCatalog();
     renderOrderSummary();
+
+    if (checkoutItems.some(i => i.unavailable)) {
+      const msg = 'One or more items in your order are no longer available. Please update your cart.';
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+      window.GravoraApp?.showToast(msg);
+      return;
+    }
 
     const v = getFormValues();
     const check = validateCheckoutForm(v);
@@ -401,9 +444,31 @@
     return lines.join('\n');
   }
 
+  let isSubmittingWhatsApp = false;
+
   function confirmOrderViaWhatsApp() {
+    if (isSubmittingWhatsApp) return;
+    isSubmittingWhatsApp = true;
+    setTimeout(() => { isSubmittingWhatsApp = false; }, 1800);
+
     revalidateItemsAgainstCatalog();
     renderOrderSummary();
+
+    if (checkoutItems.some(i => i.unavailable)) {
+      const msg = 'One or more items in your order are no longer available. Please update your cart.';
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.style.display = 'block';
+      }
+      window.GravoraApp?.showToast(msg);
+      return;
+    }
+
+    if (checkoutItems.some(i => i.unavailable)) {
+      window.GravoraApp?.showToast('One or more items in your order are no longer available. Please update your cart.');
+      isSubmittingWhatsApp = false;
+      return;
+    }
 
     const v = getFormValues();
     const check = validateCheckoutForm(v);
@@ -434,9 +499,15 @@
           gift_note: v.giftNote,
           hide_price: v.hidePrice,
           status: 'Requested'
-        }).then(() => {}, () => {});
+        }).then(({ error }) => {
+          if (error) console.warn('[GravoraCheckout] Order request log warning:', error.message);
+        }, (err) => {
+          console.warn('[GravoraCheckout] Order request log failed:', err);
+        });
       }
-    } catch (_) {}
+    } catch (err) {
+      console.warn('[GravoraCheckout] Order request log skipped:', err);
+    }
 
     window.GravoraApp?.trackEvent?.('whatsapp_order_click', { order_ref: orderRef, value: checkoutItems.reduce((s, i) => s + (i.lineTotal || 0), 0) });
 
@@ -444,10 +515,10 @@
       ? window.GravoraApp.buildWhatsAppLink('message', { message })
       : `https://wa.me/${window.GRAVORA_CONFIG?.whatsappNumber || '917447444973'}?text=${encodeURIComponent(message)}`;
 
-    const win = window.open(waUrl, '_blank');
+    const win = window.open(waUrl, '_blank', 'noopener');
     if (!win) window.location.href = waUrl;
 
-    window.GravoraApp?.showToast('Order request prepared! Send the WhatsApp message to continue.');
+    window.GravoraApp?.showToast('WhatsApp order message prepared — send it in WhatsApp to submit your request.');
   }
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -172,10 +172,23 @@
     });
   }
 
+  function isProductPublishable(p) {
+    if (!p || !p.id || !p.slug) return false;
+    const status = String(p.publishStatus || p.status || 'published').toLowerCase();
+    if (status === 'draft' || status === 'hidden' || status === 'archived') return false;
+    if (p.isAvailable === false) return false;
+    if (getStartingPrice(p) <= 0) return false;
+    const primaryUrl = p.images?.[0]?.url;
+    if (!primaryUrl || String(primaryUrl).includes('[OWNER TO FILL]')) return false;
+    if (String(p.material || '').includes('[OWNER TO FILL]') || String(p.description || '').includes('[OWNER TO FILL]')) {
+      return false;
+    }
+    return true;
+  }
+
   function applyLiveCatalog(rawProducts) {
-    if (!Array.isArray(rawProducts) || rawProducts.length === 0) return;
-    const products = rawProducts.filter(p => p && p.publishStatus !== 'draft' && p.status !== 'draft' && p.slug !== '3d-toy-truck' && Number(p.price) > 0);
-    if (products.length === 0) return;
+    if (!Array.isArray(rawProducts)) return;
+    const products = rawProducts.filter(isProductPublishable);
 
     // Preserve bundled V3 metadata when cloud catalog_state still holds an older V2 record
     const bundledMap = new Map((window.GRAVORA_PRODUCTS || []).map(bp => [bp.id, bp]));
@@ -237,17 +250,26 @@
       window.GravoraReviews.syncProductRatings();
     }
 
-    if (window.GravoraCart && typeof window.GravoraCart.render === 'function') {
-      window.GravoraCart.updateBadge?.();
+    if (window.GravoraCart) {
+      window.GravoraCart.updateBadges?.();
+      window.GravoraCart.renderDrawer?.();
     }
+    if (window.GravoraWishlist) {
+      window.GravoraWishlist.updateBadges?.();
+      window.GravoraWishlist.renderDrawer?.();
+    }
+    if (typeof window.updateFilterApplyCount === 'function') window.updateFilterApplyCount();
+    if (typeof window.applyCatalogFilters === 'function') window.applyCatalogFilters(false);
   }
 
   async function initCatalogSync() {
     // Render the bundled catalog immediately; Supabase remains the live source of truth.
     if (Array.isArray(window.GRAVORA_PRODUCTS) && window.GRAVORA_PRODUCTS.length > 0) {
-      syncProductCardsDom(window.GRAVORA_PRODUCTS);
+      const validBundled = window.GRAVORA_PRODUCTS.filter(isProductPublishable);
+      window.GRAVORA_PRODUCTS = validBundled;
+      syncProductCardsDom(validBundled);
       if (typeof window.syncPdpFromCatalog === 'function') {
-        window.syncPdpFromCatalog(window.GRAVORA_PRODUCTS);
+        window.syncPdpFromCatalog(validBundled);
       }
     }
 
@@ -262,7 +284,11 @@
         .eq('id', 'main')
         .maybeSingle();
 
-      if (!error && data && Array.isArray(data.products) && data.products.length > 0) {
+      if (error) {
+        console.warn('[Gravora] Live catalog sync failed; using bundled catalog:', error.message || error);
+        return;
+      }
+      if (data && Array.isArray(data.products)) {
         applyLiveCatalog(data.products);
       }
     } catch (err) {

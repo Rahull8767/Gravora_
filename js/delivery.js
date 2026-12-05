@@ -49,6 +49,8 @@
   const STORAGE_KEY_PIN = 'gravora_delivery_pin';
   const STORAGE_KEY_INFO = 'gravora_delivery_info';
   const CACHE_KEY_PREFIX = 'gravora_pin_cache_';
+  const PIN_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+  let activeFetchController = null;
 
   // Helper: Get Date in Asia/Kolkata timezone
   function getKolkataDate() {
@@ -112,11 +114,15 @@
         return { valid: false, error: 'Invalid PIN code. Please enter a valid 6-digit Indian PIN code.' };
       }
 
-      // Check localStorage cache
+      // Check localStorage cache with 7-day expiry
       const cached = localStorage.getItem(CACHE_KEY_PREFIX + clean);
       if (cached) {
         try {
-          return JSON.parse(cached);
+          const parsed = JSON.parse(cached);
+          if (parsed && !parsed.unverified && parsed.cachedAt && (Date.now() - parsed.cachedAt) < PIN_CACHE_TTL_MS) {
+            return parsed;
+          }
+          localStorage.removeItem(CACHE_KEY_PREFIX + clean);
         } catch (e) {}
       }
 
@@ -134,15 +140,20 @@
         return res;
       }
 
-      // Live Postal PIN API lookup
+      // Live Postal PIN API lookup (cancel any superseded in-flight request)
       try {
+        if (activeFetchController) {
+          try { activeFetchController.abort(); } catch (_) {}
+        }
         const controller = new AbortController();
+        activeFetchController = controller;
         const timeoutId = setTimeout(() => controller.abort(), 4000);
 
         const response = await fetch(`https://api.postalpincode.in/pincode/${clean}`, {
           signal: controller.signal
         });
         clearTimeout(timeoutId);
+        if (activeFetchController === controller) activeFetchController = null;
 
         if (response.ok) {
           const data = await response.json();
@@ -169,26 +180,29 @@
           }
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return { valid: false, aborted: true };
+        }
         console.warn('[GravoraDelivery] Postal PIN API failed or timed out:', err);
       }
 
-      // Graceful offline fallback if API is unreachable
+      // Graceful unverified fallback if API is unreachable (do not cache as verified)
       const isNagpur = this.isNagpurPin(clean);
-      const fallback = {
+      return {
         valid: true,
         pin: clean,
         city: isNagpur ? 'Nagpur' : 'India',
         state: isNagpur ? 'Maharashtra' : '',
         isNagpur: isNagpur,
+        unverified: true,
         offlineFallback: true
       };
-      this.cacheResult(clean, fallback);
-      return fallback;
     },
 
     cacheResult: function(pin, data) {
       try {
-        localStorage.setItem(CACHE_KEY_PREFIX + pin, JSON.stringify(data));
+        if (!data || data.unverified) return;
+        localStorage.setItem(CACHE_KEY_PREFIX + pin, JSON.stringify(Object.assign({}, data, { cachedAt: Date.now() })));
       } catch (e) {}
     },
 
@@ -253,7 +267,10 @@
           dateDisplay: rangeStr,
           timeline: '5–7 Working Days',
           location: `${pinDetails.city}${pinDetails.state ? ', ' + pinDetails.state : ''}`,
-          note: 'Secure pan-India courier with tracking. Exact delivery date & charges confirmed upon WhatsApp order request.'
+          note: pinDetails.unverified
+            ? 'Postal lookup unavailable right now; delivery location & estimate will be confirmed on WhatsApp.'
+            : 'Secure pan-India courier with tracking. Exact delivery date & charges confirmed upon WhatsApp order request.',
+          unverified: Boolean(pinDetails.unverified)
         };
       }
     },
@@ -351,13 +368,15 @@
         result.className = 'pin-result-msg loading active';
 
         const lookup = await GravoraDelivery.lookupPostalPin(pinVal);
-        if (mySeq !== activeLookupSeq) return; // Discard stale response from earlier PIN
+        if (mySeq !== activeLookupSeq || lookup?.aborted) return; // Discard stale response from earlier PIN
         button.disabled = false;
         button.innerHTML = 'Check';
 
         if (lookup.valid) {
           const estimate = GravoraDelivery.calculateDeliveryEstimate(lookup, isMadeToOrder);
-          GravoraDelivery.saveVerifiedPin(pinVal, estimate);
+          if (!lookup.unverified) {
+            GravoraDelivery.saveVerifiedPin(pinVal, estimate);
+          }
           renderEstimateUI(estimate, pinVal);
         } else {
           result.innerHTML = `<div class="pin-error-box">${lookup.error || 'Delivery not available for this PIN code.'}</div>`;
