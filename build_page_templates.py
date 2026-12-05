@@ -138,11 +138,11 @@ def get_shared_drawers_and_modals(base_path=''):
       </div>
       <div class="drawer-footer" id="cartDrawerFooter" style="display: none;">
         <div class="drawer-subtotal-row">
-          <span>Estimated Subtotal:</span>
+          <span>Subtotal:</span>
           <strong id="cartDrawerSubtotal">₹0</strong>
         </div>
         <div class="drawer-delivery-note">
-          No online payment on the website. We'll confirm the final price, shipping and payment on WhatsApp.
+          Delivery charges confirmed on WhatsApp. No online payment required.
         </div>
         <button id="cartProceedCheckoutBtn" class="btn btn-primary btn-block" onclick="GravoraCart.proceedToCheckout()">
           Proceed to Checkout →

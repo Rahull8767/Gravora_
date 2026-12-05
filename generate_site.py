@@ -191,19 +191,19 @@ def generate_homepage():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/styles.css?v=20261204_v25">
-  <link rel="stylesheet" href="css/responsive.css?v=20261204_v25">
+  <link rel="stylesheet" href="css/styles.css?v=20261205_v26">
+  <link rel="stylesheet" href="css/responsive.css?v=20261205_v26">
   <script>window.GRAVORA_BASE_PATH = '';</script>
-  <script src="data/products.js?v=20261204_v25"></script>
-  <script src="js/cart.js?v=20261204_v25"></script>
-  <script src="js/wishlist.js?v=20261204_v25"></script>
-  <script src="js/delivery.js?v=20261204_v25"></script>
-  <script src="js/app.js?v=20261204_v25"></script>
-  <script src="js/configurator.js?v=20261204_v25"></script>
+  <script src="data/products.js?v=20261205_v26"></script>
+  <script src="js/cart.js?v=20261205_v26"></script>
+  <script src="js/wishlist.js?v=20261205_v26"></script>
+  <script src="js/delivery.js?v=20261205_v26"></script>
+  <script src="js/app.js?v=20261205_v26"></script>
+  <script src="js/configurator.js?v=20261205_v26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-config.js?v=20261204_v25"></script>
-  <script src="js/catalog-sync.js?v=20261204_v25"></script>
-  <script src="js/reviews.js?v=20261204_v25"></script>
+  <script src="js/supabase-config.js?v=20261205_v26"></script>
+  <script src="js/catalog-sync.js?v=20261205_v26"></script>
+  <script src="js/reviews.js?v=20261205_v26"></script>
 </head>
 <body>
   {get_shared_header('')}
@@ -595,21 +595,21 @@ def generate_catalog_page():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261204_v25">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261204_v25">
+  <link rel="stylesheet" href="../css/styles.css?v=20261205_v26">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261205_v26">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261204_v25"></script>
-  <script src="../js/cart.js?v=20261204_v25"></script>
-  <script src="../js/wishlist.js?v=20261204_v25"></script>
-  <script src="../js/delivery.js?v=20261204_v25"></script>
-  <script src="../js/app.js?v=20261204_v25"></script>
-  <script src="../js/configurator.js?v=20261204_v25"></script>
-  <script src="../js/product-schema.js?v=20261204_v25"></script>
+  <script src="../data/products.js?v=20261205_v26"></script>
+  <script src="../js/cart.js?v=20261205_v26"></script>
+  <script src="../js/wishlist.js?v=20261205_v26"></script>
+  <script src="../js/delivery.js?v=20261205_v26"></script>
+  <script src="../js/app.js?v=20261205_v26"></script>
+  <script src="../js/configurator.js?v=20261205_v26"></script>
+  <script src="../js/product-schema.js?v=20261205_v26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261204_v25"></script>
-  <script src="../js/catalog-sync.js?v=20261204_v25"></script>
-  <script src="../js/reviews.js?v=20261204_v25"></script>
-  <script src="../js/cloud-pdp.js?v=20261204_v25"></script>
+  <script src="../js/supabase-config.js?v=20261205_v26"></script>
+  <script src="../js/catalog-sync.js?v=20261205_v26"></script>
+  <script src="../js/reviews.js?v=20261205_v26"></script>
+  <script src="../js/cloud-pdp.js?v=20261205_v26"></script>
 </head>
 <body>
   {get_shared_header('../')}
@@ -1192,20 +1192,20 @@ def generate_product_pages():
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../../css/styles.css?v=20261204_v25">
-  <link rel="stylesheet" href="../../css/responsive.css?v=20261204_v25">
+  <link rel="stylesheet" href="../../css/styles.css?v=20261205_v26">
+  <link rel="stylesheet" href="../../css/responsive.css?v=20261205_v26">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
-  <script src="../../data/products.js?v=20261204_v25"></script>
-  <script src="../../js/cart.js?v=20261204_v25"></script>
-  <script src="../../js/wishlist.js?v=20261204_v25"></script>
-  <script src="../../js/delivery.js?v=20261204_v25"></script>
-  <script src="../../js/app.js?v=20261204_v25"></script>
-  <script src="../../js/configurator.js?v=20261204_v25"></script>
-  <script src="../../js/product-schema.js?v=20261204_v25"></script>
+  <script src="../../data/products.js?v=20261205_v26"></script>
+  <script src="../../js/cart.js?v=20261205_v26"></script>
+  <script src="../../js/wishlist.js?v=20261205_v26"></script>
+  <script src="../../js/delivery.js?v=20261205_v26"></script>
+  <script src="../../js/app.js?v=20261205_v26"></script>
+  <script src="../../js/configurator.js?v=20261205_v26"></script>
+  <script src="../../js/product-schema.js?v=20261205_v26"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../../js/supabase-config.js?v=20261204_v25"></script>
-  <script src="../../js/catalog-sync.js?v=20261204_v25"></script>
-  <script src="../../js/reviews.js?v=20261204_v25"></script>
+  <script src="../../js/supabase-config.js?v=20261205_v26"></script>
+  <script src="../../js/catalog-sync.js?v=20261205_v26"></script>
+  <script src="../../js/reviews.js?v=20261205_v26"></script>
 </head>
 <body class="has-pdp-sticky-bar">
   {get_shared_header('../../')}
@@ -2024,8 +2024,8 @@ def generate_404_page():
       window.location.replace(base + 'products/?product=' + encodeURIComponent(slug));
     }}
   </script>
-  <link rel="stylesheet" href="css/styles.css?v=20261204_v25">
-  <link rel="stylesheet" href="css/responsive.css?v=20261204_v25">
+  <link rel="stylesheet" href="css/styles.css?v=20261205_v26">
+  <link rel="stylesheet" href="css/responsive.css?v=20261205_v26">
 </head>
 <body style="min-height: 100vh; display: flex; flex-direction: column;">
   <div style="margin: auto; text-align: center; padding: 60px 20px;">

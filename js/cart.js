@@ -34,38 +34,110 @@ window.GravoraCart = {
   getItems: function() {
     try {
       const data = localStorage.getItem(CART_STORAGE_KEY);
-      const items = data ? JSON.parse(data) : [];
+      const rawItems = data ? JSON.parse(data) : [];
+      if (!Array.isArray(rawItems)) return [];
 
-      // Self-heal image paths only; never silently overwrite saved prices
-      if (window.GRAVORA_PRODUCTS && Array.isArray(window.GRAVORA_PRODUCTS)) {
-        let modified = false;
-        items.forEach(item => {
-          const prod = window.GRAVORA_PRODUCTS.find(p => p.id === item.productId || p.slug === item.slug);
+      let modified = false;
+      const catalogLoaded = Array.isArray(window.GRAVORA_PRODUCTS) && window.GRAVORA_PRODUCTS.length > 0;
+      const cfg = window.GravoraConfigurator;
+
+      const items = rawItems.filter(Boolean).map(item => {
+        const cleanItem = Object.assign({}, item);
+
+        // Migrate / strip obsolete price-confirmation properties
+        ['priceChanged', 'authoritativeUnitPrice', 'authoritativeLineTotal', 'savedUnitPrice', 'priceUpdated'].forEach(k => {
+          if (k in cleanItem) {
+            delete cleanItem[k];
+            modified = true;
+          }
+        });
+
+        const safeQty = Math.min(50, Math.max(1, Math.floor(Number(cleanItem.quantity)) || 1));
+        if (cleanItem.quantity !== safeQty) {
+          cleanItem.quantity = safeQty;
+          modified = true;
+        }
+
+        if (catalogLoaded) {
+          const prod = window.GRAVORA_PRODUCTS.find(p => p.id === cleanItem.productId || p.slug === cleanItem.slug);
           if (prod) {
-            let targetImage = (prod.images && prod.images[0]) ? prod.images[0].url : '';
-            if (item.variantId && prod.variants) {
-              const v = prod.variants.find(x => x.id === item.variantId || x.name === item.variantName);
-              if (v && v.image) targetImage = v.image;
+            if (cleanItem.unavailable) {
+              delete cleanItem.unavailable;
+              modified = true;
             }
-            if (item.assembly && prod.assemblyConfig && prod.assemblyConfig[item.assembly] && prod.assemblyConfig[item.assembly].image) {
-              targetImage = prod.assemblyConfig[item.assembly].image;
+            const variant = (cleanItem.variantId && prod.variants)
+              ? (prod.variants.find(x => x.id === cleanItem.variantId || x.name === cleanItem.variantName) || prod.variants[0] || null)
+              : (prod.variants?.[0] || null);
+
+            let resolvedUnit = null;
+            if (cfg && typeof cfg.calculatePricing === 'function') {
+              const pricing = cfg.calculatePricing(prod, {
+                variant,
+                assembly: cleanItem.assembly,
+                options: cleanItem.options || {},
+                customization: cleanItem.customization || {},
+                quantity: safeQty
+              });
+              if (Number.isFinite(Number(pricing?.unitPrice)) && Number(pricing.unitPrice) > 0) {
+                resolvedUnit = Math.round(Number(pricing.unitPrice));
+              }
+            } else {
+              const baseVal = Number(prod.price);
+              const offVal = Number(variant?.priceOffset) || 0;
+              if (Number.isFinite(baseVal) && baseVal + offVal > 0) {
+                resolvedUnit = Math.round(baseVal + offVal);
+              }
+            }
+
+            if (resolvedUnit !== null) {
+              if (cleanItem.unitPrice !== resolvedUnit || cleanItem.lineTotal !== resolvedUnit * safeQty) {
+                cleanItem.unitPrice = resolvedUnit;
+                cleanItem.lineTotal = resolvedUnit * safeQty;
+                modified = true;
+              }
+            } else {
+              cleanItem.unavailable = true;
+            }
+
+            let targetImage = (prod.images && prod.images[0]) ? prod.images[0].url : '';
+            if (variant && variant.image) targetImage = variant.image;
+            if (cleanItem.assembly && prod.assemblyConfig && prod.assemblyConfig[cleanItem.assembly] && prod.assemblyConfig[cleanItem.assembly].image) {
+              targetImage = prod.assemblyConfig[cleanItem.assembly].image;
             }
 
             const cleanTarget = targetImage ? ((typeof window.gravoraNormalizeImage === 'function') ? window.gravoraNormalizeImage(targetImage) : targetImage).replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\//, '') : '';
-            const normalizedItemImg = (typeof window.gravoraNormalizeImage === 'function') ? window.gravoraNormalizeImage(item.image) : item.image;
-            
-            if (cleanTarget && (!item.image || item.image.includes('undefined') || item.image.includes('2026') || item.image.includes('ChatGPT') || item.image !== cleanTarget)) {
-              item.image = cleanTarget;
+            const normalizedItemImg = (typeof window.gravoraNormalizeImage === 'function') ? window.gravoraNormalizeImage(cleanItem.image) : cleanItem.image;
+
+            if (cleanTarget && (!cleanItem.image || cleanItem.image.includes('undefined') || cleanItem.image.includes('2026') || cleanItem.image.includes('ChatGPT') || cleanItem.image !== cleanTarget)) {
+              cleanItem.image = cleanTarget;
               modified = true;
-            } else if (normalizedItemImg && normalizedItemImg !== item.image) {
-              item.image = normalizedItemImg;
+            } else if (normalizedItemImg && normalizedItemImg !== cleanItem.image) {
+              cleanItem.image = normalizedItemImg;
               modified = true;
             }
+          } else {
+            cleanItem.unavailable = true;
           }
-        });
-        if (modified) {
-          localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
         }
+
+        const parsedUnit = Number(cleanItem.unitPrice);
+        if (Number.isFinite(parsedUnit) && parsedUnit > 0) {
+          cleanItem.unitPrice = Math.round(parsedUnit);
+          const expectedLine = cleanItem.unitPrice * safeQty;
+          if (cleanItem.lineTotal !== expectedLine) {
+            cleanItem.lineTotal = expectedLine;
+            modified = true;
+          }
+        } else {
+          cleanItem.unitPrice = null;
+          cleanItem.lineTotal = null;
+        }
+
+        return cleanItem;
+      });
+
+      if (modified) {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
       }
       return items;
     } catch (e) {
@@ -399,22 +471,17 @@ window.GravoraCart = {
   proceedToCheckout: function() {
     const items = this.getItems();
     if (items.length === 0) {
-      alert('Your cart is empty. Please add products to proceed to checkout.');
+      window.GravoraApp?.showToast('Your cart is empty. Please add products to proceed to checkout.');
       return;
     }
-    const audit = this.getPriceAudit();
-    if (audit.hasUnavailable) {
+    const hasUnavailable = items.some(item => item.unavailable || !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) <= 0);
+    if (hasUnavailable) {
       window.GravoraApp?.showToast('Please remove unavailable items before proceeding to checkout.');
       this.renderDrawer();
       return;
     }
-    if (audit.hasChanges) {
-      window.GravoraApp?.showToast('Please confirm the updated cart prices before proceeding to checkout.');
-      this.renderDrawer();
-      return;
-    }
     this.closeDrawer();
-    window.GravoraApp?.navigate ? window.GravoraApp.navigate(`${this.getBasePath()}checkout.html?mode=cart`) : (window.location.href = `${this.getBasePath()}checkout.html?mode=cart`);
+    window.location.href = `${this.getBasePath()}checkout.html?mode=cart`;
   },
 
   editCartItemOptions: function(index) {
@@ -554,7 +621,10 @@ window.GravoraCart = {
   },
 
   getSubtotal: function() {
-    return this.getItems().reduce((sum, item) => sum + item.lineTotal, 0);
+    return this.getItems().reduce((sum, item) => {
+      const line = Number(item.lineTotal);
+      return sum + (Number.isFinite(line) && line > 0 ? line : 0);
+    }, 0);
   },
 
   updateBadges: function() {
@@ -715,83 +785,6 @@ window.GravoraCart = {
     window.GravoraApp?.closeModal('checkoutModal');
   },
 
-  getPriceAudit: function() {
-    const items = this.getItems();
-    const catalog = Array.isArray(window.GRAVORA_PRODUCTS) ? window.GRAVORA_PRODUCTS : [];
-    const cfg = window.GravoraConfigurator;
-    const entries = [];
-    let savedSubtotal = 0;
-    let authoritativeSubtotal = 0;
-    let hasChanges = false;
-    let hasUnavailable = false;
-
-    items.forEach((item, idx) => {
-      const qty = Math.max(1, Number(item.quantity) || 1);
-      const savedUnit = Number(item.unitPrice) || 0;
-      const savedLine = Number(item.lineTotal) || (savedUnit * qty);
-      savedSubtotal += savedLine;
-
-      const liveProd = catalog.find(p => p.id === item.productId || p.slug === item.slug);
-      if (catalog.length > 0 && !liveProd) {
-        hasUnavailable = true;
-        authoritativeSubtotal += savedLine;
-        entries.push({ idx, status: 'unavailable', changed: false, savedUnit, currentUnit: savedUnit, savedLine, currentLine: savedLine });
-        return;
-      }
-
-      if (liveProd) {
-        const liveVar = (liveProd.variants || []).find(v => v.id === item.variantId || v.name === item.variantName) || liveProd.variants?.[0] || null;
-        let currentUnit = savedUnit;
-        let currentLine = savedLine;
-
-        if (cfg && typeof cfg.calculatePricing === 'function') {
-          const pricing = cfg.calculatePricing(liveProd, {
-            variant: liveVar,
-            assembly: item.assembly,
-            options: item.options || {},
-            customization: item.customization || {},
-            quantity: qty
-          });
-          currentUnit = pricing.unitPrice;
-          currentLine = pricing.lineTotal;
-        } else {
-          currentUnit = (liveProd.price || 0) + (liveVar?.priceOffset || 0);
-          currentLine = currentUnit * qty;
-        }
-
-        const changed = currentUnit !== savedUnit || currentLine !== savedLine;
-        if (changed) hasChanges = true;
-        authoritativeSubtotal += currentLine;
-        entries.push({ idx, status: changed ? 'changed' : 'ok', changed, savedUnit, currentUnit, savedLine, currentLine });
-        return;
-      }
-
-      authoritativeSubtotal += savedLine;
-      entries.push({ idx, status: 'ok', changed: false, savedUnit, currentUnit: savedUnit, savedLine, currentLine: savedLine });
-    });
-
-    return { entries, hasChanges, hasUnavailable, savedSubtotal, authoritativeSubtotal };
-  },
-
-  confirmUpdatedPrices: function() {
-    const items = this.getItems();
-    const audit = this.getPriceAudit();
-    if (!audit.hasChanges) return false;
-
-    audit.entries.forEach((entry) => {
-      if (entry.changed && items[entry.idx]) {
-        const qty = Math.max(1, Number(items[entry.idx].quantity) || 1);
-        items[entry.idx].unitPrice = entry.currentUnit;
-        items[entry.idx].lineTotal = entry.currentUnit * qty;
-      }
-    });
-
-    this.saveItems(items);
-    this.renderDrawer();
-    window.GravoraApp?.showToast('Cart prices updated to current catalog pricing.');
-    return true;
-  },
-
   renderDrawer: function() {
     const container = document.getElementById('cartDrawerItems');
     const footer = document.getElementById('cartDrawerFooter');
@@ -801,13 +794,9 @@ window.GravoraCart = {
     this.updateBadges();
 
     const proceedBtn = document.getElementById('cartProceedCheckoutBtn');
-    const continueBtn = document.getElementById('cartContinueOrderBtn');
-    const directBtn = document.getElementById('cartDirectWaBtn');
 
     if (items.length === 0) {
       if (proceedBtn) proceedBtn.disabled = true;
-      if (continueBtn) continueBtn.disabled = true;
-      if (directBtn) directBtn.disabled = true;
       container.innerHTML = `
         <div class="drawer-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -824,58 +813,40 @@ window.GravoraCart = {
       return;
     }
 
-    const audit = this.getPriceAudit();
-    const blocked = audit.hasChanges || audit.hasUnavailable;
-    if (proceedBtn) proceedBtn.disabled = blocked;
-    if (continueBtn) continueBtn.disabled = blocked;
-    if (directBtn) directBtn.disabled = blocked;
+    const hasUnavailable = items.some(item => item.unavailable || !Number.isFinite(Number(item.unitPrice)) || Number(item.unitPrice) <= 0);
+    if (proceedBtn) proceedBtn.disabled = hasUnavailable;
     if (footer) footer.style.display = 'flex';
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";
+    const esc = (s) => (window.GravoraApp && typeof window.GravoraApp.escapeHtml === 'function')
+      ? window.GravoraApp.escapeHtml(s)
+      : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    let auditBannerHtml = '';
-    if (audit.hasChanges || audit.hasUnavailable) {
-      auditBannerHtml = `
-        <div class="drawer-price-audit-banner" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 0.8125rem; color: #78350f;">
-          ${audit.hasChanges ? `
-            <div style="font-weight: 700; margin-bottom: 4px;">Catalog prices have changed</div>
-            <div style="margin-bottom: 8px;">Saved subtotal: <strong>₹${audit.savedSubtotal}</strong> → Current subtotal: <strong>₹${audit.authoritativeSubtotal}</strong>. Confirm updated prices to proceed to checkout.</div>
-            <button type="button" id="cartConfirmPricesBtn" class="btn btn-primary btn-sm" onclick="GravoraCart.confirmUpdatedPrices()">Confirm Updated Prices</button>
-          ` : ''}
-          ${audit.hasUnavailable ? `<div style="margin-top: ${audit.hasChanges ? '8px' : '0'}; font-weight: 600; color: #b91c1c;">Some items in your cart are no longer available. Please remove them to continue.</div>` : ''}
-        </div>
-      `;
-    }
-
-    container.innerHTML = auditBannerHtml + items.map((item, idx) => {
+    container.innerHTML = items.map((item, idx) => {
       const customEntries = Object.values(item.customization || {}).filter(v => v);
-      const entry = audit.entries[idx] || { status: 'ok', changed: false, savedUnit: item.unitPrice, currentUnit: item.unitPrice };
-      let priceNotice = '';
-      if (entry.changed) {
-        priceNotice = `<div style="font-size: 0.75rem; color: #b45309; font-weight: 700; margin-top: 3px;">Price updated: Saved ₹${entry.savedUnit} → Current ₹${entry.currentUnit}</div>`;
-      } else if (entry.status === 'unavailable') {
-        priceNotice = `<div style="font-size: 0.75rem; color: #dc2626; font-weight: 700; margin-top: 3px;">Configuration no longer available</div>`;
-      }
+      const hasValidPrice = !item.unavailable && Number.isFinite(Number(item.unitPrice)) && Number(item.unitPrice) > 0;
+      const priceHtml = hasValidPrice
+        ? `<div class="drawer-item-price">₹${item.lineTotal} <span style="font-size: 0.6875rem; color: var(--gray-brown-muted); font-weight: normal;">(₹${item.unitPrice} each)</span></div>`
+        : `<div class="drawer-item-price" style="color: #b91c1c; font-size: 0.75rem;">Pricing unavailable — remove item</div>`;
 
       return `
       <div class="drawer-item">
-        <img class="drawer-item-img" src="${this.resolveImage(item.image)}" alt="${item.name}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
+        <img class="drawer-item-img" src="${esc(this.resolveImage(item.image))}" alt="${esc(item.name)}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
         <div class="drawer-item-info">
-          <h4><a href="${this.getBasePath()}products/${item.slug}/">${item.name}</a></h4>
+          <h4><a href="${this.getBasePath()}products/${encodeURIComponent(item.slug)}/">${esc(item.name)}</a></h4>
           <div class="drawer-item-variant">
-            ${item.assemblyLabel ? `<b>${item.assemblyLabel}</b> · ` : ''}${item.variantName !== 'Standard' ? item.variantName : item.material}
+            ${item.assemblyLabel ? `<b>${esc(item.assemblyLabel)}</b> · ` : ''}${esc(item.variantName !== 'Standard' ? item.variantName : item.material)}
           </div>
-          ${Array.isArray(item.optionsSummary) && item.optionsSummary.length > 0 ? `<div class="drawer-item-custom">${item.optionsSummary.join(' · ')}</div>` : ''}
-          ${customEntries.length > 0 ? `<div class="drawer-item-custom">Personalized: ${customEntries.join(', ')}</div>` : ''}
-          ${priceNotice}
-          <div class="drawer-item-price">₹${item.lineTotal} <span style="font-size: 0.6875rem; color: var(--gray-brown-muted); font-weight: normal;">(₹${item.unitPrice} each)</span></div>
+          ${Array.isArray(item.optionsSummary) && item.optionsSummary.length > 0 ? `<div class="drawer-item-custom">${esc(item.optionsSummary.join(' · '))}</div>` : ''}
+          ${customEntries.length > 0 ? `<div class="drawer-item-custom">Personalized: ${esc(customEntries.join(', '))}</div>` : ''}
+          ${priceHtml}
           <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap;">
             <div class="quantity-control" style="transform: scale(0.85); transform-origin: left center;">
               <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity - 1})" aria-label="Decrease quantity">-</button>
               <input class="qty-input" type="text" value="${item.quantity}" readonly>
               <button class="qty-btn" onclick="GravoraCart.updateQuantity(${idx}, ${item.quantity + 1})" aria-label="Increase quantity">+</button>
             </div>
-            <button type="button" onclick="GravoraCart.editCartItemOptions(${idx})" style="background: none; border: none; color: var(--bronze-gold); font-size: 0.75rem; font-weight: 700; cursor: pointer; padding: 0;">Edit Options</button>
+            ${!item.unavailable ? `<button type="button" onclick="GravoraCart.editCartItemOptions(${idx})" style="background: none; border: none; color: var(--bronze-gold); font-size: 0.75rem; font-weight: 700; cursor: pointer; padding: 0;">Edit Options</button>` : ''}
           </div>
         </div>
         <button class="drawer-item-remove" onclick="GravoraCart.removeItem(${idx})" aria-label="Remove item" title="Remove">✕</button>
