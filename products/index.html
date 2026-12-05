@@ -11,21 +11,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="../css/styles.css?v=20261205_v26">
-  <link rel="stylesheet" href="../css/responsive.css?v=20261205_v26">
+  <link rel="stylesheet" href="../css/styles.css?v=20261205_v27">
+  <link rel="stylesheet" href="../css/responsive.css?v=20261205_v27">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
-  <script src="../data/products.js?v=20261205_v26"></script>
-  <script src="../js/cart.js?v=20261205_v26"></script>
-  <script src="../js/wishlist.js?v=20261205_v26"></script>
-  <script src="../js/delivery.js?v=20261205_v26"></script>
-  <script src="../js/app.js?v=20261205_v26"></script>
-  <script src="../js/configurator.js?v=20261205_v26"></script>
-  <script src="../js/product-schema.js?v=20261205_v26"></script>
+  <script src="../data/products.js?v=20261205_v27"></script>
+  <script src="../js/cart.js?v=20261205_v27"></script>
+  <script src="../js/wishlist.js?v=20261205_v27"></script>
+  <script src="../js/delivery.js?v=20261205_v27"></script>
+  <script src="../js/app.js?v=20261205_v27"></script>
+  <script src="../js/configurator.js?v=20261205_v27"></script>
+  <script src="../js/product-schema.js?v=20261205_v27"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="../js/supabase-config.js?v=20261205_v26"></script>
-  <script src="../js/catalog-sync.js?v=20261205_v26"></script>
-  <script src="../js/reviews.js?v=20261205_v26"></script>
-  <script src="../js/cloud-pdp.js?v=20261205_v26"></script>
+  <script src="../js/supabase-config.js?v=20261205_v27"></script>
+  <script src="../js/catalog-sync.js?v=20261205_v27"></script>
+  <script src="../js/reviews.js?v=20261205_v27"></script>
+  <script src="../js/cloud-pdp.js?v=20261205_v27"></script>
 </head>
 <body>
   
@@ -1280,11 +1280,11 @@
 
         // Search Query
         if (query.length > 0) {
-          const inName = p.name.toLowerCase().includes(query);
-          const inCat = p.category.toLowerCase().includes(query);
-          const inMat = p.material.toLowerCase().includes(query);
-          const inDesc = p.description.toLowerCase().includes(query);
-          const inTags = p.tags && p.tags.some(t => t.toLowerCase().includes(query));
+          const inName = (p.name || '').toLowerCase().includes(query);
+          const inCat = (p.category || '').toLowerCase().includes(query);
+          const inMat = (p.material || '').toLowerCase().includes(query);
+          const inDesc = (p.description || '').toLowerCase().includes(query);
+          const inTags = Array.isArray(p.tags) && p.tags.some(t => String(t).toLowerCase().includes(query));
           if (!inName && !inCat && !inMat && !inDesc && !inTags) {
             match = false;
           }
@@ -1292,8 +1292,8 @@
 
         // Categories
         if (match && selectedCats.length > 0) {
-          const pCatSlugs = p.categories.map(c => c.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
-          const pPrimarySlug = p.category.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const pCatSlugs = (Array.isArray(p.categories) ? p.categories : []).map(c => String(c).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+          const pPrimarySlug = (p.category || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
           const hasCat = selectedCats.some(c => pCatSlugs.includes(c) || pPrimarySlug === c);
           if (!hasCat) match = false;
         }

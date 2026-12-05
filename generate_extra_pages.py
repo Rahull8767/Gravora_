@@ -276,7 +276,7 @@ PAGES = [
 ]
 
 
-def generate_extra_pages(cache_ver="20261205_v26"):
+def generate_extra_pages(cache_ver="20261205_v27"):
     for page in PAGES:
         out_dir = page["path"]
         os.makedirs(out_dir, exist_ok=True)

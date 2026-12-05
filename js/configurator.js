@@ -177,7 +177,7 @@
       if (st === 'hidden' || st === 'draft' || st === 'archived' || p.isAvailable === false) return false;
       if (getMinPrice(p) <= 0) return false;
       const imgUrl = p.images?.[0]?.url;
-      if (!imgUrl || String(imgUrl).includes('[OWNER TO FILL]')) return false;
+      if (!imgUrl) return false;
       return true;
     });
   }

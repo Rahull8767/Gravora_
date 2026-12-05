@@ -179,16 +179,19 @@
     if (p.isAvailable === false) return false;
     if (getStartingPrice(p) <= 0) return false;
     const primaryUrl = p.images?.[0]?.url;
-    if (!primaryUrl || String(primaryUrl).includes('[OWNER TO FILL]')) return false;
-    if (String(p.material || '').includes('[OWNER TO FILL]') || String(p.description || '').includes('[OWNER TO FILL]')) {
-      return false;
-    }
+    if (!primaryUrl) return false;
     return true;
   }
 
   function applyLiveCatalog(rawProducts) {
     if (!Array.isArray(rawProducts)) return;
-    const products = rawProducts.filter(isProductPublishable);
+    const products = rawProducts.filter(isProductPublishable).map(p => {
+      const cleanStr = (s) => typeof s === 'string' ? s.replace(/\[OWNER TO FILL\]\s*/gi, '').trim() : s;
+      if (p.material && String(p.material).includes('OWNER TO FILL')) p.material = cleanStr(p.material) || 'Handcrafted Material';
+      if (p.dimensions && String(p.dimensions).includes('OWNER TO FILL')) p.dimensions = cleanStr(p.dimensions) || '';
+      if (p.description && String(p.description).includes('OWNER TO FILL')) p.description = cleanStr(p.description);
+      return p;
+    });
 
     // Preserve bundled V3 metadata when cloud catalog_state still holds an older V2 record
     const bundledMap = new Map((window.GRAVORA_PRODUCTS || []).map(bp => [bp.id, bp]));
