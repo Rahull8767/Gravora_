@@ -4,6 +4,16 @@
  */
 
 window.GravoraApp = {
+  escapeHtml: function(str) {
+    if (!str && str !== 0) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  },
+
   init: function() {
     this.setupSearch();
     this.setupMobileMenu();
@@ -15,14 +25,28 @@ window.GravoraApp = {
   },
 
   // WhatsApp Single Product Order Dispatcher
-  orderProductOnWhatsApp: function(product, variant, customization, quantity, pincode) {
+  orderProductOnWhatsApp: function(product, variant, customization, quantity, pincode, assembly, options) {
     if (!product) return;
 
     const qty = Math.min(50, Math.max(1, Math.floor(Number(quantity)) || 1));
     const variantName = variant ? variant.name : 'Standard';
-    const variantOffset = variant ? (variant.priceOffset || 0) : 0;
-    const unitPrice = (product.price || 0) + variantOffset;
-    const estimatedTotal = unitPrice * qty;
+    let unitPrice = 0;
+    let estimatedTotal = 0;
+    if (window.GravoraConfigurator && typeof window.GravoraConfigurator.calculatePricing === 'function') {
+      const pricing = window.GravoraConfigurator.calculatePricing(product, {
+        variant,
+        assembly,
+        options: options || {},
+        customization: customization || {},
+        quantity: qty
+      });
+      unitPrice = pricing.unitPrice;
+      estimatedTotal = pricing.totalPrice;
+    } else {
+      const variantOffset = variant ? (variant.priceOffset || 0) : 0;
+      unitPrice = (product.price || 0) + variantOffset;
+      estimatedTotal = unitPrice * qty;
+    }
 
     const lines = [
       'Hello Gravora!',
@@ -152,30 +176,38 @@ window.GravoraApp = {
         }).slice(0, 5);
 
         if (matches.length === 0) {
+          const safeQuery = this.escapeHtml(query);
           const customWa = this.buildWhatsAppLink('message', { message: `Hi GRAVORA! I am looking for a custom product: ${query}` });
           dropdown.innerHTML = `
             <div style="padding: 16px; text-align: center; font-size: 0.8125rem; color: var(--gray-brown-muted);">
-              No products found matching "<b>${query}</b>".<br>
-              <a href="${customWa}" target="_blank" rel="noopener" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
+              No products found matching "<b>${safeQuery}</b>".<br>
+              <a href="${this.escapeHtml(customWa)}" target="_blank" rel="noopener" style="color: var(--walnut-deep); font-weight: 600; text-decoration: underline; margin-top: 6px; display: inline-block;">Ask about custom making this on WhatsApp ↗</a>
             </div>
           `;
           dropdown.classList.add('active');
           return;
         }
 
-        dropdown.innerHTML = matches.map(p => `
-          <a class="search-result-item" href="${window.GRAVORA_BASE_PATH || ''}products/${p.slug}/">
-            <img class="search-result-thumb" src="${p.images[0]?.url || 'assets/hero-multi-material.jpg'}" alt="${p.name}">
+        const safeQuery = this.escapeHtml(query);
+        dropdown.innerHTML = matches.map(p => {
+          const priceText = window.GravoraPricing?.getPriceLabel
+            ? window.GravoraPricing.getPriceLabel(p)
+            : `₹${p.price}`;
+          const imgSrc = this.escapeHtml(p.images?.[0]?.url || 'assets/hero-multi-material.jpg');
+          return `
+          <a class="search-result-item" href="${window.GRAVORA_BASE_PATH || ''}products/${encodeURIComponent(p.slug)}/">
+            <img class="search-result-thumb" src="${imgSrc}" alt="${this.escapeHtml(p.name)}">
             <div class="search-result-info">
-              <div class="search-result-title">${p.name}</div>
-              <div class="search-result-meta">${p.category} • ${p.material}</div>
+              <div class="search-result-title">${this.escapeHtml(p.name)}</div>
+              <div class="search-result-meta">${this.escapeHtml(p.category)} • ${this.escapeHtml(p.material)}</div>
             </div>
-            <div class="search-result-price">₹${p.price}</div>
+            <div class="search-result-price">${this.escapeHtml(priceText)}</div>
           </a>
-        `).join('') + `
+        `;
+        }).join('') + `
           <div style="padding: 10px 16px; background: var(--sand-soft); text-align: center;">
             <a href="${window.GRAVORA_BASE_PATH || ''}products/?q=${encodeURIComponent(query)}" style="font-size: 0.75rem; font-weight: 700; color: var(--walnut-deep);">
-              View all results for "${query}" →
+              View all results for "${safeQuery}" →
             </a>
           </div>
         `;
@@ -340,6 +372,8 @@ window.GravoraApp = {
     if (!document.querySelector('.toast-container')) {
       const container = document.createElement('div');
       container.className = 'toast-container';
+      container.setAttribute('role', 'status');
+      container.setAttribute('aria-live', 'polite');
       document.body.appendChild(container);
     }
   },
@@ -352,7 +386,7 @@ window.GravoraApp = {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: #66bb6a; flex-shrink: 0;">
         <polyline points="20 6 9 17 4 12"></polyline>
       </svg>
-      <span>${message}</span>
+      <span>${this.escapeHtml(message)}</span>
     `;
     if (action && action.label && typeof action.onClick === 'function') {
       const btn = document.createElement('button');

@@ -30,7 +30,18 @@
   window.GRAVORA_SUPABASE_CONFIG = config;
   window.GravoraPricing = window.GravoraPricing || {
     getStartingPrice: function(product) {
-      const basePrice = Number(product?.price) || 0;
+      if (window.GravoraConfigurator && typeof window.GravoraConfigurator.getMinPrice === 'function') {
+        return window.GravoraConfigurator.getMinPrice(product);
+      }
+      const ac = product?.assemblyConfig;
+      let basePrice = Number(product?.price) || 0;
+      if (ac && ac.enabled) {
+        if (ac.enableDiy !== false && Number(ac.diyPrice) > 0) {
+          basePrice = Number(ac.diyPrice);
+        } else if (ac.enableAssembled !== false && ac.pricingMode === 'independent' && Number(ac.assembledPrice) > 0) {
+          basePrice = Number(ac.assembledPrice);
+        }
+      }
       const variantPrices = (Array.isArray(product?.variants) ? product.variants : [])
         .map(variant => basePrice + (Number(variant?.priceOffset) || 0))
         .filter(price => price > 0);

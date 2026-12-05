@@ -1197,19 +1197,19 @@
       const qParam = params.get('q');
 
       if (catParam) {
-        const cb = document.querySelector(`input[name="category"][value="${catParam}"]`);
+        const cb = Array.from(document.querySelectorAll('input[name="category"]')).find(el => el.value === catParam);
         if (cb) cb.checked = true;
       }
       if (famParam) {
         window.activeFamilyFilter = famParam;
-        const fBtn = document.querySelector(`.family-filter-chip[data-family="${famParam}"]`);
+        const fBtn = Array.from(document.querySelectorAll('.family-filter-chip')).find(el => el.dataset.family === famParam);
         if (fBtn) {
           document.querySelectorAll('.family-filter-chip').forEach(b => b.classList.remove('active'));
           fBtn.classList.add('active');
         }
       }
       if (matParam) {
-        const cb = document.querySelector(`input[name="material"][value="${matParam}"]`);
+        const cb = Array.from(document.querySelectorAll('input[name="material"]')).find(el => el.value === matParam);
         if (cb) cb.checked = true;
       }
       if (qParam) {

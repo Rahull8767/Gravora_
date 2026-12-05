@@ -268,12 +268,13 @@
 
   function saveCustomerDetails(v) {
     try {
+      localStorage.removeItem(CUSTOMER_DETAILS_KEY);
       const remember = document.getElementById('co_rememberDetails')?.checked !== false;
       if (!remember) {
-        localStorage.removeItem(CUSTOMER_DETAILS_KEY);
+        sessionStorage.removeItem(CUSTOMER_DETAILS_KEY);
         return;
       }
-      localStorage.setItem(CUSTOMER_DETAILS_KEY, JSON.stringify({
+      sessionStorage.setItem(CUSTOMER_DETAILS_KEY, JSON.stringify({
         fullName: v.fullName, phone: v.phone, email: v.email,
         house: v.house, street: v.street, landmark: v.landmark,
         pin: v.pin, city: v.city, state: v.state
@@ -283,7 +284,8 @@
 
   function restoreCustomerDetails() {
     try {
-      const raw = localStorage.getItem(CUSTOMER_DETAILS_KEY);
+      localStorage.removeItem(CUSTOMER_DETAILS_KEY);
+      const raw = sessionStorage.getItem(CUSTOMER_DETAILS_KEY);
       if (!raw) return;
       const d = JSON.parse(raw);
       const map = {

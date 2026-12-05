@@ -144,21 +144,29 @@ window.GravoraWishlist = {
     const wishlistProducts = allProducts.filter(p => slugs.includes(p.slug));
 
     const fallbackSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23efe8dd'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='12' fill='%2371685f'%3EGravora%3C/text%3E%3C/svg%3E";
+    const esc = (s) => (window.GravoraApp && typeof window.GravoraApp.escapeHtml === 'function')
+      ? window.GravoraApp.escapeHtml(s)
+      : String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-    container.innerHTML = wishlistProducts.map(p => `
+    container.innerHTML = wishlistProducts.map(p => {
+      const priceText = window.GravoraPricing?.getPriceLabel
+        ? window.GravoraPricing.getPriceLabel(p)
+        : `₹${p.price}`;
+      return `
       <div class="drawer-item">
-        <img class="drawer-item-img" src="${this.resolveImage(p.images[0]?.url)}" alt="${p.name}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
+        <img class="drawer-item-img" src="${esc(this.resolveImage(p.images?.[0]?.url))}" alt="${esc(p.name)}" onerror="this.onerror=null; this.src='${fallbackSvg}';">
         <div class="drawer-item-info">
-          <h4><a href="${this.getBasePath()}products/${p.slug}/">${p.name}</a></h4>
-          <div class="drawer-item-variant">${p.material}</div>
-          <div class="drawer-item-price">₹${p.price}</div>
+          <h4><a href="${this.getBasePath()}products/${encodeURIComponent(p.slug)}/">${esc(p.name)}</a></h4>
+          <div class="drawer-item-variant">${esc(p.material)}</div>
+          <div class="drawer-item-price">${esc(priceText)}</div>
           <div style="margin-top: 8px; display: flex; gap: 8px;">
-            <button class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 0.75rem;" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.slug === '${p.slug}')); GravoraWishlist.closeDrawer();">Move to Cart</button>
+            <button class="btn btn-primary btn-sm" style="padding: 4px 10px; font-size: 0.75rem;" onclick="GravoraCart.addFromCard(window.GRAVORA_PRODUCTS.find(x => x.slug === '${esc(p.slug)}')); GravoraWishlist.closeDrawer();">Move to Cart</button>
           </div>
         </div>
-        <button class="drawer-item-remove" onclick="GravoraWishlist.toggle('${p.slug}'); GravoraWishlist.renderDrawer();" aria-label="Remove item" title="Remove">✕</button>
+        <button class="drawer-item-remove" onclick="GravoraWishlist.toggle('${esc(p.slug)}'); GravoraWishlist.renderDrawer();" aria-label="Remove item" title="Remove">✕</button>
       </div>
-    `).join('');
+    `;
+    }).join('');
   },
 
   openDrawer: function() {

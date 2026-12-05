@@ -13,13 +13,12 @@
 (function(window) {
   'use strict';
 
-  // Configurable Nagpur City PIN codes list (covers 440001 - 440037 + key Nagpur urban sub-offices)
+  // Configurable Nagpur City PIN codes list (strictly Nagpur Municipal / urban city PINs 440001 - 440037)
   const NAGPUR_CITY_PINS = new Set([
     '440001', '440002', '440003', '440004', '440005', '440006', '440007', '440008', '440009', '440010',
     '440011', '440012', '440013', '440014', '440015', '440016', '440017', '440018', '440019', '440020',
     '440021', '440022', '440023', '440024', '440025', '440026', '440027', '440028', '440029', '440030',
-    '440031', '440032', '440033', '440034', '440035', '440036', '440037',
-    '441108', '441110', '441111', '441104', '441202', '441204', '441501'
+    '440031', '440032', '440033', '440034', '440035', '440036', '440037'
   ]);
 
   // Known Major Indian Hubs Cache for fast offline / fallback lookups
@@ -69,6 +68,13 @@
     return includeDay ? `${dayName}, ${dateNum} ${monthName}` : `${dateNum} ${monthName}`;
   }
 
+  function formatLocalYmd(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   // Calculate working days forward from today, skipping weekends & holidays
   function addWorkingDays(startDate, workingDays) {
     let count = 0;
@@ -77,7 +83,7 @@
     while (count < workingDays) {
       current.setDate(current.getDate() + 1);
       const dayOfWeek = current.getDay(); // 0 = Sun, 6 = Sat
-      const dateStr = current.toISOString().slice(0, 10);
+      const dateStr = formatLocalYmd(current);
 
       // Skip Sunday (0) and Saturday (6) and Holidays
       if (dayOfWeek !== 0 && dayOfWeek !== 6 && !NATIONAL_HOLIDAYS.includes(dateStr)) {
@@ -94,13 +100,9 @@
       return /^[1-9][0-9]{5}$/.test(clean);
     },
 
-    isNagpurPin: function(pin, district) {
-      const clean = (pin || '').trim();
-      if (NAGPUR_CITY_PINS.has(clean)) return true;
-      if (district && district.toLowerCase().includes('nagpur')) {
-        return clean.startsWith('440') || clean.startsWith('441');
-      }
-      return false;
+    isNagpurPin: function(pin) {
+      const clean = (pin || '').toString().trim();
+      return NAGPUR_CITY_PINS.has(clean);
     },
 
     // Lookup Indian postal details with cache & failover
@@ -201,33 +203,42 @@
     },
 
     // Calculate delivery date ranges and messaging
-    calculateDeliveryEstimate: function(pinDetails, isMadeToOrder) {
-      if (isMadeToOrder === undefined) isMadeToOrder = false;
+    calculateDeliveryEstimate: function(pinDetails, isMadeToOrderOrPrepDays) {
+      let extraDays = 0;
+      let isMadeToOrder = false;
+      if (typeof isMadeToOrderOrPrepDays === 'number' && !isNaN(isMadeToOrderOrPrepDays)) {
+        extraDays = Math.max(0, Math.floor(isMadeToOrderOrPrepDays));
+        isMadeToOrder = extraDays > 0;
+      } else {
+        isMadeToOrder = Boolean(isMadeToOrderOrPrepDays);
+        extraDays = isMadeToOrder ? 1 : 0;
+      }
       const today = getKolkataDate();
 
       if (pinDetails.isNagpur) {
-        // Nagpur Local Delivery: 1 Day ("Delivery by Tomorrow")
-        const tomorrow = new Date(today.getTime());
-        tomorrow.setDate(tomorrow.getDate() + 1);
+        // Nagpur Local Delivery: 1 Day when ready ("Delivery by Tomorrow") + any extra prep days
+        const deliveryDate = new Date(today.getTime());
+        deliveryDate.setDate(deliveryDate.getDate() + 1 + (typeof isMadeToOrderOrPrepDays === 'number' ? extraDays : 0));
 
-        const dateStr = formatDate(tomorrow, true);
+        const dateStr = formatDate(deliveryDate, true);
+        const isTomorrow = (typeof isMadeToOrderOrPrepDays !== 'number' || extraDays === 0);
 
         return {
           type: 'nagpur',
           isNagpur: true,
           badgeText: 'Fast Local Delivery Available',
           badgeClass: 'delivery-badge-local',
-          headline: 'Delivery by Tomorrow',
+          headline: isTomorrow ? 'Delivery by Tomorrow' : `Nagpur Delivery (${extraDays + 1} Days)`,
           dateDisplay: dateStr,
-          timeline: '1 Day Delivery',
+          timeline: isTomorrow ? '1 Day Delivery' : `${extraDays + 1} Days (incl. prep)`,
           location: `${pinDetails.city || 'Nagpur'}, ${pinDetails.state || 'Maharashtra'}`,
           note: isMadeToOrder
-            ? 'Personalized creation hand-crafted in our Nagpur workshop; ready for local delivery tomorrow.'
+            ? `Crafted & prepared in our Nagpur workshop${extraDays > 0 ? ` (+${extraDays}d prep)` : ''}; fast local Nagpur delivery.`
             : 'Dispatches directly from our Nagpur workshop via fast local delivery.'
         };
       } else {
-        // Rest of India: 5–7 Working Days (Excluding Weekends)
-        const buffer = isMadeToOrder ? 1 : 0;
+        // Rest of India: 5–7 Working Days (Excluding Weekends) + prep buffer
+        const buffer = extraDays;
         const minDate = addWorkingDays(today, 5 + buffer);
         const maxDate = addWorkingDays(today, 7 + buffer);
 
@@ -316,8 +327,10 @@
         result.className = 'pin-result-msg success active';
       };
 
+      let activeLookupSeq = 0;
       const executeCheck = async () => {
         const pinVal = input.value.trim();
+        const mySeq = ++activeLookupSeq;
 
         if (!pinVal) {
           result.innerHTML = '<div class="pin-error-box">Please enter your 6-digit Indian PIN code.</div>';
@@ -338,6 +351,7 @@
         result.className = 'pin-result-msg loading active';
 
         const lookup = await GravoraDelivery.lookupPostalPin(pinVal);
+        if (mySeq !== activeLookupSeq) return; // Discard stale response from earlier PIN
         button.disabled = false;
         button.innerHTML = 'Check';
 
