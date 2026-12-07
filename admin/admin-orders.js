@@ -8,6 +8,16 @@
   let ordersList = [];
   let customList = [];
 
+  function escapeHtml(str) {
+    if (!str && str !== 0) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   async function loadOrders() {
     const container = document.getElementById('ordersManagerContainer');
     if (!container) return;
@@ -48,25 +58,25 @@
             <div style="border:1px solid var(--admin-border); border-radius:10px; padding:14px; margin-bottom:12px; background:#fff;">
               <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                 <div>
-                  <strong>${o.order_ref}</strong> · <b>${o.customer_name || 'Customer'}</b>
-                  <span style="font-size:0.75rem; color:var(--admin-muted);">(${o.city || ''}, ${o.pin_code || ''})</span>
+                  <strong>${escapeHtml(o.order_ref)}</strong> · <b>${escapeHtml(o.customer_name || 'Customer')}</b>
+                  <span style="font-size:0.75rem; color:var(--admin-muted);">(${escapeHtml(o.city || '')}, ${escapeHtml(o.pin_code || '')})</span>
                 </div>
-                <div style="font-weight:700; color:var(--admin-walnut);">Est. ₹${o.estimated_subtotal || 0}</div>
+                <div style="font-weight:700; color:var(--admin-walnut);">Est. ₹${Number(o.estimated_subtotal) || 0}</div>
               </div>
               <div style="font-size:0.8125rem; color:var(--admin-muted); margin-bottom:10px;">
-                ${items.map(i => `${i.quantity}× ${i.name}${i.assemblyLabel ? ` (${i.assemblyLabel})` : ''}`).join(', ')}
+                ${items.map(i => `${Number(i.quantity) || 1}× ${escapeHtml(i.name)}${i.assemblyLabel ? ` (${escapeHtml(i.assemblyLabel)})` : ''}`).join(', ')}
               </div>
               <div style="display:grid; grid-template-columns: 160px 1fr 1fr auto; gap:8px; align-items:center;">
-                <select id="ord_status_${o.order_ref}" class="table-input">
+                <select id="ord_status_${escapeHtml(o.order_ref)}" class="table-input" aria-label="Order status for ${escapeHtml(o.order_ref)}">
                   ${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                 </select>
-                <input id="ord_track_${o.order_ref}" type="text" class="table-input" placeholder="Tracking link" value="${o.tracking_link || ''}">
-                <input id="ord_notes_${o.order_ref}" type="text" class="table-input" placeholder="Admin notes" value="${o.admin_notes || ''}">
-                <button type="button" class="admin-action-btn primary" onclick="GravoraAdminOrders.saveOrder('${o.order_ref}')" style="padding:6px 12px; font-size:0.75rem;">Save</button>
+                <input id="ord_track_${escapeHtml(o.order_ref)}" type="text" class="table-input" placeholder="Tracking link" aria-label="Tracking link" value="${escapeHtml(o.tracking_link || '')}">
+                <input id="ord_notes_${escapeHtml(o.order_ref)}" type="text" class="table-input" placeholder="Admin notes" aria-label="Admin notes" value="${escapeHtml(o.admin_notes || '')}">
+                <button type="button" class="admin-action-btn primary" onclick="GravoraAdminOrders.saveOrder('${escapeHtml(o.order_ref)}')" style="padding:6px 12px; font-size:0.75rem;">Save</button>
               </div>
               ${o.status === 'Delivered' ? `
                 <div style="margin-top:8px;">
-                  <button type="button" class="tab-btn" onclick="navigator.clipboard?.writeText(${JSON.stringify(reviewMsg)}); GravoraAdminProducts?.showToast?.('Review request message copied!');" style="font-size:0.75rem; padding:5px 10px;">
+                  <button type="button" class="tab-btn" onclick="navigator.clipboard?.writeText(${escapeHtml(JSON.stringify(reviewMsg))}); GravoraAdminProducts?.showToast?.('Review request message copied!');" style="font-size:0.75rem; padding:5px 10px;">
                     📋 Copy Review Request Message
                   </button>
                 </div>
@@ -79,8 +89,8 @@
       ? '<p style="color:var(--admin-muted);">No custom design requests yet.</p>'
       : customList.map(c => `
           <div style="border:1px solid var(--admin-border); border-radius:8px; padding:10px 12px; margin-bottom:8px; background:#fff;">
-            <strong>${c.customer_name}</strong> · ${c.whatsapp} ${c.occasion ? `· ${c.occasion}` : ''} ${c.budget ? `· Budget: ${c.budget}` : ''}
-            <p style="margin:4px 0 0; font-size:0.85rem;">${c.idea}</p>
+            <strong>${escapeHtml(c.customer_name)}</strong> · ${escapeHtml(c.whatsapp)} ${c.occasion ? `· ${escapeHtml(c.occasion)}` : ''} ${c.budget ? `· Budget: ${escapeHtml(c.budget)}` : ''}
+            <p style="margin:4px 0 0; font-size:0.85rem;">${escapeHtml(c.idea)}</p>
           </div>
         `).join('');
 

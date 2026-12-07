@@ -7,12 +7,28 @@ from build_page_templates import get_shared_header, get_shared_footer, get_share
 SITE_URL = "https://rahull8767.github.io/Gravora_"
 
 def get_favicons_html(bp=''):
-    return f"""  <link rel="icon" type="image/png" sizes="32x32" href="{bp}assets/favicon-32x32.png">
+    return f"""  <link rel="preconnect" href="https://ahwksfanhoobmhmxrvqq.supabase.co" crossorigin>
+  <link rel="icon" type="image/png" sizes="32x32" href="{bp}assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="{bp}assets/favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="{bp}assets/apple-touch-icon.png">
   <link rel="manifest" href="{bp}site.webmanifest">"""
 
+def resolve_asset_url(raw_url, bp=''):
+    if not raw_url:
+        return f"{bp}assets/hero-multi-material.jpg"
+    s = str(raw_url).strip()
+    if s.startswith('http://') or s.startswith('https://') or s.startswith('data:'):
+        return s
+    clean = s.lstrip('/')
+    while clean.startswith('../') or clean.startswith('./'):
+        clean = clean[3:] if clean.startswith('../') else clean[2:]
+    return f"{bp}{clean}"
+
 def load_webp_map():
+    supa_map = os.path.join(os.path.dirname(__file__), 'data', 'image-map.json')
+    if os.path.exists(supa_map):
+        with open(supa_map, 'r', encoding='utf-8') as f:
+            return json.load(f)
     map_path = os.path.join(os.path.dirname(__file__), 'data', 'image-webp-map.json')
     if os.path.exists(map_path):
         with open(map_path, 'r', encoding='utf-8') as f:
@@ -195,6 +211,7 @@ def generate_homepage():
   <link rel="stylesheet" href="css/responsive.css?v=20261205_v27">
   <script>window.GRAVORA_BASE_PATH = '';</script>
   <script src="data/products.js?v=20261205_v27"></script>
+  <script src="js/images.js?v=20261205_v27"></script>
   <script src="js/cart.js?v=20261205_v27"></script>
   <script src="js/wishlist.js?v=20261205_v27"></script>
   <script src="js/delivery.js?v=20261205_v27"></script>
@@ -588,6 +605,7 @@ def generate_catalog_page():
   <meta name="description" content="Explore Gravora's full catalog of personalized gifts, 3D laser-cut wooden models, executive desk nameplates, drink coasters and decor.">
   <link rel="canonical" href="https://rahull8767.github.io/Gravora_/products/">
   
+  <link rel="preconnect" href="https://ahwksfanhoobmhmxrvqq.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -596,6 +614,7 @@ def generate_catalog_page():
   <link rel="stylesheet" href="../css/responsive.css?v=20261205_v27">
   <script>window.GRAVORA_BASE_PATH = '../';</script>
   <script src="../data/products.js?v=20261205_v27"></script>
+  <script src="../js/images.js?v=20261205_v27"></script>
   <script src="../js/cart.js?v=20261205_v27"></script>
   <script src="../js/wishlist.js?v=20261205_v27"></script>
   <script src="../js/delivery.js?v=20261205_v27"></script>
@@ -1193,6 +1212,7 @@ def generate_product_pages():
   <link rel="stylesheet" href="../../css/responsive.css?v=20261205_v27">
   <script>window.GRAVORA_BASE_PATH = '../../';</script>
   <script src="../../data/products.js?v=20261205_v27"></script>
+  <script src="../../js/images.js?v=20261205_v27"></script>
   <script src="../../js/cart.js?v=20261205_v27"></script>
   <script src="../../js/wishlist.js?v=20261205_v27"></script>
   <script src="../../js/delivery.js?v=20261205_v27"></script>
@@ -1762,35 +1782,49 @@ def generate_product_pages():
 
     function updatePdpMainImage(rawUrl) {{
       const imgEl = document.getElementById('pdpMainImage');
-      if (!imgEl) return;
+      if (!imgEl || !rawUrl) return;
 
-      const cleanKey = rawUrl.replace(/^(\\.\\.\\/)+/, '').replace(/^\\.\\//, '').replace(/^\\//, '');
-      const filename = cleanKey.split('/').pop();
-
-      // Check if WebP picture source is present
       const pictureEl = imgEl.closest('picture');
       const sourceEl = pictureEl ? pictureEl.querySelector('source') : null;
 
-      // Check if image map has responsive WebP variants
+      if (window.GravoraImages && typeof window.GravoraImages.srcset === 'function') {{
+        const info = window.GravoraImages.srcset(rawUrl, '(max-width: 991px) 94vw, 560px', '../../');
+        if (sourceEl) sourceEl.srcset = info.srcset || info.src;
+        imgEl.src = info.full || info.src;
+        return;
+      }}
+
+      const isAbs = /^(https?:|data:)/i.test(rawUrl);
+      if (isAbs) {{
+        if (sourceEl) sourceEl.srcset = rawUrl;
+        imgEl.src = rawUrl;
+        return;
+      }}
+
+      const cleanKey = rawUrl.replace(/^(\\.\\.\\/)+/, '').replace(/^\\.\\//, '').replace(/^\\//, '');
+      const filename = cleanKey.split('/').pop();
       const webpData = window.GRAVORA_IMAGE_MAP && (window.GRAVORA_IMAGE_MAP[cleanKey] || window.GRAVORA_IMAGE_MAP[filename]);
 
       if (webpData && sourceEl) {{
-        // Build responsive srcset
         const widths = Object.keys(webpData).filter(k => k !== 'full').sort((a,b) => parseInt(a,10) - parseInt(b,10));
         if (widths.length > 0) {{
-          const srcsetParts = widths.map(w => `../../${{webpData[w]}} ${{w}}w`);
+          const srcsetParts = widths.map(w => {{
+            const u = webpData[w];
+            return `${{/^(https?:|data:)/i.test(u) ? u : '../../' + u}} ${{w}}w`;
+          }});
           sourceEl.srcset = srcsetParts.join(', ');
           const bestFallback = webpData['768'] || webpData[widths[widths.length - 1]] || webpData['full'];
-          imgEl.src = `../../${{bestFallback}}`;
+          imgEl.src = /^(https?:|data:)/i.test(bestFallback) ? bestFallback : `../../${{bestFallback}}`;
         }} else {{
-          sourceEl.srcset = `../../${{webpData['full'] || rawUrl}}`;
-          imgEl.src = `../../${{webpData['full'] || rawUrl}}`;
+          const fullU = webpData['full'] || rawUrl;
+          const pref = /^(https?:|data:)/i.test(fullU) ? fullU : `../../${{fullU}}`;
+          sourceEl.srcset = pref;
+          imgEl.src = pref;
         }}
       }} else {{
-        if (sourceEl) {{
-          sourceEl.srcset = rawUrl;
-        }}
-        imgEl.src = rawUrl;
+        const pref = `../../${{cleanKey}}`;
+        if (sourceEl) sourceEl.srcset = pref;
+        imgEl.src = pref;
       }}
     }}
 

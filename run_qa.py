@@ -9,6 +9,7 @@ import sys
 SUITES = [
     ("Asset, Link & Metadata Suite", ["python", "test_suite.py"]),
     ("V3 Architecture Suite", ["node", "test_v3_architecture.js"]),
+    ("Supabase Images & Responsive Suite", ["node", "test_supabase_images.js"]),
     ("Production Audit Regression Suite", ["node", "test_production_audit.js"]),
     ("E-Commerce User Journeys", ["node", "test_ecommerce_flows.js"]),
     ("Audit & Security Suite", ["node", "test_audit_fixes.js"]),

@@ -21,6 +21,9 @@ window.GravoraWishlist = {
 
   resolveImage: function(imgUrl) {
     const base = this.getBasePath();
+    if (window.GravoraImages && typeof window.GravoraImages.thumb === 'function') {
+      return window.GravoraImages.thumb(imgUrl, base);
+    }
     if (!imgUrl) return base + 'assets/wooden-vintage-roadster.png';
     if (imgUrl.startsWith('http://') || imgUrl.startsWith('https://') || imgUrl.startsWith('data:')) {
       return imgUrl;

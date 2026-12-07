@@ -6,12 +6,21 @@ import re
 import json
 from pathlib import Path
 
-PROJECT_ROOT = Path(r'd:\studioProject\Gravora_')
+PROJECT_ROOT = Path(__file__).resolve().parent
+IMAGE_MAP_FILE = PROJECT_ROOT / 'data' / 'image-map.json'
 WEBP_MAP_FILE = PROJECT_ROOT / 'data' / 'image-webp-map.json'
 
 def load_webp_map():
-    with open(WEBP_MAP_FILE) as f:
+    if IMAGE_MAP_FILE.exists():
+        with open(IMAGE_MAP_FILE, encoding='utf-8') as f:
+            return json.load(f)
+    with open(WEBP_MAP_FILE, encoding='utf-8') as f:
         return json.load(f)
+
+def with_prefix(prefix: str, path_or_url: str) -> str:
+    if path_or_url.startswith('http://') or path_or_url.startswith('https://') or path_or_url.startswith('data:'):
+        return path_or_url
+    return prefix + path_or_url
 
 def get_depth_prefix(html_path: Path) -> str:
     rel = html_path.relative_to(PROJECT_ROOT)
@@ -79,7 +88,7 @@ def swap_images(html_path: Path, webp_map: dict):
             webp_path = sizes_map.get(str(width), '')
             if not webp_path:
                 continue
-            href = prefix + webp_path
+            href = with_prefix(prefix, webp_path)
             srcset_parts.append(f'{href} {width}w')
         
         if not srcset_parts:
@@ -96,7 +105,7 @@ def swap_images(html_path: Path, webp_map: dict):
         # Fallback src: use 768w webp
         sizes_map_int = {int(k): v for k, v in sizes_map.items() if k.isdigit()}
         fallback_width = 768 if 768 in sizes_map_int else max(sizes_map_int.keys())
-        fallback_webp = prefix + sizes_map_int[fallback_width]
+        fallback_webp = with_prefix(prefix, sizes_map_int[fallback_width])
         
         # Attributes
         loading = 'eager' if is_hero else 'lazy'

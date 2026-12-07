@@ -410,32 +410,38 @@
   }
 
   function removeEditingImage(idx) {
+    const removed = editingImages[idx];
     editingImages.splice(idx, 1);
     if (editingImages.length > 0 && !editingImages.some(img => img.isPrimary)) {
       editingImages[0].isPrimary = true;
     }
     renderEditingImagesList();
+    if (removed && removed.url) {
+      deleteStorageImageIfUnused(removed.url, editingProductId);
+    }
   }
 
   // Handle adding photos inside Edit modal
   async function handleAddPhotoToEditingProduct(files) {
     if (!files || files.length === 0) return;
 
+    const categoryVal = document.getElementById('editProdCategory')?.value || 'uncategorized';
+    const slugVal = document.getElementById('editProdSlug')?.value || editingProductId || 'product';
+
     for (const file of Array.from(files)) {
       try {
-        // Compress image via Canvas helper
-        const compressed = await compressPhoto(file);
         const cleanName = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-        const finalUrl = await uploadProductPhoto(compressed, cleanName);
+        const finalUrl = await uploadProductPhoto(file, cleanName, { category: categoryVal, slug: slugVal });
 
         editingImages.push({
           url: finalUrl,
-          caption: file.name.replace(/\\.[^/.]+$/, ""),
+          caption: file.name.replace(/\.[^/.]+$/, ""),
           isPrimary: editingImages.length === 0
         });
 
       } catch (err) {
         console.error('Photo add error:', err);
+        showProductToast(`Image upload failed: ${err.message || 'Please check permissions and try again.'}`);
       }
     }
 
@@ -939,9 +945,8 @@
     let imgUrl = (p.images && p.images[0]) ? p.images[0].url : '';
     if (imageInput && imageInput.files && imageInput.files[0]) {
       const file = imageInput.files[0];
-      const compressed = await compressPhoto(file);
       const cleanName = `variant_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-      imgUrl = await uploadProductPhoto(compressed, cleanName);
+      imgUrl = await uploadProductPhoto(file, cleanName, { category: p.category, slug: p.slug || p.id });
     }
 
     if (!p.variants) p.variants = [];
@@ -1053,9 +1058,8 @@
 
     if (photoInput && photoInput.files && photoInput.files.length > 0) {
       for (const file of Array.from(photoInput.files)) {
-        const compressed = await compressPhoto(file);
         const cleanName = `new_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
-        const url = await uploadProductPhoto(compressed, cleanName);
+        const url = await uploadProductPhoto(file, cleanName, { category, slug });
 
         images.push({
           url: url,
@@ -1148,19 +1152,126 @@
   // =========================================================================
   // 9. PERSISTENCE ENGINE (Server API + LocalStorage Sync)
   // =========================================================================
-  async function uploadProductPhoto(compressed, cleanFilename) {
+  function slugifyStoragePart(str, fallback) {
+    return String(str || fallback || 'item').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || fallback || 'item';
+  }
+
+  async function renderWebpBlob(img, targetW, maxEdge) {
+    const canvas = document.createElement('canvas');
+    let w = img.naturalWidth || img.width;
+    let h = img.naturalHeight || img.height;
+    if (targetW) {
+      const scale = Math.min(1, targetW / w);
+      w = Math.max(1, Math.round(w * scale));
+      h = Math.max(1, Math.round(h * scale));
+    } else if (maxEdge && Math.max(w, h) > maxEdge) {
+      const scale = maxEdge / Math.max(w, h);
+      w = Math.max(1, Math.round(w * scale));
+      h = Math.max(1, Math.round(h * scale));
+    }
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Browser could not encode WebP image.'));
+      }, 'image/webp', 0.82);
+    });
+  }
+
+  async function encodeProductWebpSet(fileOrCompressed) {
+    const srcUrl = fileOrCompressed instanceof File || fileOrCompressed instanceof Blob
+      ? URL.createObjectURL(fileOrCompressed)
+      : fileOrCompressed.dataUrl;
+    const shouldRevoke = fileOrCompressed instanceof File || fileOrCompressed instanceof Blob;
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Could not decode image file.'));
+        el.src = srcUrl;
+      });
+      const widths = [320, 480, 768, 1200];
+      const results = [];
+      for (const w of widths) {
+        results.push({ suffix: `-${w}w.webp`, blob: await renderWebpBlob(img, w, null) });
+      }
+      results.push({ suffix: '.webp', blob: await renderWebpBlob(img, null, 1600) });
+      return results;
+    } finally {
+      if (shouldRevoke) URL.revokeObjectURL(srcUrl);
+    }
+  }
+
+  async function uploadProductPhoto(fileOrCompressed, cleanFilename, meta = {}) {
     const supabase = await window.GravoraAdminSecurity?.assert();
     if (!supabase) throw new Error('Administrator authorization is required to upload catalog images.');
-    const response = await fetch(compressed.dataUrl);
-    const blob = await response.blob();
     const bucketName = window.GRAVORA_SUPABASE_CONFIG?.catalogBucket || 'catalog-images';
-    const safeName = cleanFilename.replace(/[^A-Za-z0-9_-]/g, '_').replace(/\.[^.]+$/, '');
-    const storagePath = `catalog/${safeName}.webp`;
-    const { data, error } = await supabase.storage.from(bucketName).upload(storagePath, blob, {
-      contentType: 'image/webp', cacheControl: '3600', upsert: true
+    const catSlug = slugifyStoragePart(meta.category, 'uncategorized');
+    const prodSlug = slugifyStoragePart(meta.slug, 'product');
+    const rawStem = String(cleanFilename || 'image').replace(/\.[^.]+$/, '');
+    const safeStem = slugifyStoragePart(rawStem, 'image');
+    const uniqueSuffix = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const baseStoragePath = `catalog/${catSlug}/${prodSlug}/${safeStem}_${uniqueSuffix}`;
+
+    showProductToast('Encoding responsive WebP widths...');
+    const blobs = await encodeProductWebpSet(fileOrCompressed);
+    let fullUrl = '';
+
+    for (let i = 0; i < blobs.length; i++) {
+      const item = blobs[i];
+      const storagePath = `${baseStoragePath}${item.suffix}`;
+      showProductToast(`Uploading image (${i + 1}/${blobs.length})...`);
+      const { data, error } = await supabase.storage.from(bucketName).upload(storagePath, item.blob, {
+        contentType: 'image/webp',
+        cacheControl: '31536000',
+        upsert: false
+      });
+      if (error || !data) {
+        throw new Error(error?.message || `Upload failed for ${storagePath}`);
+      }
+      if (item.suffix === '.webp') {
+        fullUrl = supabase.storage.from(bucketName).getPublicUrl(storagePath).data.publicUrl;
+      }
+    }
+    showProductToast('✔ Uploaded all responsive WebP sizes.');
+    return fullUrl;
+  }
+
+  async function deleteStorageImageIfUnused(imageUrl, excludingProductId) {
+    if (!imageUrl || !String(imageUrl).includes('/storage/v1/object/public/catalog-images/catalog/')) return;
+    const cleanUrl = String(imageUrl).split('?')[0];
+    const inUseElsewhere = currentProducts.some(p => {
+      if (p.id === excludingProductId) return false;
+      const urls = [
+        ...(p.images || []).map(i => i?.url),
+        ...(p.variants || []).map(v => v?.image),
+        p.assemblyConfig?.diyImage,
+        p.assemblyConfig?.assembledImage
+      ].filter(Boolean).map(u => String(u).split('?')[0]);
+      return urls.includes(cleanUrl);
     });
-    if (error || !data) throw new Error(error?.message || 'Catalog image upload was not confirmed.');
-    return supabase.storage.from(bucketName).getPublicUrl(storagePath).data.publicUrl;
+    const stillInEditing = editingImages.some(i => String(i?.url || '').split('?')[0] === cleanUrl)
+      || editingVariants.some(v => String(v?.image || '').split('?')[0] === cleanUrl);
+    if (inUseElsewhere || stillInEditing) return;
+
+    try {
+      const supabase = await window.GravoraAdminSecurity?.assert();
+      if (!supabase) return;
+      const bucketName = window.GRAVORA_SUPABASE_CONFIG?.catalogBucket || 'catalog-images';
+      const marker = `/storage/v1/object/public/${bucketName}/`;
+      const idx = cleanUrl.indexOf(marker);
+      if (idx === -1) return;
+      const relPath = cleanUrl.slice(idx + marker.length);
+      if (!relPath.startsWith('catalog/')) return;
+      const stem = relPath.replace(/-(320|480|768|1200)w\.webp$/i, '.webp').replace(/\.webp$/i, '');
+      const paths = [`${stem}-320w.webp`, `${stem}-480w.webp`, `${stem}-768w.webp`, `${stem}-1200w.webp`, `${stem}.webp`];
+      await supabase.storage.from(bucketName).remove(paths);
+    } catch (err) {
+      console.warn('[Gravora Admin] Storage cleanup warning:', err);
+    }
   }
 
   function stableCatalogValue(value) {

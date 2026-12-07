@@ -202,13 +202,15 @@
 
     if (listEl) {
       listEl.innerHTML = checkoutItems.map(item => {
-        const imgSrc = (item.image && (item.image.startsWith('http') || item.image.startsWith('data:')))
-          ? item.image
-          : (item.image || 'assets/hero-multi-material.jpg');
+        const imgSrc = window.GravoraImages?.thumb
+          ? window.GravoraImages.thumb(item.image, '')
+          : ((item.image && (item.image.startsWith('http') || item.image.startsWith('data:')))
+            ? item.image
+            : (item.image || 'assets/hero-multi-material.jpg'));
         const customEntries = Object.entries(item.customization || {}).filter(([, v]) => v && String(v).trim());
         return `
           <div style="display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle);">
-            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: var(--sand-soft);">
+            <img src="${escapeHtml(imgSrc)}" width="56" height="56" loading="lazy" decoding="async" alt="${escapeHtml(item.name)}" style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: var(--sand-soft);">
             <div style="flex: 1; min-width: 0;">
               <div style="font-size: 0.875rem; font-weight: 700; color: var(--charcoal-ink);">${escapeHtml(item.name)}</div>
               <div style="font-size: 0.75rem; color: var(--gray-brown-muted);">

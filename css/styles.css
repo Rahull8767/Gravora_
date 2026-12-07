@@ -1636,8 +1636,10 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .qty-btn {
-  width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3734,11 +3736,16 @@ h1, h2, h3, h4, h5, h6 {
   }
 
   .wishlist-toggle {
-    width: 26px;
-    height: 26px;
+    width: 34px;
+    height: 34px;
     top: 6px;
     right: 6px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  }
+  .wishlist-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
   .wishlist-toggle svg {
     width: 14px;

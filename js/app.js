@@ -193,10 +193,15 @@ window.GravoraApp = {
           const priceText = window.GravoraPricing?.getPriceLabel
             ? window.GravoraPricing.getPriceLabel(p)
             : `₹${p.price}`;
-          const imgSrc = this.escapeHtml(p.images?.[0]?.url || 'assets/hero-multi-material.jpg');
+          const rawImg = p.images?.[0]?.url || 'assets/hero-multi-material.jpg';
+          const imgSrc = this.escapeHtml(
+            window.GravoraImages?.thumb
+              ? window.GravoraImages.thumb(rawImg, window.GRAVORA_BASE_PATH || '')
+              : rawImg
+          );
           return `
           <a class="search-result-item" href="${window.GRAVORA_BASE_PATH || ''}products/${encodeURIComponent(p.slug)}/">
-            <img class="search-result-thumb" src="${imgSrc}" alt="${this.escapeHtml(p.name)}">
+            <img class="search-result-thumb" src="${imgSrc}" width="44" height="44" loading="lazy" decoding="async" alt="${this.escapeHtml(p.name)}">
             <div class="search-result-info">
               <div class="search-result-title">${this.escapeHtml(p.name)}</div>
               <div class="search-result-meta">${this.escapeHtml(p.category)} • ${this.escapeHtml(p.material)}</div>

@@ -8,6 +8,9 @@
   'use strict';
 
   function resolveImgUrl(rawUrl, basePath) {
+    if (window.GravoraImages && typeof window.GravoraImages.resolveUrl === 'function') {
+      return window.GravoraImages.resolveUrl(rawUrl, basePath);
+    }
     if (!rawUrl || typeof rawUrl !== 'string') return `${basePath}assets/hero-multi-material.jpg`;
     if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://') || rawUrl.startsWith('data:')) {
       return rawUrl;
@@ -45,7 +48,10 @@
   window.GravoraPricing = { getStartingPrice, getPriceLabel };
 
   function buildProductCardHtml(p, basePath) {
-    const primaryImg = (p.images && p.images[0]) ? resolveImgUrl(p.images[0].url, basePath) : `${basePath}assets/hero-multi-material.jpg`;
+    const rawPrimary = (p.images && p.images[0]) ? p.images[0].url : `${basePath}assets/hero-multi-material.jpg`;
+    const imgInfo = window.GravoraImages?.srcset
+      ? window.GravoraImages.srcset(rawPrimary, '(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 320px', basePath)
+      : { src: resolveImgUrl(rawPrimary, basePath), srcset: '' };
     const productHref = `${basePath}products/${encodeURIComponent(p.slug)}/`;
     const isConfigurable = window.GravoraConfigurator
       ? window.GravoraConfigurator.isConfigurableProduct(p)
@@ -56,7 +62,7 @@
       <article class="product-card" data-id="${escapeHtml(p.id)}" data-category="${escapeHtml(p.category)}" data-family="${escapeHtml(p.familyId || '')}" data-material="${escapeHtml(p.materialCategory || 'wood')}" data-price="${getStartingPrice(p)}" data-personalizable="${p.isPersonalizable ? 'true' : 'false'}" data-concept="false">
         <div class="card-media">
           <a href="${productHref}" aria-label="${escapeHtml(p.name)}">
-            <img src="${primaryImg}" alt="${escapeHtml(p.name)}" loading="lazy">
+            <img src="${escapeHtml(imgInfo.src)}" ${imgInfo.srcset ? `srcset="${escapeHtml(imgInfo.srcset)}" sizes="${escapeHtml(imgInfo.sizes)}"` : ''} width="400" height="400" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
           </a>
           <button class="wishlist-toggle" data-slug="${escapeHtml(p.slug)}" onclick="GravoraWishlist.toggle('${escapeHtml(p.slug)}')" aria-label="Save to wishlist">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
