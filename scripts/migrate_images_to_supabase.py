@@ -16,8 +16,10 @@ import json
 import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
+import threading
 
 import requests
 from PIL import Image, ImageOps
@@ -87,7 +89,7 @@ def encode_webp_bytes(src_path: Path, max_edge: int, exact_width: int | None = N
                 resized = img
         buf = io.BytesIO()
         # Save without EXIF/ICC metadata
-        resized.save(buf, format='WEBP', quality=WEBP_QUALITY, method=6)
+        resized.save(buf, format='WEBP', quality=WEBP_QUALITY, method=4)
         return buf.getvalue()
 
 
@@ -197,29 +199,23 @@ def main():
 
     session = requests.Session()
     if service_key:
-        session.headers.update({
-            'Authorization': f'Bearer {service_key}',
-            'apikey': service_key,
-        })
+        if service_key.startswith('sb_secret_'):
+            session.headers.update({'apikey': service_key})
+        else:
+            session.headers.update({
+                'Authorization': f'Bearer {service_key}',
+                'apikey': service_key,
+            })
 
     def get_remote_size(storage_path: str) -> int | None:
         if not is_apply:
             return None
-        url = f'{supabase_url}/storage/v1/object/info/public/{BUCKET}/{storage_path}'
-        resp = session.get(url, timeout=15)
-        if resp.status_code == 200:
-            try:
-                info = resp.json()
-                return info.get('metadata', {}).get('size') or info.get('size')
-            except Exception:
-                return None
-        # Fallback HEAD on public URL
-        h = session.head(f'{public_base_url}/{storage_path}', timeout=15)
-        if h.status_code == 200 and h.headers.get('content-length'):
-            try:
+        try:
+            h = session.head(f'{public_base_url}/{storage_path}', timeout=10)
+            if h.status_code == 200 and h.headers.get('content-length'):
                 return int(h.headers['content-length'])
-            except ValueError:
-                return None
+        except Exception:
+            return None
         return None
 
     uploaded = 0
@@ -229,48 +225,66 @@ def main():
     planned_bytes = 0
     image_map = {}
 
+    total_files = sum(len(t['files']) for t in tasks)
+    flat_jobs = []
     for task in tasks:
         entry = {}
         for label, storage_path, width in task['files']:
-            webp_bytes = encode_webp_bytes(task['source'], MAX_FULL_EDGE, width)
-            planned_bytes += len(webp_bytes)
             pub_url = f'{public_base_url}/{storage_path}'
             entry[label] = pub_url
-
-            if not is_apply:
-                print(f'[DRY-RUN] {task["source"].relative_to(ROOT).as_posix()} -> {storage_path} ({len(webp_bytes)/1024:.1f} KB)')
-                continue
-
-            remote_size = get_remote_size(storage_path)
-            if remote_size is not None and int(remote_size) == len(webp_bytes):
-                skipped += 1
-                continue
-
-            up_url = f'{supabase_url}/storage/v1/object/{BUCKET}/{storage_path}'
-            resp = session.post(
-                up_url,
-                data=webp_bytes,
-                headers={
-                    'Content-Type': 'image/webp',
-                    'Cache-Control': '31536000',
-                    'x-upsert': 'true',
-                },
-                timeout=30,
-            )
-            if resp.status_code in (200, 201):
-                uploaded += 1
-                bytes_uploaded += len(webp_bytes)
-            else:
-                failed += 1
-                print(f'ERROR uploading {storage_path}: HTTP {resp.status_code} {resp.text[:200]}', file=sys.stderr)
-
+            flat_jobs.append((task['source'], storage_path, width))
         image_map[task['old_ref']] = entry
         image_map[task['filename']] = entry
 
     if not is_apply:
-        total_files = sum(len(t['files']) for t in tasks)
+        for src, storage_path, width in flat_jobs:
+            webp_bytes = encode_webp_bytes(src, MAX_FULL_EDGE, width)
+            planned_bytes += len(webp_bytes)
+            print(f'[DRY-RUN] {src.relative_to(ROOT).as_posix()} -> {storage_path} ({len(webp_bytes)/1024:.1f} KB)')
         print(f'\n[DRY-RUN SUMMARY] Tasks: {len(tasks)}, Target WebP files: {total_files}, Estimated total: {planned_bytes / (1024*1024):.2f} MB')
         return
+
+    print(f'Starting upload of {total_files} WebP files across {len(tasks)} image groups...', flush=True)
+    lock = threading.Lock()
+    done_count = 0
+
+    def process_one(job):
+        src, storage_path, width = job
+        webp_bytes = encode_webp_bytes(src, MAX_FULL_EDGE, width)
+        remote_size = get_remote_size(storage_path)
+        if remote_size is not None and int(remote_size) == len(webp_bytes):
+            return ('skipped', storage_path, 0, None)
+        up_url = f'{supabase_url}/storage/v1/object/{BUCKET}/{storage_path}'
+        resp = session.post(
+            up_url,
+            data=webp_bytes,
+            headers={
+                'Content-Type': 'image/webp',
+                'Cache-Control': '31536000',
+                'x-upsert': 'true',
+            },
+            timeout=25,
+        )
+        if resp.status_code in (200, 201):
+            return ('uploaded', storage_path, len(webp_bytes), None)
+        return ('failed', storage_path, 0, f'HTTP {resp.status_code} {resp.text[:200]}')
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = [pool.submit(process_one, j) for j in flat_jobs]
+        for fut in as_completed(futures):
+            status, storage_path, nbytes, err_msg = fut.result()
+            with lock:
+                done_count += 1
+                if status == 'uploaded':
+                    uploaded += 1
+                    bytes_uploaded += nbytes
+                    print(f'[{done_count}/{total_files}] Uploaded {storage_path} ({nbytes/1024:.1f} KB)', flush=True)
+                elif status == 'skipped':
+                    skipped += 1
+                    print(f'[{done_count}/{total_files}] Skipped (already exists) {storage_path}', flush=True)
+                else:
+                    failed += 1
+                    print(f'[{done_count}/{total_files}] ERROR {storage_path}: {err_msg}', file=sys.stderr, flush=True)
 
     if failed > 0:
         print(f'\nABORTED catalog rewrite due to {failed} upload failure(s).', file=sys.stderr)
